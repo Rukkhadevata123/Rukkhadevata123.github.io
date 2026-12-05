@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Windows配置MSVC环境 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Windows/msvc.html">
+    <meta property="og:title" content="Windows配置MSVC环境">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Windows/msvc.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b3f5337d00c8f6da.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./msvc.html" aria-current="page">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="./oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="./tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./msvc.html" aria-current="page">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="./oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="./tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Windows配置MSVC环境</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-57696e646f777320e4bdbfe794a8">Windows 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2025-07-09">2025-07-09</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 3 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10.html">#Windows</a></li>
+            <li><a class="tag-chip" href="../../tags/f1deb75fa21d3c47a6e7a45967b79fad2d053947066dc95322c5bcee1e9fe21c.html">#C++</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-windows-terminal-%E5%92%8C-powershell">安装 Windows Terminal 和 PowerShell</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-visual-studio">安装 Visual Studio</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE%E7%BB%88%E7%AB%AF">配置终端</a>
+    <a class="level-2" href="#%E7%BC%96%E8%AF%91%E5%99%A8%E4%BD%BF%E7%94%A8">编译器使用</a>
+    <a class="level-3" href="#%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95">基本语法</a>
+    <a class="level-3" href="#%E4%B8%BB%E8%A6%81%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9">主要编译选项</a>
+    <a class="level-4" href="#1-%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B%E6%8E%A7%E5%88%B6">1. 输出类型控制</a>
+    <a class="level-4" href="#2-%E4%BC%98%E5%8C%96%E9%80%89%E9%A1%B9">2. 优化选项</a>
+    <a class="level-4" href="#3-%E8%B0%83%E8%AF%95%E4%BF%A1%E6%81%AF">3. 调试信息</a>
+    <a class="level-4" href="#4-%E8%AD%A6%E5%91%8A%E6%8E%A7%E5%88%B6">4. 警告控制</a>
+    <a class="level-4" href="#5-c-%E6%A0%87%E5%87%86">5. C++标准</a>
+    <a class="level-4" href="#6-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86">6. 异常处理</a>
+    <a class="level-4" href="#7-%E9%A2%84%E5%A4%84%E7%90%86%E5%99%A8%E9%80%89%E9%A1%B9">7. 预处理器选项</a>
+    <a class="level-3" href="#%E7%A4%BA%E4%BE%8B">示例</a>
+    <a class="level-4" href="#1-%E7%BC%96%E8%AF%91dll">1. 编译DLL</a>
+    <a class="level-4" href="#2-%E7%BC%96%E8%AF%91%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%87%E4%BB%B6">2. 编译可执行文件</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><h2 id="安装-windows-terminal-和-powershell">安装 <code>Windows Terminal</code> 和 <code>PowerShell</code> <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85-windows-terminal-%E5%92%8C-powershell" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="PowerShell">
+<div class="code-toolbar"><span class="code-language">PowerShell</span></div>
+<pre><code class="language-PowerShell">winget install Microsoft.WindowsTerminal Microsoft.PowerShell
+</code></pre>
+</div>
+<h2 id="安装-visual-studio">安装 <code>Visual Studio</code> <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85-visual-studio" aria-label="链接到本节">#</a></h2>
+<blockquote>
+<p>在 <a href="https://visualstudio.microsoft.com/zh-hans/">https://visualstudio.microsoft.com/zh-hans/</a> 下载安装器</p>
+</blockquote>
+<p>打开安装前，选择 <code>使用C++的桌面开发</code></p>
+<h2 id="配置终端">配置终端 <a class="heading-anchor" href="#%E9%85%8D%E7%BD%AE%E7%BB%88%E7%AB%AF" aria-label="链接到本节">#</a></h2>
+<blockquote>
+<p>命令行改为 <code>pwsh.exe</code></p>
+</blockquote>
+<p>配置主题和背景，字体等</p>
+<h2 id="编译器使用">编译器使用 <a class="heading-anchor" href="#%E7%BC%96%E8%AF%91%E5%99%A8%E4%BD%BF%E7%94%A8" aria-label="链接到本节">#</a></h2>
+<blockquote>
+<p>参见 <a href="https://learn.microsoft.com/zh-cn/cpp/build/reference/compiler-options-listed-by-category">https://learn.microsoft.com/zh-cn/cpp/build/reference/compiler-options-listed-by-category</a></p>
+</blockquote>
+<h3 id="基本语法">基本语法 <a class="heading-anchor" href="#%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">cl [选项] 源文件 [链接选项]
+</code></pre>
+</div>
+<h3 id="主要编译选项">主要编译选项 <a class="heading-anchor" href="#%E4%B8%BB%E8%A6%81%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9" aria-label="链接到本节">#</a></h3>
+<h4 id="1-输出类型控制">1. 输出类型控制 <a class="heading-anchor" href="#1-%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B%E6%8E%A7%E5%88%B6" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/Fe:filename    # 指定可执行文件名
+/Fo:filename    # 指定对象文件名  
+/Fm:filename    # 指定映射文件名
+/LD             # 编译为DLL (动态链接库)
+/LDd            # 编译为调试版DLL
+/MD             # 使用多线程运行时库(DLL版本)
+/MT             # 使用多线程运行时库(静态版本)
+/MTd            # 使用多线程调试运行时库(静态版本)
+</code></pre>
+</div>
+<h4 id="2-优化选项">2. 优化选项 <a class="heading-anchor" href="#2-%E4%BC%98%E5%8C%96%E9%80%89%E9%A1%B9" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/O1             # 最小化大小
+/O2             # 最大化速度 (推荐)
+/Od             # 禁用优化 (调试时用)
+/Ox             # 最大优化
+</code></pre>
+</div>
+<h4 id="3-调试信息">3. 调试信息 <a class="heading-anchor" href="#3-%E8%B0%83%E8%AF%95%E4%BF%A1%E6%81%AF" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/Zi             # 生成完整调试信息
+/Z7             # 生成旧格式调试信息
+/DEBUG          # 生成调试信息到PDB文件
+</code></pre>
+</div>
+<h4 id="4-警告控制">4. 警告控制 <a class="heading-anchor" href="#4-%E8%AD%A6%E5%91%8A%E6%8E%A7%E5%88%B6" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/W0             # 禁用所有警告
+/W1             # 显示严重警告
+/W2             # 显示重要警告  
+/W3             # 显示大部分警告(默认)
+/W4             # 显示所有警告
+/Wall           # 显示所有警告(包括系统头文件)
+/WX             # 将警告视为错误
+</code></pre>
+</div>
+<h4 id="5-c-标准">5. C++标准 <a class="heading-anchor" href="#5-c-%E6%A0%87%E5%87%86" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/std:c++11      # C++11标准
+/std:c++20      # C++20标准
+/std:c++latest  # 最新标准
+</code></pre>
+</div>
+<h4 id="6-异常处理">6. 异常处理 <a class="heading-anchor" href="#6-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/EHsc           # 启用C++异常处理(推荐)
+/EHs            # 启用同步异常处理
+/EHa            # 启用异步异常处理
+</code></pre>
+</div>
+<h4 id="7-预处理器选项">7. 预处理器选项 <a class="heading-anchor" href="#7-%E9%A2%84%E5%A4%84%E7%90%86%E5%99%A8%E9%80%89%E9%A1%B9" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">/D macro        # 定义宏
+/U macro        # 取消定义宏
+/I directory    # 添加包含目录
+/E              # 仅预处理到标准输出
+/EP             # 预处理到标准输出(无#line)
+</code></pre>
+</div>
+<h3 id="示例">示例 <a class="heading-anchor" href="#%E7%A4%BA%E4%BE%8B" aria-label="链接到本节">#</a></h3>
+<h4 id="1-编译dll">1. 编译DLL <a class="heading-anchor" href="#1-%E7%BC%96%E8%AF%91dll" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">cl /std:c++17 /LD hutao_minhook.cpp /DEF:hutao_dll.def /Fe:hutao_minhook.dll
+</code></pre>
+</div>
+<p><strong>说明：</strong></p>
+<ul>
+<li><code>/std:c++17</code> - 使用C++17标准</li>
+<li><code>/LD</code> - 编译为DLL</li>
+<li><code>hutao_minhook.cpp</code> - 源文件</li>
+<li><code>/DEF:hutao_dll.def</code> - 指定模块定义文件(导出函数列表)</li>
+<li><code>/Fe:hutao_minhook.dll</code> - 输出文件名</li>
+</ul>
+<h4 id="2-编译可执行文件">2. 编译可执行文件 <a class="heading-anchor" href="#2-%E7%BC%96%E8%AF%91%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%87%E4%BB%B6" aria-label="链接到本节">#</a></h4>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">cl /EHsc /O2 /MT /std:c++17 hutao_injector.cpp /Fe:hutao_injector.exe
+</code></pre>
+</div>
+<p><strong>说明：</strong></p>
+<ul>
+<li><code>/EHsc</code> - 启用C++异常处理</li>
+<li><code>/O2</code> - 最大化速度优化</li>
+<li><code>/MT</code> - 静态链接运行时库</li>
+<li><code>/std:c++17</code> - C++17标准</li>
+<li><code>hutao_injector.cpp</code> - 源文件</li>
+<li><code>/Fe:hutao_injector.exe</code> - 输出文件名</li>
+</ul>
+<blockquote>
+<p>直接在命令末尾加上某lib可以链接，如 <code>user32.lib</code>，也可以在代码中使用 <code>#pragma comment(lib, &quot;user32.lib&quot;)</code>，就不需要与指定链接文件</p>
+</blockquote>
+<blockquote>
+<p>直接从 <code>Developer PowerShell for VS 2026</code> 启动 <code>code .</code>，再安装微软的 <code>C/C++</code> 和 <code>IntelliCode</code> 插件，即可在vscode上使用MSVC而不需要启动 <code>Visual Studio</code></p>
+</blockquote>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./clang-cl-vcpkg.html">用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程</a>
+        </li>
+        <li>
+            <a href="./tips.html">小技巧合集</a>
+        </li>
+        <li>
+            <a href="./dev.html">Windows11 开发环境配置</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="../Linux/ovmf.html" rel="prev"><span>← 上一篇</span><strong>KVM显卡/固态盘直通</strong></a>
+    <a href="../Linux/ubuntu.html" rel="next"><span>下一篇 →</span><strong>Ubuntu Tips</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-windows-terminal-%E5%92%8C-powershell">安装 Windows Terminal 和 PowerShell</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-visual-studio">安装 Visual Studio</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE%E7%BB%88%E7%AB%AF">配置终端</a>
+    <a class="level-2" href="#%E7%BC%96%E8%AF%91%E5%99%A8%E4%BD%BF%E7%94%A8">编译器使用</a>
+    <a class="level-3" href="#%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95">基本语法</a>
+    <a class="level-3" href="#%E4%B8%BB%E8%A6%81%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9">主要编译选项</a>
+    <a class="level-4" href="#1-%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B%E6%8E%A7%E5%88%B6">1. 输出类型控制</a>
+    <a class="level-4" href="#2-%E4%BC%98%E5%8C%96%E9%80%89%E9%A1%B9">2. 优化选项</a>
+    <a class="level-4" href="#3-%E8%B0%83%E8%AF%95%E4%BF%A1%E6%81%AF">3. 调试信息</a>
+    <a class="level-4" href="#4-%E8%AD%A6%E5%91%8A%E6%8E%A7%E5%88%B6">4. 警告控制</a>
+    <a class="level-4" href="#5-c-%E6%A0%87%E5%87%86">5. C++标准</a>
+    <a class="level-4" href="#6-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86">6. 异常处理</a>
+    <a class="level-4" href="#7-%E9%A2%84%E5%A4%84%E7%90%86%E5%99%A8%E9%80%89%E9%A1%B9">7. 预处理器选项</a>
+    <a class="level-3" href="#%E7%A4%BA%E4%BE%8B">示例</a>
+    <a class="level-4" href="#1-%E7%BC%96%E8%AF%91dll">1. 编译DLL</a>
+    <a class="level-4" href="#2-%E7%BC%96%E8%AF%91%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%87%E4%BB%B6">2. 编译可执行文件</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

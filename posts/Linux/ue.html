@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Linux/ue.html">
+    <meta property="og:title" content="Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Linux/ue.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b3f5337d00c8f6da.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html" aria-current="page">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html" aria-current="page">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-4c696e757820e4bdbfe794a8">Linux 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-10-19">2026-10-19</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 21 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed.html">#Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/ebd1337f549061bee8b04b53fc3cdd2791e262cab5126c6c79d9f53f423d98a1.html">#Unreal Engine</a></li>
+            <li><a class="tag-chip" href="../../tags/f1deb75fa21d3c47a6e7a45967b79fad2d053947066dc95322c5bcee1e9fe21c.html">#C++</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E4%B8%80-%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%88%86%E5%B7%A5">一、环境与工具分工</a>
+    <a class="level-2" href="#%E4%BA%8C-%E4%B8%8B%E8%BD%BD-ue-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%89%88%E5%92%8C-fab-%E6%8F%92%E4%BB%B6">二、下载 UE 二进制版和 Fab 插件</a>
+    <a class="level-2" href="#%E4%B8%89-%E5%AE%89%E8%A3%85-arch-%E5%B7%A5%E5%85%B7%E5%B9%B6%E6%A3%80%E6%9F%A5%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83">三、安装 Arch 工具并检查运行环境</a>
+    <a class="level-2" href="#%E5%9B%9B-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E%E5%92%8C-fab">四、解压引擎和 Fab</a>
+    <a class="level-3" href="#4-1-%E7%BA%A6%E5%AE%9A%E7%9B%AE%E5%BD%95%E5%8F%98%E9%87%8F">4.1 约定目录变量</a>
+    <a class="level-3" href="#4-2-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E">4.2 解压引擎</a>
+    <a class="level-3" href="#4-3-%E8%A7%A3%E5%8E%8B-fab-%E6%8F%92%E4%BB%B6">4.3 解压 Fab 插件</a>
+    <a class="level-3" href="#4-4-%E6%A0%B8%E5%AF%B9%E6%8F%92%E4%BB%B6%E4%B8%8E%E5%BC%95%E6%93%8E%E7%9A%84-buildid">4.4 核对插件与引擎的 BuildId</a>
+    <a class="level-2" href="#%E4%BA%94-%E5%90%AF%E5%8A%A8%E7%BC%96%E8%BE%91%E5%99%A8%E5%B9%B6%E4%BD%BF%E7%94%A8-fab">五、启动编辑器并使用 Fab</a>
+    <a class="level-3" href="#5-1-wayland-%E6%A1%8C%E9%9D%A2%E4%B8%8B%E4%BD%BF%E7%94%A8-xwayland">5.1 Wayland 桌面下使用 XWayland</a>
+    <a class="level-3" href="#5-2-%E5%B0%9D%E8%AF%95%E5%8E%9F%E7%94%9F-wayland">5.2 尝试原生 Wayland</a>
+    <a class="level-3" href="#5-3-%E5%90%AF%E7%94%A8-fab-%E5%B9%B6%E6%B7%BB%E5%8A%A0%E8%B5%84%E6%BA%90">5.3 启用 Fab 并添加资源</a>
+    <a class="level-2" href="#%E5%85%AD-%E5%88%9B%E5%BB%BA-c-%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%B8%B8%E7%94%A8%E6%9E%84%E5%BB%BA%E5%91%BD%E4%BB%A4">六、创建 C++ 项目与常用构建命令</a>
+    <a class="level-3" href="#6-1-%E6%9E%84%E5%BB%BA%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E7%9A%84-editor-%E7%9B%AE%E6%A0%87">6.1 构建日常使用的 Editor 目标</a>
+    <a class="level-3" href="#6-2-%E6%89%93%E5%BC%80%E5%B7%B2%E7%BB%8F%E6%9E%84%E5%BB%BA%E7%9A%84%E9%A1%B9%E7%9B%AE">6.2 打开已经构建的项目</a>
+    <a class="level-3" href="#6-3-debuggame-%E4%B8%8E-game-%E7%9B%AE%E6%A0%87">6.3 DebugGame 与 Game 目标</a>
+    <a class="level-3" href="#6-4-%E6%B8%85%E7%90%86%E9%A1%B9%E7%9B%AE%E7%9B%AE%E6%A0%87">6.4 清理项目目标</a>
+    <a class="level-2" href="#%E4%B8%83-%E4%BD%BF%E7%94%A8-runuat-%E6%9E%84%E5%BB%BA%E5%92%8C%E6%89%93%E5%8C%85">七、使用 RunUAT 构建和打包</a>
+    <a class="level-2" href="#%E5%85%AB-%E9%85%8D%E7%BD%AE-vs-code-%E5%92%8C-clangd">八、配置 VS Code 和 clangd</a>
+    <a class="level-3" href="#8-1-%E5%AE%89%E8%A3%85%E6%89%A9%E5%B1%95">8.1 安装扩展</a>
+    <a class="level-3" href="#8-2-%E7%94%9F%E6%88%90-vs-code-%E5%B7%A5%E4%BD%9C%E5%8C%BA">8.2 生成 VS Code 工作区</a>
+    <a class="level-3" href="#8-3-%E7%94%A8-ubt-%E7%94%9F%E6%88%90%E7%9C%9F%E6%AD%A3%E7%9A%84%E7%BC%96%E8%AF%91%E6%95%B0%E6%8D%AE%E5%BA%93">8.3 用 UBT 生成真正的编译数据库</a>
+    <a class="level-3" href="#8-4-%E5%9C%A8%E9%A1%B9%E7%9B%AE%E6%A0%B9%E7%9B%AE%E5%BD%95%E6%94%BE%E4%B8%80%E4%B8%AA%E7%9B%B8%E5%AF%B9%E9%93%BE%E6%8E%A5">8.4 在项目根目录放一个相对链接</a>
+    <a class="level-3" href="#8-5-%E6%8C%87%E5%AE%9A-ue-%E7%BC%96%E8%AF%91%E5%99%A8%E4%BE%9B-clangd-%E6%9F%A5%E8%AF%A2">8.5 指定 UE 编译器供 clangd 查询</a>
+    <a class="level-2" href="#%E4%B9%9D-%E9%85%8D%E7%BD%AE-codelldb-%E4%B8%8E%E5%BC%95%E6%93%8E%E6%BA%90%E7%A0%81%E6%98%A0%E5%B0%84">九、配置 CodeLLDB 与引擎源码映射</a>
+    <a class="level-3" href="#9-1-%E6%89%A9%E5%B1%95%E8%87%AA%E5%B8%A6%E7%9A%84%E5%90%8E%E7%AB%AF">9.1 扩展自带的后端</a>
+    <a class="level-3" href="#9-2-%E5%B0%86%E5%90%AF%E5%8A%A8%E7%B1%BB%E5%9E%8B%E6%94%B9%E6%88%90-lldb">9.2 将启动类型改成 lldb</a>
+    <a class="level-3" href="#9-3-%E5%8A%A0%E8%BD%BD-ue-%E7%B1%BB%E5%9E%8B%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%84%9A%E6%9C%AC">9.3 加载 UE 类型格式化脚本</a>
+    <a class="level-3" href="#9-4-%E5%B0%86%E5%AE%98%E6%96%B9%E6%9E%84%E5%BB%BA%E6%9C%BA%E8%B7%AF%E5%BE%84%E6%98%A0%E5%B0%84%E5%88%B0%E6%9C%AC%E6%9C%BA%E6%BA%90%E7%A0%81">9.4 将官方构建机路径映射到本机源码</a>
+    <a class="level-2" href="#%E5%8D%81-%E5%AE%8C%E6%95%B4%E7%9A%84-linuxtest-code-workspace-%E7%A4%BA%E4%BE%8B">十、完整的 LinuxTest.code-workspace 示例</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%80-%E7%82%B9%E5%87%BB%E7%BB%BF%E8%89%B2%E4%B8%89%E8%A7%92%E5%BD%A2%E5%90%AF%E5%8A%A8-editor">十一、点击绿色三角形启动 Editor</a>
+    <a class="level-3" href="#%E6%97%A5%E5%B8%B8%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E6%93%8D%E4%BD%9C">日常修改后的操作</a>
+    <a class="level-2" href="#%E5%8D%81%E4%BA%8C-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%9C%AC%E6%AC%A1%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4">十二、常见问题与本次验证范围</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><p>本文记录在 Arch Linux 上使用 Unreal Engine 官方预编译版的过程：下载和解压引擎、安装 Fab 插件、构建 C++ 项目、使用 RunUAT 打包，以及配置 VS Code 的 clangd 和 CodeLLDB。</p>
+<p>使用预编译引擎时，日常开发主要编译自己的项目和源码插件。阅读安装包附带的引擎源码、调试现成编辑器，都可以先从这套环境开始。</p>
+<aside class="custom-container tip">
+<p class="custom-container-title">参考</p>
+<ul>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-quickstart-for-unreal-engine">Epic：Linux 开发快速入门</a></li>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-requirements-for-unreal-engine">Epic：Linux 开发要求与工具链</a></li>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine">Epic：构建、Cook、打包和部署</a></li>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/fab-window-in-unreal-engine">Epic：在编辑器中使用 Fab</a></li>
+<li><a href="https://clangd.llvm.org/config">clangd 配置文档</a></li>
+<li><a href="https://github.com/vadimcn/codelldb/blob/master/MANUAL.md">CodeLLDB 使用手册</a></li>
+</ul>
+</aside>
+<h2 id="一-环境与工具分工">一、环境与工具分工 <a class="heading-anchor" href="#%E4%B8%80-%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%88%86%E5%B7%A5" aria-label="链接到本节">#</a></h2>
+<p>这次使用的环境：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>版本或位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统</td>
+<td>Arch Linux x86_64，Wayland 桌面</td>
+</tr>
+<tr>
+<td>显卡</td>
+<td>Intel 核显 + NVIDIA RTX 4050 Laptop GPU</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>官方 Linux 预编译版 5.8.3</td>
+</tr>
+<tr>
+<td>Fab</td>
+<td>Linux 插件 0.0.13，下载包标注 UE 5.8.0</td>
+</tr>
+<tr>
+<td>引擎目录</td>
+<td><code>~/Applications/UnrealEngine-5.8.3</code></td>
+</tr>
+<tr>
+<td>C++ 项目</td>
+<td><code>~/Documents/Unreal Projects/LinuxTest</code></td>
+</tr>
+<tr>
+<td>UE 自带编译器</td>
+<td>v26，Clang 20.1.8</td>
+</tr>
+<tr>
+<td>UE 自带 .NET</td>
+<td><code>Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64</code></td>
+</tr>
+<tr>
+<td>系统 clangd</td>
+<td>23.1.3，由 Arch 的 <code>clang</code> 包提供</td>
+</tr>
+<tr>
+<td>VS Code 调试扩展</td>
+<td>CodeLLDB 1.12.3，<code>vadimcn.vscode-lldb</code></td>
+</tr>
+</tbody>
+</table>
+<p>几个名字容易混淆：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>负责什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UE Editor</td>
+<td>关卡、蓝图、资源编辑与 Play In Editor 测试</td>
+</tr>
+<tr>
+<td>UnrealBuildTool，简称 UBT</td>
+<td>管理目标、模块依赖，调用代码生成工具和编译器</td>
+</tr>
+<tr>
+<td><code>Build.sh</code></td>
+<td>调用 UBT，构建或清理具体目标</td>
+</tr>
+<tr>
+<td>Unreal Automation Tool，简称 UAT</td>
+<td>自动化构建、Cook、暂存、打包等流程</td>
+</tr>
+<tr>
+<td><code>RunUAT.sh</code></td>
+<td>Linux 上的 UAT 入口</td>
+</tr>
+<tr>
+<td>clangd</td>
+<td>VS Code 的 C/C++ 补全、诊断、跳转和索引</td>
+</tr>
+<tr>
+<td>CodeLLDB</td>
+<td>VS Code 的原生代码调试，包括断点、调用栈和变量查看</td>
+</tr>
+</tbody>
+</table>
+<p><strong>系统 clangd 与 UE 编译器分别使用自己的版本。</strong> 安装 Arch 的 <code>clang</code> 包是为了获得语言服务器；项目的实际编译仍交给 UBT 和引擎自带的 Clang 20.1.8。</p>
+<h2 id="二-下载-ue-二进制版和-fab-插件">二、下载 UE 二进制版和 Fab 插件 <a class="heading-anchor" href="#%E4%BA%8C-%E4%B8%8B%E8%BD%BD-ue-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%89%88%E5%92%8C-fab-%E6%8F%92%E4%BB%B6" aria-label="链接到本节">#</a></h2>
+<p>登录 <a href="https://www.unrealengine.com/en-US/linux">Unreal Engine 的 Linux 下载页</a>，下载需要的引擎版本，以及与它对应的 Linux Fab 插件。</p>
+<p>本次下载的文件：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">~/Downloads/Linux_Unreal_Engine_5.8.3.zip
+~/Downloads/Linux_Fab_5.8.0_0.0.13.zip
+</code></pre>
+</div>
+<p>下载页需要 Epic 账号登录。具体可用文件名以登录后的列表为准，其他版本要同时调整本文的路径和工具链名称。</p>
+<p>UE 压缩包约 37.1 GiB，包内文件的未压缩大小约 71.7 GiB。后续项目、中间文件、着色器缓存和打包输出还会继续占用空间。</p>
+<h2 id="三-安装-arch-工具并检查运行环境">三、安装 Arch 工具并检查运行环境 <a class="heading-anchor" href="#%E4%B8%89-%E5%AE%89%E8%A3%85-arch-%E5%B7%A5%E5%85%B7%E5%B9%B6%E6%A3%80%E6%9F%A5%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83" aria-label="链接到本节">#</a></h2>
+<p>安装系统 clangd、解压和 Vulkan 检查工具：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo pacman -Syu clang 7zip vulkan-tools
+</code></pre>
+</div>
+<p>这里使用 <code>pacman -Syu clang</code> 的完整升级方式，同时安装另外两个工具。</p>
+<p>确认 clangd：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">clangd --version
+pacman -Qo /usr/bin/clangd
+</code></pre>
+</div>
+<p>本机的 <code>/usr/bin/clangd</code> 属于 <code>clang</code> 包。之后 VS Code 使用它提供语言服务。</p>
+<p>检查磁盘、Vulkan 和 NVIDIA 驱动：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">df -h &quot;$HOME/Downloads&quot;
+vulkaninfo --summary
+nvidia-smi
+</code></pre>
+</div>
+<p><code>nvidia-smi</code> 只适用于 NVIDIA。本机已安装 <code>nvidia-open</code>、<code>nvidia-utils</code> 和 <code>vulkan-icd-loader</code>；其他显卡应配置各自对应的驱动与 Vulkan 实现。</p>
+<p>这份 UE 安装包已经带有编译工具链和 .NET SDK，所以通常无需再为项目构建单独安装系统 <code>dotnet-sdk</code>、<code>lld</code> 或 <code>cmake</code>。第三方插件如果有额外构建依赖，再根据插件说明处理。</p>
+<h2 id="四-解压引擎和-fab">四、解压引擎和 Fab <a class="heading-anchor" href="#%E5%9B%9B-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E%E5%92%8C-fab" aria-label="链接到本节">#</a></h2>
+<h3 id="4-1-约定目录变量">4.1 约定目录变量 <a class="heading-anchor" href="#4-1-%E7%BA%A6%E5%AE%9A%E7%9B%AE%E5%BD%95%E5%8F%98%E9%87%8F" aria-label="链接到本节">#</a></h3>
+<p>下文的终端命令使用这些变量。新开终端后需要重新设置：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">UE_ROOT=&quot;$HOME/Applications/UnrealEngine-5.8.3&quot;
+PROJECT_DIR=&quot;$HOME/Documents/Unreal Projects/LinuxTest&quot;
+UE_PROJECT=&quot;$PROJECT_DIR/LinuxTest.uproject&quot;
+UE_CXX=&quot;$UE_ROOT/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++&quot;
+</code></pre>
+</div>
+<p>项目路径含有空格，传给命令时始终使用双引号。</p>
+<h3 id="4-2-解压引擎">4.2 解压引擎 <a class="heading-anchor" href="#4-2-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$UE_ROOT&quot;
+
+7z x &quot;$HOME/Downloads/Linux_Unreal_Engine_5.8.3.zip&quot; \
+  &quot;-o$UE_ROOT&quot;
+</code></pre>
+</div>
+<p>这个包的顶层已经包含 <code>Engine</code>、<code>Templates</code> 等目录。解压后编辑器应位于：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">~/Applications/UnrealEngine-5.8.3/Engine/Binaries/Linux/UnrealEditor
+</code></pre>
+</div>
+<p>检查执行权限：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">test -x &quot;$UE_ROOT/Engine/Binaries/Linux/UnrealEditor&quot; \
+  &amp;&amp; echo &quot;UnrealEditor is executable&quot;
+</code></pre>
+</div>
+<p>本次使用 7-Zip 解压后，<code>UnrealEditor</code> 和 <code>ShaderCompileWorker</code> 都保留了 <code>755</code> 权限，不需要递归修改整个引擎目录的权限。</p>
+<p>安装在自己的家目录下，后续项目构建和缓存写入也更方便。</p>
+<h3 id="4-3-解压-fab-插件">4.3 解压 Fab 插件 <a class="heading-anchor" href="#4-3-%E8%A7%A3%E5%8E%8B-fab-%E6%8F%92%E4%BB%B6" aria-label="链接到本节">#</a></h3>
+<p>先查看压缩包结构：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">7z l &quot;$HOME/Downloads/Linux_Fab_5.8.0_0.0.13.zip&quot;
+</code></pre>
+</div>
+<p>本次插件包包含：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Engine/Plugins/Fab/Fab.uplugin
+Engine/Plugins/Fab/Binaries/Linux/UnrealEditor.modules
+Engine/Plugins/Fab/Binaries/Linux/libUnrealEditor-Fab.so
+</code></pre>
+</div>
+<p>因此，输出目录同样选择引擎根目录：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">7z x &quot;$HOME/Downloads/Linux_Fab_5.8.0_0.0.13.zip&quot; \
+  &quot;-o$UE_ROOT&quot;
+</code></pre>
+</div>
+<p>最后应得到：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">~/Applications/UnrealEngine-5.8.3/Engine/Plugins/Fab/Fab.uplugin
+</code></pre>
+</div>
+<p>如果把这个带有 <code>Engine/Plugins</code> 层级的压缩包直接解到 <code>Engine/Plugins</code>，就会多套一层错误目录。</p>
+<h3 id="4-4-核对插件与引擎的-buildid">4.4 核对插件与引擎的 BuildId <a class="heading-anchor" href="#4-4-%E6%A0%B8%E5%AF%B9%E6%8F%92%E4%BB%B6%E4%B8%8E%E5%BC%95%E6%93%8E%E7%9A%84-buildid" aria-label="链接到本节">#</a></h3>
+<p>插件下载包标注 5.8.0，而引擎是 5.8.3。除了版本号，还可以核对两个模块清单的 <code>BuildId</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">python - &quot;$UE_ROOT&quot; &lt;&lt;&#x27;PY&#x27;
+from pathlib import Path
+import json
+import sys
+
+root = Path(sys.argv[1])
+engine_file = root / &quot;Engine/Binaries/Linux/UnrealEditor.modules&quot;
+plugin_file = root / &quot;Engine/Plugins/Fab/Binaries/Linux/UnrealEditor.modules&quot;
+
+engine_id = json.loads(engine_file.read_text())[&quot;BuildId&quot;]
+plugin_id = json.loads(plugin_file.read_text())[&quot;BuildId&quot;]
+
+print(&quot;Engine BuildId:&quot;, engine_id)
+print(&quot;Fab BuildId:   &quot;, plugin_id)
+
+if engine_id != plugin_id:
+    raise SystemExit(&quot;BuildId 不一致，请检查插件是否匹配当前引擎。&quot;)
+PY
+</code></pre>
+</div>
+<p>本次两个值均为 <code>55116800</code>，插件包里的 190 个文件也通过了大小和 CRC 校验。</p>
+<h2 id="五-启动编辑器并使用-fab">五、启动编辑器并使用 Fab <a class="heading-anchor" href="#%E4%BA%94-%E5%90%AF%E5%8A%A8%E7%BC%96%E8%BE%91%E5%99%A8%E5%B9%B6%E4%BD%BF%E7%94%A8-fab" aria-label="链接到本节">#</a></h2>
+<h3 id="5-1-wayland-桌面下使用-xwayland">5.1 Wayland 桌面下使用 XWayland <a class="heading-anchor" href="#5-1-wayland-%E6%A1%8C%E9%9D%A2%E4%B8%8B%E4%BD%BF%E7%94%A8-xwayland" aria-label="链接到本节">#</a></h3>
+<p>本机采用双显卡，以下命令使用 XWayland，并通过 NVIDIA PRIME 配置让独显优先参与设备选择：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">SDL_VIDEODRIVER=x11 \
+__NV_PRIME_RENDER_OFFLOAD=1 \
+__VK_LAYER_NV_optimus=NVIDIA_only \
+&quot;$UE_ROOT/Engine/Binaries/Linux/UnrealEditor&quot;
+</code></pre>
+</div>
+<p>NVIDIA 的两个变量用于 PRIME render offload。单显卡或其他厂商显卡可以按自己的环境调整。<a href="https://download.nvidia.com/XFree86/Linux-x86_64/570.181/README/primerenderoffload.html">NVIDIA PRIME 文档</a></p>
+<h3 id="5-2-尝试原生-wayland">5.2 尝试原生 Wayland <a class="heading-anchor" href="#5-2-%E5%B0%9D%E8%AF%95%E5%8E%9F%E7%94%9F-wayland" aria-label="链接到本节">#</a></h3>
+<p>把 SDL 后端改为 <code>wayland</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">SDL_VIDEODRIVER=wayland \
+__NV_PRIME_RENDER_OFFLOAD=1 \
+__VK_LAYER_NV_optimus=NVIDIA_only \
+&quot;$UE_ROOT/Engine/Binaries/Linux/UnrealEditor&quot;
+</code></pre>
+</div>
+<p>Epic 的 SDL3 说明仍列出了原生 Wayland 的鼠标和焦点问题。日常配置默认使用 XWayland，原生 Wayland 留作单独测试。<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/updating-unreal-engine-on-linux-to-sdl3">Epic SDL3 说明</a></p>
+<h3 id="5-3-启用-fab-并添加资源">5.3 启用 Fab 并添加资源 <a class="heading-anchor" href="#5-3-%E5%90%AF%E7%94%A8-fab-%E5%B9%B6%E6%B7%BB%E5%8A%A0%E8%B5%84%E6%BA%90" aria-label="链接到本节">#</a></h3>
+<ol>
+<li>在 <code>Edit → Plugins</code> 中搜索 Fab，确认启用，按提示重启编辑器。</li>
+<li>打开 <code>Window → Fab</code>，或者 Content Drawer 中的 Fab 按钮。</li>
+<li>登录 Epic 账号。</li>
+<li>将需要的资源加入 <code>My Library</code>，在库中点击资源卡片上的 <code>＋</code> 添加到当前项目。</li>
+</ol>
+<p>Fab 插件在这份包中默认启用。UE 格式资源通常通过编辑器集成或 Launcher 导入；FBX、GLB、贴图等通用格式，则可以在网页下载相应文件后手动导入。<a href="https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab">Fab 下载说明</a></p>
+<p>代码插件还需要确认 UE 版本和 Linux 支持情况，只有 Win64 二进制的插件无法直接在 Linux 编辑器中加载。</p>
+<h2 id="六-创建-c-项目与常用构建命令">六、创建 C++ 项目与常用构建命令 <a class="heading-anchor" href="#%E5%85%AD-%E5%88%9B%E5%BB%BA-c-%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%B8%B8%E7%94%A8%E6%9E%84%E5%BB%BA%E5%91%BD%E4%BB%A4" aria-label="链接到本节">#</a></h2>
+<p>在编辑器中创建名为 <code>LinuxTest</code> 的 C++ 项目，本文使用的位置是：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">/home/yoimiya/Documents/Unreal Projects/LinuxTest/LinuxTest.uproject
+</code></pre>
+</div>
+<p>项目包含 <code>Source/LinuxTestEditor.Target.cs</code> 时，对应的编辑器目标名就是 <code>LinuxTestEditor</code>。换成其他项目后，应同时修改下文目标名与 <code>.uproject</code> 路径。</p>
+<h3 id="6-1-构建日常使用的-editor-目标">6.1 构建日常使用的 Editor 目标 <a class="heading-anchor" href="#6-1-%E6%9E%84%E5%BB%BA%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E7%9A%84-editor-%E7%9B%AE%E6%A0%87" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh&quot; \
+  LinuxTestEditor Linux Development \
+  &quot;-Project=$UE_PROJECT&quot; -WaitMutex
+</code></pre>
+</div>
+<p>三个主要参数依次是目标、平台和配置。<code>-WaitMutex</code> 用于等待其他 UBT 构建实例结束。</p>
+<p>这会构建编辑器需要加载的项目模块，例如：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Binaries/Linux/libUnrealEditor-LinuxTest.so
+</code></pre>
+</div>
+<p>UBT 也会按需运行 UnrealHeaderTool，生成反射相关文件。初次构建之后，只改少量源码时通常走增量构建。</p>
+<p>修改反射声明、类结构或构造逻辑时，可以采用“保存资源并关闭编辑器 → 构建 → 重新打开项目”的流程。</p>
+<h3 id="6-2-打开已经构建的项目">6.2 打开已经构建的项目 <a class="heading-anchor" href="#6-2-%E6%89%93%E5%BC%80%E5%B7%B2%E7%BB%8F%E6%9E%84%E5%BB%BA%E7%9A%84%E9%A1%B9%E7%9B%AE" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">SDL_VIDEODRIVER=x11 \
+__NV_PRIME_RENDER_OFFLOAD=1 \
+__VK_LAYER_NV_optimus=NVIDIA_only \
+&quot;$UE_ROOT/Engine/Binaries/Linux/UnrealEditor&quot; &quot;$UE_PROJECT&quot;
+</code></pre>
+</div>
+<h3 id="6-3-debuggame-与-game-目标">6.3 DebugGame 与 Game 目标 <a class="heading-anchor" href="#6-3-debuggame-%E4%B8%8E-game-%E7%9B%AE%E6%A0%87" aria-label="链接到本节">#</a></h3>
+<p>需要更方便地调试自己的 C++ 逻辑时，可以构建 Editor 的 DebugGame 配置：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh&quot; \
+  LinuxTestEditor Linux DebugGame \
+  &quot;-Project=$UE_PROJECT&quot; -WaitMutex
+</code></pre>
+</div>
+<p>启动时也要选择匹配 DebugGame 的启动配置。本文后面的完整工作区以日常使用的 Development Editor 为默认配置。</p>
+<p>构建独立游戏目标：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh&quot; \
+  LinuxTest Linux Development \
+  &quot;-Project=$UE_PROJECT&quot; -WaitMutex
+</code></pre>
+</div>
+<p>Game 目标的代码构建与资源打包是不同阶段。需要可分发目录时，继续使用 RunUAT 执行 Cook、Stage 和打包流程。</p>
+<h3 id="6-4-清理项目目标">6.4 清理项目目标 <a class="heading-anchor" href="#6-4-%E6%B8%85%E7%90%86%E9%A1%B9%E7%9B%AE%E7%9B%AE%E6%A0%87" aria-label="链接到本节">#</a></h3>
+<p>确实需要清理项目构建产物时：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh&quot; \
+  LinuxTestEditor Linux Development \
+  &quot;-Project=$UE_PROJECT&quot; -WaitMutex -clean
+</code></pre>
+</div>
+<p>日常直接增量构建即可，无需每次先清理。</p>
+<h2 id="七-使用-runuat-构建和打包">七、使用 RunUAT 构建和打包 <a class="heading-anchor" href="#%E4%B8%83-%E4%BD%BF%E7%94%A8-runuat-%E6%9E%84%E5%BB%BA%E5%92%8C%E6%89%93%E5%8C%85" aria-label="链接到本节">#</a></h2>
+<p>Linux 上使用：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Engine/Build/BatchFiles/RunUAT.sh
+</code></pre>
+</div>
+<p>Windows 对应的是 <code>RunUAT.bat</code>。常用的 <code>BuildCookRun</code> 把多个阶段串起来：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build</td>
+<td>编译目标平台的项目代码和插件</td>
+</tr>
+<tr>
+<td>Cook</td>
+<td>将资源转换成目标平台可用的数据</td>
+</tr>
+<tr>
+<td>Stage</td>
+<td>把程序、资源和依赖收集到暂存目录</td>
+</tr>
+<tr>
+<td>Pak</td>
+<td>将资源组织成 Pak 容器，具体输出也受项目设置影响</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>执行目标平台的打包步骤</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>将构建结果归档到指定目录</td>
+</tr>
+</tbody>
+</table>
+<p>例如，生成 Linux Development 包：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh&quot; BuildCookRun \
+  &quot;-project=$UE_PROJECT&quot; \
+  -nop4 \
+  -platform=Linux \
+  -clientconfig=Development \
+  -build -cook -stage -pak -package -archive \
+  &quot;-archivedirectory=$HOME/Builds/LinuxTest-Linux&quot; \
+  -utf8output
+</code></pre>
+</div>
+<p>准备发布时，可将 <code>-clientconfig=Development</code> 改成 <code>-clientconfig=Shipping</code>。</p>
+<p>常用参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-project=...</code></td>
+<td>项目文件的完整路径</td>
+</tr>
+<tr>
+<td><code>-platform=Linux</code></td>
+<td>目标平台</td>
+</tr>
+<tr>
+<td><code>-clientconfig=Development</code></td>
+<td>游戏目标的构建配置</td>
+</tr>
+<tr>
+<td><code>-nop4</code></td>
+<td>不使用 Perforce 集成</td>
+</tr>
+<tr>
+<td><code>-archivedirectory=...</code></td>
+<td>归档输出目录</td>
+</tr>
+<tr>
+<td><code>-utf8output</code></td>
+<td>使用 UTF-8 输出日志</td>
+</tr>
+</tbody>
+</table>
+<p>这些是常用命令模板。具体地图、插件和打包选项，应先在项目的 Packaging 设置里配置。<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine">Epic 构建流程说明</a></p>
+<p><code>-platform</code> 也受宿主系统和工具链支持限制。Windows 可以安装官方 Linux 交叉编译 SDK；本机这份 Linux UE 没有开箱即用的 Windows 项目打包流程。要生成 Windows 版本，可以把同一份项目交给 Windows 构建环境。</p>
+<h2 id="八-配置-vs-code-和-clangd">八、配置 VS Code 和 clangd <a class="heading-anchor" href="#%E5%85%AB-%E9%85%8D%E7%BD%AE-vs-code-%E5%92%8C-clangd" aria-label="链接到本节">#</a></h2>
+<h3 id="8-1-安装扩展">8.1 安装扩展 <a class="heading-anchor" href="#8-1-%E5%AE%89%E8%A3%85%E6%89%A9%E5%B1%95" aria-label="链接到本节">#</a></h3>
+<p>安装 clangd 和 CodeLLDB：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">code --install-extension llvm-vs-code-extensions.vscode-clangd
+code --install-extension vadimcn.vscode-lldb
+</code></pre>
+</div>
+<p>需要编辑 <code>.Build.cs</code>、<code>.Target.cs</code> 等构建规则时，还可以安装 C# 扩展：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">code --install-extension ms-dotnettools.csharp
+</code></pre>
+</div>
+<p>本文选择：</p>
+<ul>
+<li>clangd 提供 C/C++ 语言服务。</li>
+<li>CodeLLDB 提供 F5 调试。</li>
+<li>C# 扩展辅助阅读和编辑构建规则。</li>
+</ul>
+<p>这套组合不要求安装微软的 <code>ms-vscode.cpptools</code>。如果已经安装了 cpptools，选择 clangd 作为语言服务时，可以关闭 cpptools 的 IntelliSense，避免两套诊断同时工作。</p>
+<h3 id="8-2-生成-vs-code-工作区">8.2 生成 VS Code 工作区 <a class="heading-anchor" href="#8-2-%E7%94%9F%E6%88%90-vs-code-%E5%B7%A5%E4%BD%9C%E5%8C%BA" aria-label="链接到本节">#</a></h3>
+<p>在 UE 的 <code>Edit → Editor Preferences → General → Source Code</code> 中选择 Visual Studio Code。</p>
+<p>也可以直接用安装包里的脚本生成工作区：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/GenerateProjectFiles.sh&quot; \
+  &quot;-project=$UE_PROJECT&quot; -game -engine -vscode
+
+code &quot;$PROJECT_DIR/LinuxTest.code-workspace&quot;
+</code></pre>
+</div>
+<p>二进制版的脚本位于 <code>Engine/Build/BatchFiles/Linux</code>。</p>
+<p>生成器默认推荐 cpptools，并写入 <code>.vscode/c_cpp_properties.json</code>。但 clangd 不会读取这个文件。</p>
+<p>本次遇到的日志就是：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Failed to find compilation database
+&#x27;CoreMinimal.h&#x27; file not found
+</code></pre>
+</div>
+<h3 id="8-3-用-ubt-生成真正的编译数据库">8.3 用 UBT 生成真正的编译数据库 <a class="heading-anchor" href="#8-3-%E7%94%A8-ubt-%E7%94%9F%E6%88%90%E7%9C%9F%E6%AD%A3%E7%9A%84%E7%BC%96%E8%AF%91%E6%95%B0%E6%8D%AE%E5%BA%93" aria-label="链接到本节">#</a></h3>
+<p>先完成一次 <code>LinuxTestEditor Linux Development</code> 正常构建，确保反射头、模块定义和其他生成文件已经存在，再运行：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$PROJECT_DIR/.vscode&quot;
+
+&quot;$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh&quot; \
+  -Mode=GenerateClangDatabase \
+  LinuxTestEditor Linux Development \
+  &quot;-Project=$UE_PROJECT&quot; \
+  &quot;-OutputDir=$PROJECT_DIR/.vscode&quot; \
+  -NoExecCodeGenActions
+</code></pre>
+</div>
+<p>输出文件是：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">LinuxTest/.vscode/compile_commands.json
+</code></pre>
+</div>
+<p>这一步生成编译信息，不会把整个引擎重新编译一遍。<code>-NoExecCodeGenActions</code> 跳过该模式中的额外代码生成动作，因此前面正常构建生成的文件仍然重要。</p>
+<p>UBT 生成的数据库包含编译器、响应文件、宏定义、标准库与 sysroot 等真实参数。</p>
+<p>本次数据库包含 25 条项目源码和生成代码记录；数量会随项目和构建方式变化。</p>
+<h3 id="8-4-在项目根目录放一个相对链接">8.4 在项目根目录放一个相对链接 <a class="heading-anchor" href="#8-4-%E5%9C%A8%E9%A1%B9%E7%9B%AE%E6%A0%B9%E7%9B%AE%E5%BD%95%E6%94%BE%E4%B8%80%E4%B8%AA%E7%9B%B8%E5%AF%B9%E9%93%BE%E6%8E%A5" aria-label="链接到本节">#</a></h3>
+<p>首次配置、且根目录尚无 <code>compile_commands.json</code> 时：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">ln -s .vscode/compile_commands.json \
+  &quot;$PROJECT_DIR/compile_commands.json&quot;
+</code></pre>
+</div>
+<p>得到：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">LinuxTest/compile_commands.json -&gt; .vscode/compile_commands.json
+</code></pre>
+</div>
+<p>已有数据库或链接时，先确认它指向哪里，不要直接覆盖。</p>
+<p>这个链接便于 clangd 和其他 Clang 工具从源码的父目录自动发现数据库。工作区配置还会显式指定数据库目录。<a href="https://clangd.llvm.org/config#compilationdatabase">clangd 编译数据库说明</a></p>
+<h3 id="8-5-指定-ue-编译器供-clangd-查询">8.5 指定 UE 编译器供 clangd 查询 <a class="heading-anchor" href="#8-5-%E6%8C%87%E5%AE%9A-ue-%E7%BC%96%E8%AF%91%E5%99%A8%E4%BE%9B-clangd-%E6%9F%A5%E8%AF%A2" aria-label="链接到本节">#</a></h3>
+<p>后面的完整配置包含：</p>
+<ul>
+<li><code>clangd.path</code>：使用 <code>/usr/bin/clangd</code>。</li>
+<li><code>--compile-commands-dir=...</code>：指向项目 <code>.vscode</code> 目录。</li>
+<li><code>--query-driver=.../clang++</code>：允许 clangd 查询 UE 编译器的目标和系统头文件目录。</li>
+<li><code>--background-index</code>：开启后台索引。</li>
+</ul>
+<p>这里的 <code>--query-driver</code> 指向 <code>UE_CXX</code> 对应的那个实际可执行文件，不是系统的 <code>/usr/bin/clang++</code>。<a href="https://clangd.llvm.org/guides/system-headers">clangd 系统头文件说明</a></p>
+<p>可以先在终端独立验证：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">clangd \
+  &quot;--check=$PROJECT_DIR/Source/LinuxTest/LinuxTest.cpp&quot; \
+  &quot;--compile-commands-dir=$PROJECT_DIR/.vscode&quot; \
+  &quot;--query-driver=$UE_CXX&quot;
+</code></pre>
+</div>
+<p>本次检查 <code>LinuxTest.cpp</code>、<code>LinuxTestCharacter.cpp</code> 和引擎 <code>CoreMinimal.h</code> 时，解析均得到 <code>0 errors</code>。</p>
+<p>项目数据库覆盖项目源码及其引用的引擎头文件。使用预编译引擎时，数据库缺少整套 UE 私有 <code>.cpp</code> 的完整编译信息，全引擎跨文件引用和实现索引因此仍有范围限制。</p>
+<h2 id="九-配置-codelldb-与引擎源码映射">九、配置 CodeLLDB 与引擎源码映射 <a class="heading-anchor" href="#%E4%B9%9D-%E9%85%8D%E7%BD%AE-codelldb-%E4%B8%8E%E5%BC%95%E6%93%8E%E6%BA%90%E7%A0%81%E6%98%A0%E5%B0%84" aria-label="链接到本节">#</a></h2>
+<h3 id="9-1-扩展自带的后端">9.1 扩展自带的后端 <a class="heading-anchor" href="#9-1-%E6%89%A9%E5%B1%95%E8%87%AA%E5%B8%A6%E7%9A%84%E5%90%8E%E7%AB%AF" aria-label="链接到本节">#</a></h3>
+<p>安装 <code>vadimcn.vscode-lldb</code> 后，平台包可能已经包含原生组件；缺少时，扩展会自动获取对应的平台包。</p>
+<p>本机最终得到：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">~/.vscode/extensions/vadimcn.vscode-lldb-1.12.3/
+├── platform.ok
+├── adapter/codelldb
+└── lldb/
+    ├── bin/lldb
+    └── lib/liblldb.so
+</code></pre>
+</div>
+<p>本次使用扩展自己的后端，没有额外安装 AUR 的 <code>codelldb</code>。</p>
+<p>语言服务和调试器相互独立：clangd 可以与 GDB 配合使用；本文采用 CodeLLDB，是为了在 VS Code 中提供断点和 F5 调试界面。</p>
+<h3 id="9-2-将启动类型改成-lldb">9.2 将启动类型改成 lldb <a class="heading-anchor" href="#9-2-%E5%B0%86%E5%90%AF%E5%8A%A8%E7%B1%BB%E5%9E%8B%E6%94%B9%E6%88%90-lldb" aria-label="链接到本节">#</a></h3>
+<p>UE 默认生成的原生调试配置通常是：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;cppdbg&quot;
+}
+</code></pre>
+</div>
+<p>这个类型由 cpptools 提供。使用 CodeLLDB 时需要改为：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;lldb&quot;,
+  &quot;request&quot;: &quot;launch&quot;
+}
+</code></pre>
+</div>
+<p>转换时同时移除 cpptools 的 <code>visualizerFile</code>、<code>showDisplayString</code> 等专用字段，改用 LLDB 的 UE 类型格式化脚本。</p>
+<h3 id="9-3-加载-ue-类型格式化脚本">9.3 加载 UE 类型格式化脚本 <a class="heading-anchor" href="#9-3-%E5%8A%A0%E8%BD%BD-ue-%E7%B1%BB%E5%9E%8B%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%84%9A%E6%9C%AC" aria-label="链接到本节">#</a></h3>
+<p>安装包中提供了：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Engine/Extras/LLDBDataFormatters/UEDataFormatters_2ByteChars.py
+</code></pre>
+</div>
+<p>工作区会在初始化时执行：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">settings set target.inline-breakpoint-strategy always
+command script import &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Extras/LLDBDataFormatters/UEDataFormatters_2ByteChars.py&quot;
+</code></pre>
+</div>
+<p>脚本为 FString、FName、TArray 等 UE 类型注册 LLDB 格式化支持。</p>
+<h3 id="9-4-将官方构建机路径映射到本机源码">9.4 将官方构建机路径映射到本机源码 <a class="heading-anchor" href="#9-4-%E5%B0%86%E5%AE%98%E6%96%B9%E6%9E%84%E5%BB%BA%E6%9C%BA%E8%B7%AF%E5%BE%84%E6%98%A0%E5%B0%84%E5%88%B0%E6%9C%AC%E6%9C%BA%E6%BA%90%E7%A0%81" aria-label="链接到本节">#</a></h3>
+<p>预编译编辑器的调试符号里可能记录了 Epic 构建机上的路径。本次读到的编译目录包括：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">/mnt/horde/++UE5/Sync/Engine/Source
+</code></pre>
+</div>
+<p>因此配置映射：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;lldb.launch.sourceMap&quot;: {
+    &quot;/mnt/horde/++UE5/Sync&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;
+  }
+}
+</code></pre>
+</div>
+<p>这样调试器可以将构建机上的引擎源码路径关联到本机安装目录。</p>
+<p>可以用 <code>readelf</code> 查看调试符号中的编译目录：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">readelf --debug-dump=info --dwarf-depth=1 \
+  &quot;$UE_ROOT/Engine/Binaries/Linux/UnrealEditor.debug&quot; \
+  | sed -n &#x27;/DW_AT_comp_dir/p&#x27;
+</code></pre>
+</div>
+<p>CodeLLDB 的 <code>lldb.launch.*</code> 设置会作为各启动项的默认配置，与具体启动项合并。因此可以把环境变量和源码映射集中放在工作区里，再让 Wayland 启动项只覆盖 SDL 后端。<a href="https://github.com/vadimcn/codelldb/blob/master/MANUAL.md#launch-configurations-settings">CodeLLDB 配置说明</a></p>
+<h2 id="十-完整的-linuxtest-code-workspace-示例">十、完整的 LinuxTest.code-workspace 示例 <a class="heading-anchor" href="#%E5%8D%81-%E5%AE%8C%E6%95%B4%E7%9A%84-linuxtest-code-workspace-%E7%A4%BA%E4%BE%8B" aria-label="链接到本节">#</a></h2>
+<p>以下是从本次实际工作区提取的精简完整配置，包含两个启动项和两个任务。保留现有个人配置时，可以只合并需要的字段；整份替换前先备份原工作区。</p>
+<p>JSON 中的绝对路径要按实际环境修改。它们不会自动展开前文终端里的 <code>$UE_ROOT</code>、<code>$UE_PROJECT</code> 等 shell 变量。</p>
+<details class="custom-container details">
+<summary><code>LinuxTest.code-workspace</code></summary>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;folders&quot;: [
+    {
+      &quot;name&quot;: &quot;LinuxTest&quot;,
+      &quot;path&quot;: &quot;.&quot;
+    },
+    {
+      &quot;name&quot;: &quot;UE5&quot;,
+      &quot;path&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;
+    }
+  ],
+  &quot;settings&quot;: {
+    &quot;clangd.path&quot;: &quot;/usr/bin/clangd&quot;,
+    &quot;clangd.arguments&quot;: [
+      &quot;--compile-commands-dir=/home/yoimiya/Documents/Unreal Projects/LinuxTest/.vscode&quot;,
+      &quot;--query-driver=/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++&quot;,
+      &quot;--background-index&quot;
+    ],
+    &quot;terminal.integrated.env.linux&quot;: {
+      &quot;PATH&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64:${env:PATH}&quot;,
+      &quot;DOTNET_ROOT&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64&quot;,
+      &quot;DOTNET_HOST_PATH&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64/dotnet&quot;,
+      &quot;DOTNET_MULTILEVEL_LOOKUP&quot;: &quot;0&quot;,
+      &quot;DOTNET_ROLL_FORWARD&quot;: &quot;LatestMajor&quot;
+    },
+    &quot;lldb.launch.initCommands&quot;: [
+      &quot;settings set target.inline-breakpoint-strategy always&quot;,
+      &quot;command script import \&quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Extras/LLDBDataFormatters/UEDataFormatters_2ByteChars.py\&quot;&quot;
+    ],
+    &quot;lldb.launch.sourceMap&quot;: {
+      &quot;/mnt/horde/++UE5/Sync&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;
+    },
+    &quot;lldb.launch.env&quot;: {
+      &quot;SDL_VIDEODRIVER&quot;: &quot;x11&quot;,
+      &quot;__NV_PRIME_RENDER_OFFLOAD&quot;: &quot;1&quot;,
+      &quot;__VK_LAYER_NV_optimus&quot;: &quot;NVIDIA_only&quot;
+    }
+  },
+  &quot;extensions&quot;: {
+    &quot;recommendations&quot;: [
+      &quot;llvm-vs-code-extensions.vscode-clangd&quot;,
+      &quot;ms-dotnettools.csharp&quot;,
+      &quot;vadimcn.vscode-lldb&quot;
+    ]
+  },
+  &quot;tasks&quot;: {
+    &quot;version&quot;: &quot;2.0.0&quot;,
+    &quot;tasks&quot;: [
+      {
+        &quot;label&quot;: &quot;LinuxTestEditor Linux Development Build&quot;,
+        &quot;group&quot;: &quot;build&quot;,
+        &quot;command&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Build/BatchFiles/Linux/Build.sh&quot;,
+        &quot;args&quot;: [
+          &quot;LinuxTestEditor&quot;,
+          &quot;Linux&quot;,
+          &quot;Development&quot;,
+          &quot;-Project=/home/yoimiya/Documents/Unreal Projects/LinuxTest/LinuxTest.uproject&quot;,
+          &quot;-WaitMutex&quot;
+        ],
+        &quot;problemMatcher&quot;: &quot;$gcc&quot;,
+        &quot;type&quot;: &quot;process&quot;,
+        &quot;options&quot;: {
+          &quot;cwd&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;
+        }
+      },
+      {
+        &quot;label&quot;: &quot;Refresh clangd compilation database&quot;,
+        &quot;type&quot;: &quot;process&quot;,
+        &quot;command&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Build/BatchFiles/Linux/Build.sh&quot;,
+        &quot;args&quot;: [
+          &quot;-Mode=GenerateClangDatabase&quot;,
+          &quot;LinuxTestEditor&quot;,
+          &quot;Linux&quot;,
+          &quot;Development&quot;,
+          &quot;-Project=/home/yoimiya/Documents/Unreal Projects/LinuxTest/LinuxTest.uproject&quot;,
+          &quot;-OutputDir=/home/yoimiya/Documents/Unreal Projects/LinuxTest/.vscode&quot;,
+          &quot;-NoExecCodeGenActions&quot;
+        ],
+        &quot;options&quot;: {
+          &quot;cwd&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;
+        },
+        &quot;problemMatcher&quot;: []
+      }
+    ]
+  },
+  &quot;launch&quot;: {
+    &quot;version&quot;: &quot;0.2.0&quot;,
+    &quot;configurations&quot;: [
+      {
+        &quot;name&quot;: &quot;Launch LinuxTestEditor (Development)&quot;,
+        &quot;request&quot;: &quot;launch&quot;,
+        &quot;program&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Binaries/Linux/UnrealEditor&quot;,
+        &quot;preLaunchTask&quot;: &quot;LinuxTestEditor Linux Development Build&quot;,
+        &quot;args&quot;: [
+          &quot;/home/yoimiya/Documents/Unreal Projects/LinuxTest/LinuxTest.uproject&quot;
+        ],
+        &quot;cwd&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;,
+        &quot;type&quot;: &quot;lldb&quot;,
+        &quot;stopOnEntry&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Launch LinuxTestEditor (Development, Wayland)&quot;,
+        &quot;request&quot;: &quot;launch&quot;,
+        &quot;program&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3/Engine/Binaries/Linux/UnrealEditor&quot;,
+        &quot;preLaunchTask&quot;: &quot;LinuxTestEditor Linux Development Build&quot;,
+        &quot;args&quot;: [
+          &quot;/home/yoimiya/Documents/Unreal Projects/LinuxTest/LinuxTest.uproject&quot;
+        ],
+        &quot;cwd&quot;: &quot;/home/yoimiya/Applications/UnrealEngine-5.8.3&quot;,
+        &quot;type&quot;: &quot;lldb&quot;,
+        &quot;stopOnEntry&quot;: false,
+        &quot;env&quot;: {
+          &quot;SDL_VIDEODRIVER&quot;: &quot;wayland&quot;
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+</div>
+</details>
+<p>其中：</p>
+<ul>
+<li><code>LinuxTest</code> 是项目目录，<code>UE5</code> 是引擎目录。</li>
+<li>构建任务使用 <code>type: process</code>，路径和参数分别传递，项目目录含空格也能正确处理。</li>
+<li><code>preLaunchTask</code> 与构建任务名称完全一致。</li>
+<li><code>program</code> 指向引擎的 <code>UnrealEditor</code>，<code>args</code> 则传入具体项目。</li>
+<li>默认 SDL 后端是 <code>x11</code>；Wayland 启动项覆盖成 <code>wayland</code>，仍继承 NVIDIA 环境变量。</li>
+<li><code>terminal.integrated.env.linux</code> 让集成终端可以直接找到 UE 的 .NET。<code>Build.sh</code> 自己也会准备其所需的 .NET 环境。</li>
+<li>刷新数据库任务对应前面的 <code>GenerateClangDatabase</code> 命令。</li>
+</ul>
+<p>这份配置的 F5 启动项是 Development Editor。它不会启动 <code>LinuxTest</code> 的独立游戏目标，也不依赖系统里另装一份 LLDB。</p>
+<h2 id="十一-点击绿色三角形启动-editor">十一、点击绿色三角形启动 Editor <a class="heading-anchor" href="#%E5%8D%81%E4%B8%80-%E7%82%B9%E5%87%BB%E7%BB%BF%E8%89%B2%E4%B8%89%E8%A7%92%E5%BD%A2%E5%90%AF%E5%8A%A8-editor" aria-label="链接到本节">#</a></h2>
+<p>保存工作区后：</p>
+<ol>
+<li>按 <code>Ctrl+Shift+P</code>，执行 <code>Developer: Reload Window</code>。</li>
+<li>打开一个项目 <code>.cpp</code>，等待 clangd 索引。</li>
+<li>按 <code>Ctrl+Shift+D</code>，打开“运行和调试”。</li>
+<li>在顶部下拉框选择 <code>Launch LinuxTestEditor (Development)</code>。</li>
+<li>点击下拉框旁边的绿色三角形，或者按 <code>F5</code>。</li>
+</ol>
+<p>预期流程：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">构建 LinuxTestEditor Linux Development
+  → CodeLLDB 加载 UnrealEditor
+  → 传入 LinuxTest.uproject
+  → 打开项目编辑器
+</code></pre>
+</div>
+<p>要单独试原生 Wayland，选择 <code>Launch LinuxTestEditor (Development, Wayland)</code>。</p>
+<p>启动后，在项目 C++ 中下断点，再通过 Play In Editor 触发对应逻辑。需要观察引擎主循环时，也可以添加函数断点 <code>FEngineLoop::Tick</code>；它每帧都会执行，适合短时间观察调用栈。</p>
+<h3 id="日常修改后的操作">日常修改后的操作 <a class="heading-anchor" href="#%E6%97%A5%E5%B8%B8%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E6%93%8D%E4%BD%9C" aria-label="链接到本节">#</a></h3>
+<ul>
+<li>修改普通 C++ 实现后，构建项目并重新运行。</li>
+<li>新增反射类时，先正常构建，确保对应 <code>.generated.h</code> 已生成。</li>
+<li>新增源码、调整模块或插件后，在“终端 → 运行任务”中执行 <code>Refresh clangd compilation database</code>。</li>
+<li>需要完整重新生成 VS Code 工程时再运行 <code>GenerateProjectFiles.sh</code>，并保留自定义 clangd、CodeLLDB 设置。</li>
+</ul>
+<aside class="custom-container tip">
+<p class="custom-container-title">工作区重新生成</p>
+<p>UE 的工程生成脚本可能覆盖 <code>.code-workspace</code>。只想刷新 clangd 的编译信息时，使用单独的数据库刷新任务，可以保留当前工作区里的自定义调试设置。</p>
+</aside>
+<h2 id="十二-常见问题与本次验证范围">十二、常见问题与本次验证范围 <a class="heading-anchor" href="#%E5%8D%81%E4%BA%8C-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%9C%AC%E6%AC%A1%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4" aria-label="链接到本节">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>检查位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CoreMinimal.h</code> 找不到</td>
+<td>clangd 是否加载了正确的 <code>compile_commands.json</code></td>
+</tr>
+<tr>
+<td>生成头文件找不到</td>
+<td>是否先正常构建了 Editor 目标，数据库是否仍对应当前模块</td>
+</tr>
+<tr>
+<td>提示不支持 <code>cppdbg</code></td>
+<td>当前选中的是否还是旧启动项，是否已经改成 CodeLLDB 的 <code>lldb</code></td>
+</tr>
+<tr>
+<td>点击运行却没有进入编辑器</td>
+<td>是否选择了 <code>LinuxTestEditor</code> 启动项，<code>program</code> 和 <code>args</code> 是否正确</td>
+</tr>
+<tr>
+<td>引擎断点无法定位本机源码</td>
+<td><code>.debug</code> 文件、源码版本、<code>sourceMap</code> 是否匹配</td>
+</tr>
+<tr>
+<td>原生 Wayland 的点击或焦点异常</td>
+<td>切回 <code>SDL_VIDEODRIVER=x11</code> 的启动项验证</td>
+</tr>
+</tbody>
+</table>
+<p>本次已经完成的检查：</p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UE 解压与执行权限抽样</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>Fab 190 个文件的大小与 CRC 校验</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>Fab 与引擎模块 BuildId</td>
+<td>均为 <code>55116800</code></td>
+</tr>
+<tr>
+<td><code>LinuxTestEditor Linux Development</code> 构建</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>两个项目 <code>.cpp</code> 与引擎 <code>CoreMinimal.h</code> 的 clangd 解析</td>
+<td><code>0 errors</code></td>
+</tr>
+<tr>
+<td>CodeLLDB 原生后端与 UE 类型格式化脚本加载</td>
+<td>通过</td>
+</tr>
+<tr>
+<td><code>FEngineLoop::Tick</code> 符号与本机源码行断点解析</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>VS Code 图形界面中 F5 启动 Editor</td>
+<td>配置已就绪，实际窗口启动结果以桌面端验证为准</td>
+</tr>
+<tr>
+<td>RunUAT 完整 Cook、Package、Archive</td>
+<td>本文提供命令模板，未执行实测</td>
+</tr>
+</tbody>
+</table>
+<p>安装包里的 <code>Engine/Source</code> 已经包含大量引擎 <code>.cpp</code>，并附带对应的调试符号。后续学习主循环、对象生命周期、任务系统或 RDG 时，可以先使用这份预编译引擎阅读和调试，再按具体实验决定是否需要完整源码构建。</p>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./godot.html">Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</a>
+        </li>
+        <li>
+            <a href="./podman.html">用 Podman 和 Dev Containers 管理 C++ 开发环境</a>
+        </li>
+        <li>
+            <a href="./genshin.html">Arch Linux 运行原神</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="../AI/mcp.html" rel="prev"><span>← 上一篇</span><strong>MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具</strong></a>
+    <a href="./genshin.html" rel="next"><span>下一篇 →</span><strong>Arch Linux 运行原神</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E4%B8%80-%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%88%86%E5%B7%A5">一、环境与工具分工</a>
+    <a class="level-2" href="#%E4%BA%8C-%E4%B8%8B%E8%BD%BD-ue-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%89%88%E5%92%8C-fab-%E6%8F%92%E4%BB%B6">二、下载 UE 二进制版和 Fab 插件</a>
+    <a class="level-2" href="#%E4%B8%89-%E5%AE%89%E8%A3%85-arch-%E5%B7%A5%E5%85%B7%E5%B9%B6%E6%A3%80%E6%9F%A5%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83">三、安装 Arch 工具并检查运行环境</a>
+    <a class="level-2" href="#%E5%9B%9B-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E%E5%92%8C-fab">四、解压引擎和 Fab</a>
+    <a class="level-3" href="#4-1-%E7%BA%A6%E5%AE%9A%E7%9B%AE%E5%BD%95%E5%8F%98%E9%87%8F">4.1 约定目录变量</a>
+    <a class="level-3" href="#4-2-%E8%A7%A3%E5%8E%8B%E5%BC%95%E6%93%8E">4.2 解压引擎</a>
+    <a class="level-3" href="#4-3-%E8%A7%A3%E5%8E%8B-fab-%E6%8F%92%E4%BB%B6">4.3 解压 Fab 插件</a>
+    <a class="level-3" href="#4-4-%E6%A0%B8%E5%AF%B9%E6%8F%92%E4%BB%B6%E4%B8%8E%E5%BC%95%E6%93%8E%E7%9A%84-buildid">4.4 核对插件与引擎的 BuildId</a>
+    <a class="level-2" href="#%E4%BA%94-%E5%90%AF%E5%8A%A8%E7%BC%96%E8%BE%91%E5%99%A8%E5%B9%B6%E4%BD%BF%E7%94%A8-fab">五、启动编辑器并使用 Fab</a>
+    <a class="level-3" href="#5-1-wayland-%E6%A1%8C%E9%9D%A2%E4%B8%8B%E4%BD%BF%E7%94%A8-xwayland">5.1 Wayland 桌面下使用 XWayland</a>
+    <a class="level-3" href="#5-2-%E5%B0%9D%E8%AF%95%E5%8E%9F%E7%94%9F-wayland">5.2 尝试原生 Wayland</a>
+    <a class="level-3" href="#5-3-%E5%90%AF%E7%94%A8-fab-%E5%B9%B6%E6%B7%BB%E5%8A%A0%E8%B5%84%E6%BA%90">5.3 启用 Fab 并添加资源</a>
+    <a class="level-2" href="#%E5%85%AD-%E5%88%9B%E5%BB%BA-c-%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%B8%B8%E7%94%A8%E6%9E%84%E5%BB%BA%E5%91%BD%E4%BB%A4">六、创建 C++ 项目与常用构建命令</a>
+    <a class="level-3" href="#6-1-%E6%9E%84%E5%BB%BA%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E7%9A%84-editor-%E7%9B%AE%E6%A0%87">6.1 构建日常使用的 Editor 目标</a>
+    <a class="level-3" href="#6-2-%E6%89%93%E5%BC%80%E5%B7%B2%E7%BB%8F%E6%9E%84%E5%BB%BA%E7%9A%84%E9%A1%B9%E7%9B%AE">6.2 打开已经构建的项目</a>
+    <a class="level-3" href="#6-3-debuggame-%E4%B8%8E-game-%E7%9B%AE%E6%A0%87">6.3 DebugGame 与 Game 目标</a>
+    <a class="level-3" href="#6-4-%E6%B8%85%E7%90%86%E9%A1%B9%E7%9B%AE%E7%9B%AE%E6%A0%87">6.4 清理项目目标</a>
+    <a class="level-2" href="#%E4%B8%83-%E4%BD%BF%E7%94%A8-runuat-%E6%9E%84%E5%BB%BA%E5%92%8C%E6%89%93%E5%8C%85">七、使用 RunUAT 构建和打包</a>
+    <a class="level-2" href="#%E5%85%AB-%E9%85%8D%E7%BD%AE-vs-code-%E5%92%8C-clangd">八、配置 VS Code 和 clangd</a>
+    <a class="level-3" href="#8-1-%E5%AE%89%E8%A3%85%E6%89%A9%E5%B1%95">8.1 安装扩展</a>
+    <a class="level-3" href="#8-2-%E7%94%9F%E6%88%90-vs-code-%E5%B7%A5%E4%BD%9C%E5%8C%BA">8.2 生成 VS Code 工作区</a>
+    <a class="level-3" href="#8-3-%E7%94%A8-ubt-%E7%94%9F%E6%88%90%E7%9C%9F%E6%AD%A3%E7%9A%84%E7%BC%96%E8%AF%91%E6%95%B0%E6%8D%AE%E5%BA%93">8.3 用 UBT 生成真正的编译数据库</a>
+    <a class="level-3" href="#8-4-%E5%9C%A8%E9%A1%B9%E7%9B%AE%E6%A0%B9%E7%9B%AE%E5%BD%95%E6%94%BE%E4%B8%80%E4%B8%AA%E7%9B%B8%E5%AF%B9%E9%93%BE%E6%8E%A5">8.4 在项目根目录放一个相对链接</a>
+    <a class="level-3" href="#8-5-%E6%8C%87%E5%AE%9A-ue-%E7%BC%96%E8%AF%91%E5%99%A8%E4%BE%9B-clangd-%E6%9F%A5%E8%AF%A2">8.5 指定 UE 编译器供 clangd 查询</a>
+    <a class="level-2" href="#%E4%B9%9D-%E9%85%8D%E7%BD%AE-codelldb-%E4%B8%8E%E5%BC%95%E6%93%8E%E6%BA%90%E7%A0%81%E6%98%A0%E5%B0%84">九、配置 CodeLLDB 与引擎源码映射</a>
+    <a class="level-3" href="#9-1-%E6%89%A9%E5%B1%95%E8%87%AA%E5%B8%A6%E7%9A%84%E5%90%8E%E7%AB%AF">9.1 扩展自带的后端</a>
+    <a class="level-3" href="#9-2-%E5%B0%86%E5%90%AF%E5%8A%A8%E7%B1%BB%E5%9E%8B%E6%94%B9%E6%88%90-lldb">9.2 将启动类型改成 lldb</a>
+    <a class="level-3" href="#9-3-%E5%8A%A0%E8%BD%BD-ue-%E7%B1%BB%E5%9E%8B%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%84%9A%E6%9C%AC">9.3 加载 UE 类型格式化脚本</a>
+    <a class="level-3" href="#9-4-%E5%B0%86%E5%AE%98%E6%96%B9%E6%9E%84%E5%BB%BA%E6%9C%BA%E8%B7%AF%E5%BE%84%E6%98%A0%E5%B0%84%E5%88%B0%E6%9C%AC%E6%9C%BA%E6%BA%90%E7%A0%81">9.4 将官方构建机路径映射到本机源码</a>
+    <a class="level-2" href="#%E5%8D%81-%E5%AE%8C%E6%95%B4%E7%9A%84-linuxtest-code-workspace-%E7%A4%BA%E4%BE%8B">十、完整的 LinuxTest.code-workspace 示例</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%80-%E7%82%B9%E5%87%BB%E7%BB%BF%E8%89%B2%E4%B8%89%E8%A7%92%E5%BD%A2%E5%90%AF%E5%8A%A8-editor">十一、点击绿色三角形启动 Editor</a>
+    <a class="level-3" href="#%E6%97%A5%E5%B8%B8%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E6%93%8D%E4%BD%9C">日常修改后的操作</a>
+    <a class="level-2" href="#%E5%8D%81%E4%BA%8C-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%9C%AC%E6%AC%A1%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4">十二、常见问题与本次验证范围</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

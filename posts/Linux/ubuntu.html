@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ubuntu Tips — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Linux/ubuntu.html">
+    <meta property="og:title" content="Ubuntu Tips">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Linux/ubuntu.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b3f5337d00c8f6da.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html" aria-current="page">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：MCP、Cloudflare Access 与三个工具
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="12 篇文章">12</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./snap.html">
+            Snap、Flatpak 与 Nix：Linux 软件分发的过去、现在与可持续的未来
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html" aria-current="page">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术社区</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/tech-argument.html">
+            我们到底在争论什么：技术讨论如何从工程分歧变成身份冲突
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">技术随笔</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Community/uiux.html">
+            把软件做得好用：UI/UX 的设计与实现
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Ubuntu Tips</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-4c696e757820e4bdbfe794a8">Linux 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2024-10-13">2024-10-13</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 3 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/710eb4f4d7f72b0e329a51d30a83377bc7ef6c0cca1a444bd8d2e70e72326e8f.html">#Ubuntu</a></li>
+            <li><a class="tag-chip" href="../../tags/8f6a75fad2aeab145ceba3c905df3962b6652ce08917c73874228a1cb902226d.html">#GNOME</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%88%87%E6%8D%A2-x86-64-v3-%E4%BB%93%E5%BA%93">切换 x86_64-v3 仓库</a>
+    <a class="level-2" href="#wsl-%E4%BA%92%E6%93%8D%E4%BD%9C">WSL 互操作</a>
+    <a class="level-2" href="#debootstrap">debootstrap</a>
+    <a class="level-2" href="#%E8%B0%83%E5%A4%A7%E5%AD%97%E4%BD%93">调大字体</a>
+    <a class="level-2" href="#%E5%BE%AE%E4%BF%A1%E4%BE%9D%E8%B5%96">微信依赖</a>
+    <a class="level-2" href="#%E8%BE%93%E5%85%A5%E6%B3%95">输入法</a>
+    <a class="level-2" href="#%E5%A4%96%E6%8E%A5%E6%98%BE%E7%A4%BA%E5%99%A8">外接显示器</a>
+    <a class="level-2" href="#%E6%88%AA%E5%9B%BE%E6%A0%87%E6%B3%A8">截图标注</a>
+    <a class="level-2" href="#%E5%8F%8C%E7%B3%BB%E7%BB%9F%E6%97%B6%E9%97%B4">双系统时间</a>
+    <a class="level-2" href="#%E5%90%AF%E7%94%A8-root-%E8%B4%A6%E6%88%B7">启用 root 账户</a>
+    <a class="level-2" href="#%E5%BC%80%E5%90%AF%E4%BC%91%E7%9C%A0">开启休眠</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85%E8%A7%A3%E7%A0%81%E5%99%A8%E5%92%8C%E5%BE%AE%E8%BD%AF%E5%AD%97%E4%BD%93">安装解码器和微软字体</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-nvidia-%E6%98%BE%E5%8D%A1%E9%A9%B1%E5%8A%A8">安装 Nvidia 显卡驱动</a>
+    <a class="level-2" href="#%E5%BC%80%E5%90%AF-zswap-%E4%BB%A5%E5%8F%8A%E4%BD%BF%E7%94%A8-xe-%E9%A9%B1%E5%8A%A8">开启 zswap 以及使用 xe 驱动</a>
+    <a class="level-2" href="#%E5%B9%B2%E5%87%80%E5%8D%B8%E8%BD%BD">干净卸载</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE%E4%BB%A3%E7%90%86">配置代理</a>
+    <a class="level-2" href="#%E8%AE%BE%E7%BD%AE-qt-%E4%B8%BB%E9%A2%98">设置 Qt 主题</a>
+    <a class="level-2" href="#%E7%BE%8E%E5%8C%96%E7%BB%88%E7%AB%AF">美化终端</a>
+    <a class="level-2" href="#%E8%99%9A%E6%8B%9F%E6%9C%BA">虚拟机</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85vscode">安装vscode</a>
+    <a class="level-2" href="#hidpi">HiDPI</a>
+    <a class="level-2" href="#%E6%96%87%E4%BB%B6%E6%9E%81%E9%80%9F%E6%9F%A5%E6%89%BE%E5%B7%A5%E5%85%B7">文件极速查找工具</a>
+    <a class="level-2" href="#%E6%9B%B4%E5%A4%9A%E8%BD%AF%E4%BB%B6%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8%E5%89%8D%E7%AB%AF">更多软件包管理器前端</a>
+    <a class="level-2" href="#%E7%B4%A2%E5%BC%95%E6%96%87%E4%BB%B6%E6%89%80%E5%B1%9E%E5%8C%85">索引文件所属包</a>
+    <a class="level-2" href="#%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F">更新系统</a>
+    <a class="level-2" href="#%E7%A7%BB%E9%99%A4%E6%97%A7%E7%89%88%E6%9C%ACsnap%E5%8C%85">移除旧版本Snap包</a>
+    <a class="level-2" href="#%E7%A3%81%E7%9B%98%E7%A9%BA%E9%97%B4%E6%9F%A5%E7%9C%8B%E5%99%A8">磁盘空间查看器</a>
+    <a class="level-2" href="#%E4%BF%AE%E5%A4%8Dntfs%E7%A3%81%E7%9B%98%E6%97%A0%E6%B3%95%E6%8C%82%E8%BD%BD">修复NTFS磁盘无法挂载</a>
+    <a class="level-2" href="#%E6%8A%8A%E6%A1%8C%E9%9D%A2%E6%8D%A2%E6%88%90kde">把桌面换成KDE</a>
+    <a class="level-2" href="#%E5%A2%9E%E5%A4%A7vm-max-map-count%E4%BB%A5%E6%8F%90%E5%8D%87%E6%B8%B8%E6%88%8F%E4%BD%93%E9%AA%8C">增大vm.max_map_count以提升游戏体验</a>
+    <a class="level-2" href="#matlab%E5%86%85%E5%AD%98%E4%B8%8D%E8%B6%B3">matlab内存不足</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><aside class="custom-container tip">
+<p class="custom-container-title">提示</p>
+<p>建议<a href="https://ubuntu.com/server/docs/">参考</a></p>
+</aside>
+<h2 id="切换-x86-64-v3-仓库">切换 x86_64-v3 仓库 <a class="heading-anchor" href="#%E5%88%87%E6%8D%A2-x86-64-v3-%E4%BB%93%E5%BA%93" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">echo &#x27;APT::Architecture-Variants &quot;amd64v3&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99enable-amd64v3
+sudo apt update &amp;&amp; sudo apt upgrade
+</code></pre>
+</div>
+<h2 id="wsl-互操作">WSL 互操作 <a class="heading-anchor" href="#wsl-%E4%BA%92%E6%93%8D%E4%BD%9C" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo sh -c &#x27;echo :WSLInterop:M::MZ::/init:PF &gt; /usr/lib/binfmt.d/WSLInterop.conf&#x27;
+sudo systemctl restart systemd-binfmt
+code .
+</code></pre>
+</div>
+<h2 id="debootstrap">debootstrap <a class="heading-anchor" href="#debootstrap" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">dpkg-reconfigure tzdata
+dpkg-reconfigure locales
+sudo apt install linux-generic grub-efi-amd64-signed shim-signed
+</code></pre>
+</div>
+<h2 id="调大字体">调大字体 <a class="heading-anchor" href="#%E8%B0%83%E5%A4%A7%E5%AD%97%E4%BD%93" aria-label="链接到本节">#</a></h2>
+<h2 id="微信依赖">微信依赖 <a class="heading-anchor" href="#%E5%BE%AE%E4%BF%A1%E4%BE%9D%E8%B5%96" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install libxcb-icccm4 libxcb-image0 libxcb-render-util0 libxcb-keysyms1
+</code></pre>
+</div>
+<h2 id="输入法">输入法 <a class="heading-anchor" href="#%E8%BE%93%E5%85%A5%E6%B3%95" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">cd
+git clone https://github.com/rime/plum.git plum
+cd plum
+bash rime-install iDvel/rime-ice
+</code></pre>
+</div>
+<h2 id="外接显示器">外接显示器 <a class="heading-anchor" href="#%E5%A4%96%E6%8E%A5%E6%98%BE%E7%A4%BA%E5%99%A8" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install ddcutil i2c-tools
+sudo ddcutil detect
+sudo ddcutil setvcp 10 70 --display 1
+</code></pre>
+</div>
+<h2 id="截图标注">截图标注 <a class="heading-anchor" href="#%E6%88%AA%E5%9B%BE%E6%A0%87%E6%B3%A8" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo snap install gradia
+</code></pre>
+</div>
+<p>然后添加快捷键</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">gradia --screenshot=INTERACTIVE
+</code></pre>
+</div>
+<h2 id="双系统时间">双系统时间 <a class="heading-anchor" href="#%E5%8F%8C%E7%B3%BB%E7%BB%9F%E6%97%B6%E9%97%B4" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo timedatectl set-local-rtc 0
+</code></pre>
+</div>
+<p>windows 注意</p>
+<div class="code-block" data-language="cmd">
+<div class="code-toolbar"><span class="code-language">cmd</span></div>
+<pre><code class="language-cmd">reg add &quot;HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation&quot; /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+</code></pre>
+</div>
+<h2 id="启用-root-账户">启用 root 账户 <a class="heading-anchor" href="#%E5%90%AF%E7%94%A8-root-%E8%B4%A6%E6%88%B7" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo passwd
+</code></pre>
+</div>
+<h2 id="开启休眠">开启休眠 <a class="heading-anchor" href="#%E5%BC%80%E5%90%AF%E4%BC%91%E7%9C%A0" aria-label="链接到本节">#</a></h2>
+<p>往 <code>/etc/dracut.conf.d/resume.conf</code> 写入</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">add_dracutmodules+=&quot; resume &quot;
+hostonly=&quot;no&quot;
+</code></pre>
+</div>
+<p>然后 <code>sudo update-initramfs</code></p>
+<h2 id="安装解码器和微软字体">安装解码器和微软字体 <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85%E8%A7%A3%E7%A0%81%E5%99%A8%E5%92%8C%E5%BE%AE%E8%BD%AF%E5%AD%97%E4%BD%93" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install ubuntu-restricted-addons intel-media-va-driver-non-free nvidia-vaapi-driver -y
+</code></pre>
+</div>
+<h2 id="安装-nvidia-显卡驱动">安装 Nvidia 显卡驱动 <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85-nvidia-%E6%98%BE%E5%8D%A1%E9%A9%B1%E5%8A%A8" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo ubuntu-drivers install
+</code></pre>
+</div>
+<h2 id="开启-zswap-以及使用-xe-驱动">开启 zswap 以及使用 xe 驱动 <a class="heading-anchor" href="#%E5%BC%80%E5%90%AF-zswap-%E4%BB%A5%E5%8F%8A%E4%BD%BF%E7%94%A8-xe-%E9%A9%B1%E5%8A%A8" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">lspci -nnd ::03xx
+</code></pre>
+</div>
+<p>然后内核参数</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet zswap.enabled=1 zswap.compressor=zstd i915.force_probe=!a7a0 xe.force_probe=a7a0&quot;
+</code></pre>
+</div>
+<h2 id="干净卸载">干净卸载 <a class="heading-anchor" href="#%E5%B9%B2%E5%87%80%E5%8D%B8%E8%BD%BD" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt autoremove --purge &lt;package name&gt;
+</code></pre>
+</div>
+<h2 id="配置代理">配置代理 <a class="heading-anchor" href="#%E9%85%8D%E7%BD%AE%E4%BB%A3%E7%90%86" aria-label="链接到本节">#</a></h2>
+<h2 id="设置-qt-主题">设置 Qt 主题 <a class="heading-anchor" href="#%E8%AE%BE%E7%BD%AE-qt-%E4%B8%BB%E9%A2%98" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install qt6-style-kvantum qt6ct
+echo &#x27;export QT_STYLE_OVERRIDE=qt6ct&#x27; | sudo tee /etc/profile.d/qt.sh
+</code></pre>
+</div>
+<h2 id="美化终端">美化终端 <a class="heading-anchor" href="#%E7%BE%8E%E5%8C%96%E7%BB%88%E7%AB%AF" aria-label="链接到本节">#</a></h2>
+<p>参见<a href="https://github.com/microsoft/WindowsDeveloperConfig">https://github.com/microsoft/WindowsDeveloperConfig</a></p>
+<h2 id="虚拟机">虚拟机 <a class="heading-anchor" href="#%E8%99%9A%E6%8B%9F%E6%9C%BA" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install virt-manager
+</code></pre>
+</div>
+<h2 id="安装vscode">安装<code>vscode</code> <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85vscode" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">wget &quot;https://code.visualstudio.com/sha/download?build=stable&amp;os=linux-deb-x64&quot; -O code.deb
+mv code.deb /tmp
+cd /tmp
+sudo apt install ./code.deb
+</code></pre>
+</div>
+<h2 id="hidpi">HiDPI <a class="heading-anchor" href="#hidpi" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>Qt应用程序其他选项<code>QT_AUTO_SCREEN_SCALE_FACTOR=1</code> <code>QT_SCALE_FACTOR=1.5</code></li>
+<li>Java应用程序缩放问题<code>java -jar -Dglass.gtk.uiScale=150% xxx.jar</code></li>
+</ul>
+<h2 id="文件极速查找工具">文件极速查找工具 <a class="heading-anchor" href="#%E6%96%87%E4%BB%B6%E6%9E%81%E9%80%9F%E6%9F%A5%E6%89%BE%E5%B7%A5%E5%85%B7" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install plocate
+sudo updatedb
+# sudo updatedb -U /path
+locate something
+</code></pre>
+</div>
+<h2 id="更多软件包管理器前端">更多软件包管理器前端 <a class="heading-anchor" href="#%E6%9B%B4%E5%A4%9A%E8%BD%AF%E4%BB%B6%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8%E5%89%8D%E7%AB%AF" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install synaptic aptitude
+</code></pre>
+</div>
+<h2 id="索引文件所属包">索引文件所属包 <a class="heading-anchor" href="#%E7%B4%A2%E5%BC%95%E6%96%87%E4%BB%B6%E6%89%80%E5%B1%9E%E5%8C%85" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install apt-file
+sudo apt-file update
+</code></pre>
+</div>
+<h2 id="更新系统">更新系统 <a class="heading-anchor" href="#%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">echo &#x27;alias update=&quot;sudo apt update &amp;&amp; sudo apt upgrade &amp;&amp; sudo apt autoremove --purge &amp;&amp; sudo apt autoclean &amp;&amp; sudo snap refresh&quot;&#x27; &gt;&gt; ~/.zshrc
+</code></pre>
+</div>
+<h2 id="移除旧版本snap包">移除旧版本Snap包 <a class="heading-anchor" href="#%E7%A7%BB%E9%99%A4%E6%97%A7%E7%89%88%E6%9C%ACsnap%E5%8C%85" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">LANG=en_US.UTF-8; snap list --all | awk &#x27;/disabled/ { system(&quot;sudo snap remove &quot; $1 &quot; --revision=&quot; $3) }&#x27;
+</code></pre>
+</div>
+<h2 id="磁盘空间查看器">磁盘空间查看器 <a class="heading-anchor" href="#%E7%A3%81%E7%9B%98%E7%A9%BA%E9%97%B4%E6%9F%A5%E7%9C%8B%E5%99%A8" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install baobab
+</code></pre>
+</div>
+<h2 id="修复ntfs磁盘无法挂载">修复NTFS磁盘无法挂载 <a class="heading-anchor" href="#%E4%BF%AE%E5%A4%8Dntfs%E7%A3%81%E7%9B%98%E6%97%A0%E6%B3%95%E6%8C%82%E8%BD%BD" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo lsblk
+sudo ntfsfix --clear-dirty /dev/nvme0n1p4 
+</code></pre>
+</div>
+<h2 id="把桌面换成kde">把桌面换成KDE <a class="heading-anchor" href="#%E6%8A%8A%E6%A1%8C%E9%9D%A2%E6%8D%A2%E6%88%90kde" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install kubuntu-desktop
+</code></pre>
+</div>
+<p>然后自行卸载安装输入法</p>
+<h2 id="增大vm-max-map-count以提升游戏体验">增大<code>vm.max_map_count</code>以提升游戏体验 <a class="heading-anchor" href="#%E5%A2%9E%E5%A4%A7vm-max-map-count%E4%BB%A5%E6%8F%90%E5%8D%87%E6%B8%B8%E6%88%8F%E4%BD%93%E9%AA%8C" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">echo &#x27;vm.max_map_count = 2147483642&#x27; | sudo tee /etc/sysctl.d/80-gamecompatibility.conf
+</code></pre>
+</div>
+<h2 id="matlab内存不足"><code>matlab</code>内存不足 <a class="heading-anchor" href="#matlab%E5%86%85%E5%AD%98%E4%B8%8D%E8%B6%B3" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">echo &quot;* hard nofile 65536&quot; | sudo tee -a /etc/security/limits.d/systemd.conf
+</code></pre>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./godot.html">Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</a>
+        </li>
+        <li>
+            <a href="./podman.html">用 Podman 和 Dev Containers 管理 C++ 开发环境</a>
+        </li>
+        <li>
+            <a href="./ue.html">Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="../Windows/msvc.html" rel="prev"><span>← 上一篇</span><strong>Windows配置MSVC环境</strong></a>
+    <a href="../Windows/oh-my-posh.html" rel="next"><span>下一篇 →</span><strong>使用oh-my-posh美化Windows和WSL终端</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%88%87%E6%8D%A2-x86-64-v3-%E4%BB%93%E5%BA%93">切换 x86_64-v3 仓库</a>
+    <a class="level-2" href="#wsl-%E4%BA%92%E6%93%8D%E4%BD%9C">WSL 互操作</a>
+    <a class="level-2" href="#debootstrap">debootstrap</a>
+    <a class="level-2" href="#%E8%B0%83%E5%A4%A7%E5%AD%97%E4%BD%93">调大字体</a>
+    <a class="level-2" href="#%E5%BE%AE%E4%BF%A1%E4%BE%9D%E8%B5%96">微信依赖</a>
+    <a class="level-2" href="#%E8%BE%93%E5%85%A5%E6%B3%95">输入法</a>
+    <a class="level-2" href="#%E5%A4%96%E6%8E%A5%E6%98%BE%E7%A4%BA%E5%99%A8">外接显示器</a>
+    <a class="level-2" href="#%E6%88%AA%E5%9B%BE%E6%A0%87%E6%B3%A8">截图标注</a>
+    <a class="level-2" href="#%E5%8F%8C%E7%B3%BB%E7%BB%9F%E6%97%B6%E9%97%B4">双系统时间</a>
+    <a class="level-2" href="#%E5%90%AF%E7%94%A8-root-%E8%B4%A6%E6%88%B7">启用 root 账户</a>
+    <a class="level-2" href="#%E5%BC%80%E5%90%AF%E4%BC%91%E7%9C%A0">开启休眠</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85%E8%A7%A3%E7%A0%81%E5%99%A8%E5%92%8C%E5%BE%AE%E8%BD%AF%E5%AD%97%E4%BD%93">安装解码器和微软字体</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85-nvidia-%E6%98%BE%E5%8D%A1%E9%A9%B1%E5%8A%A8">安装 Nvidia 显卡驱动</a>
+    <a class="level-2" href="#%E5%BC%80%E5%90%AF-zswap-%E4%BB%A5%E5%8F%8A%E4%BD%BF%E7%94%A8-xe-%E9%A9%B1%E5%8A%A8">开启 zswap 以及使用 xe 驱动</a>
+    <a class="level-2" href="#%E5%B9%B2%E5%87%80%E5%8D%B8%E8%BD%BD">干净卸载</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE%E4%BB%A3%E7%90%86">配置代理</a>
+    <a class="level-2" href="#%E8%AE%BE%E7%BD%AE-qt-%E4%B8%BB%E9%A2%98">设置 Qt 主题</a>
+    <a class="level-2" href="#%E7%BE%8E%E5%8C%96%E7%BB%88%E7%AB%AF">美化终端</a>
+    <a class="level-2" href="#%E8%99%9A%E6%8B%9F%E6%9C%BA">虚拟机</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85vscode">安装vscode</a>
+    <a class="level-2" href="#hidpi">HiDPI</a>
+    <a class="level-2" href="#%E6%96%87%E4%BB%B6%E6%9E%81%E9%80%9F%E6%9F%A5%E6%89%BE%E5%B7%A5%E5%85%B7">文件极速查找工具</a>
+    <a class="level-2" href="#%E6%9B%B4%E5%A4%9A%E8%BD%AF%E4%BB%B6%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8%E5%89%8D%E7%AB%AF">更多软件包管理器前端</a>
+    <a class="level-2" href="#%E7%B4%A2%E5%BC%95%E6%96%87%E4%BB%B6%E6%89%80%E5%B1%9E%E5%8C%85">索引文件所属包</a>
+    <a class="level-2" href="#%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F">更新系统</a>
+    <a class="level-2" href="#%E7%A7%BB%E9%99%A4%E6%97%A7%E7%89%88%E6%9C%ACsnap%E5%8C%85">移除旧版本Snap包</a>
+    <a class="level-2" href="#%E7%A3%81%E7%9B%98%E7%A9%BA%E9%97%B4%E6%9F%A5%E7%9C%8B%E5%99%A8">磁盘空间查看器</a>
+    <a class="level-2" href="#%E4%BF%AE%E5%A4%8Dntfs%E7%A3%81%E7%9B%98%E6%97%A0%E6%B3%95%E6%8C%82%E8%BD%BD">修复NTFS磁盘无法挂载</a>
+    <a class="level-2" href="#%E6%8A%8A%E6%A1%8C%E9%9D%A2%E6%8D%A2%E6%88%90kde">把桌面换成KDE</a>
+    <a class="level-2" href="#%E5%A2%9E%E5%A4%A7vm-max-map-count%E4%BB%A5%E6%8F%90%E5%8D%87%E6%B8%B8%E6%88%8F%E4%BD%93%E9%AA%8C">增大vm.max_map_count以提升游戏体验</a>
+    <a class="level-2" href="#matlab%E5%86%85%E5%AD%98%E4%B8%8D%E8%B6%B3">matlab内存不足</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>
