@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link>https://yoimiyalove.top/</link>
+    <description>All Sword and No Play Makes March a Dull Girl.</description>
+    <language>zh-CN</language>
+    <item>
+      <title>从 apt install firefox 说起：软件分发解耦与责任转移</title>
+      <link>https://yoimiyalove.top/posts/Systems/01-distribution.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/01-distribution.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从 Ubuntu 过渡包引发的预期错位出发，平行比较 Ubuntu、RHEL、Universal Blue 与 deepin 四条软件分发解耦路线，拆解发行版责任模型、跨平台共性以及 AI 自动化时代的渠道透明度问题。</description>
+    </item>
+    <item>
+      <title>补丁越来越多，谁来维护开源软件？</title>
+      <link>https://yoimiyalove.top/posts/Systems/02-maintainers.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/02-maintainers.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>把 Firefox 与 Linux 桌面的消费级份额困境放在一起对照，分析志愿者模式的组织上限、商业化路径与 Nix 治理危机，并结合 2026 年 NekoBox、curl、Linux 内核与微软研究团队四则一手案例，讨论 AI 时代开源审阅与承责的新瓶颈。</description>
+    </item>
+    <item>
+      <title>当软件同时面对人与 AI，交互界面该如何分工</title>
+      <link>https://yoimiyalove.top/posts/Systems/03-interface.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/03-interface.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从一次部分失败的文件复制出发，拆解 UI/UX 的工程代价与三端设计系统分工，分析 AI 生成界面为何趋同，并基于三种交互方式的分工与双向带宽不对称讨论图形界面与面向 AI 接口（ACI/HCI）的分层边界。</description>
+    </item>
+    <item>
+      <title>AI 代理如何衔接命令行与专业工具链</title>
+      <link>https://yoimiyalove.top/posts/Systems/04-toolchain.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/04-toolchain.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>把操作系统、Shell 语法、专业应用接口与模型上下文四层拆开：承认 POSIX CLI 的生态红利，平行对比 macOS、Windows、Linux 三端专业工具链与 Bash、pwsh、Nushell 三种 Shell 的真实取舍，并梳理四类桌面与执行环境组合。</description>
+    </item>
+    <item>
+      <title>三大主流内核的架构取舍与 AI 权限沙箱</title>
+      <link>https://yoimiyalove.top/posts/Systems/05-kernels.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/05-kernels.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从 2026 年 9 月“Open NT”论战切入，把架构设计理念、历史生态胜负与 AI 权限沙箱落地拆为三个独立层次，平行对照 Windows NT、Linux 与 macOS/XNU 三种内核的设计取舍与现实反差。</description>
+    </item>
+    <item>
+      <title>当工具选型变成身份认同，AI 正在怎样改写技术讨论</title>
+      <link>https://yoimiyalove.top/posts/Systems/06-discourse.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Systems/06-discourse.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从两份开发者调查的剪刀差出发，拆解事实、约束、权重与身份认同，剖析跨阵营对称的部落主义、多平台用户的心理悖论、可见性偏差，以及 AI 时代技术争论的三大新变化。</description>
+    </item>
+    <item>
+      <title>Shadow Fight 2.46.0 修改记录</title>
+      <link>https://yoimiyalove.top/posts/Android/sf2.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Android/sf2.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</title>
+      <link>https://yoimiyalove.top/posts/Linux/godot.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/godot.html</guid>
+      <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程</title>
+      <link>https://yoimiyalove.top/posts/Windows/clang-cl-vcpkg.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Windows/clang-cl-vcpkg.html</guid>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
+      <description>用独立安装的 LLVM、CMake、Ninja 和 vcpkg 配合 CMake Presets，让主程序与依赖统一使用 clang-cl 构建 Release，并启用 C++23 的 import std 与 import vulkan。</description>
+    </item>
+    <item>
+      <title>用 Podman 和 Dev Containers 管理 C++ 开发环境</title>
+      <link>https://yoimiyalove.top/posts/Linux/podman.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/podman.html</guid>
+      <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU</title>
+      <link>https://yoimiyalove.top/posts/Android/8gen2.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Android/8gen2.html</guid>
+      <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台</title>
+      <link>https://yoimiyalove.top/posts/AI/mcp.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/AI/mcp.html</guid>
+      <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
+      <description>基于 formlight-minimcp v1.1.0，记录一个跨平台本机 MCP 运行时的工程实现：双模鉴权、受管 Cloudflare 隧道、事务化补丁恢复、一次性 Bash 进程清理与 Blazor 本机管理台。</description>
+    </item>
+    <item>
+      <title>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</title>
+      <link>https://yoimiyalove.top/posts/Linux/ue.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/ue.html</guid>
+      <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Arch Linux 运行原神</title>
+      <link>https://yoimiyalove.top/posts/Linux/genshin.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/genshin.html</guid>
+      <pubDate>Sat, 17 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Arch Linux WSL 硬件视频加速 + 硬件图形加速</title>
+      <link>https://yoimiyalove.top/posts/Linux/wsl.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/wsl.html</guid>
+      <pubDate>Sat, 01 Aug 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Arch Linux 配置记录：shim + systemd-boot + UKI + MOK</title>
+      <link>https://yoimiyalove.top/posts/Linux/arch.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/arch.html</guid>
+      <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Debian 打包完整流程参考</title>
+      <link>https://yoimiyalove.top/posts/Linux/deb.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/deb.html</guid>
+      <pubDate>Sat, 13 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Gentoo Secure Boot 配置记录：shim + GRUB + MOK</title>
+      <link>https://yoimiyalove.top/posts/Linux/sb.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/sb.html</guid>
+      <pubDate>Sat, 13 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 效率工具</title>
+      <link>https://yoimiyalove.top/posts/Linux/dev.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/dev.html</guid>
+      <pubDate>Fri, 12 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>KVM显卡/固态盘直通</title>
+      <link>https://yoimiyalove.top/posts/Linux/ovmf.html</link>
+      <guid isPermaLink="true">https://yoimiyalove.top/posts/Linux/ovmf.html</guid>
+      <pubDate>Mon, 11 Aug 2025 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

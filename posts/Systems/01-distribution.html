@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>从 apt install firefox 说起：软件分发解耦与责任转移 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="从 Ubuntu 过渡包引发的预期错位出发，平行比较 Ubuntu、RHEL、Universal Blue 与 deepin 四条软件分发解耦路线，拆解发行版责任模型、跨平台共性以及 AI 自动化时代的渠道透明度问题。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/01-distribution.html">
+    <meta property="og:title" content="从 apt install firefox 说起：软件分发解耦与责任转移">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/01-distribution.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="从 Ubuntu 过渡包引发的预期错位出发，平行比较 Ubuntu、RHEL、Universal Blue 与 deepin 四条软件分发解耦路线，拆解发行版责任模型、跨平台共性以及 AI 自动化时代的渠道透明度问题。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html" aria-current="page">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html" aria-current="page">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>从 apt install firefox 说起：软件分发解耦与责任转移</h1>
+        <p class="article-lead">从 Ubuntu 过渡包引发的预期错位出发，平行比较 Ubuntu、RHEL、Universal Blue 与 deepin 四条软件分发解耦路线，拆解发行版责任模型、跨平台共性以及 AI 自动化时代的渠道透明度问题。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 58 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/59145f72dcea7c63500c6a061c5df013e9ce04794b5281217543a0eb66f78215.html">#软件分发</a></li>
+            <li><a class="tag-chip" href="../../tags/98df9a59f0641d0c4409c495b8f890581d4fa8a5b180e3358a691097c8ba8af7.html">#Snap</a></li>
+            <li><a class="tag-chip" href="../../tags/df02b407664ee320b14b974336a85be674d195246329b53e78e3a6aca51034c9.html">#Flatpak</a></li>
+            <li><a class="tag-chip" href="../../tags/48c1e4b4127c6339541263ad2473526fe07017f6378a02bb4b5732a57ce8ad5e.html">#不可变系统</a></li>
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E-apt-install-firefox-%E8%AF%B4%E8%B5%B7">导读：从 apt install firefox 说起</a>
+    <a class="level-2" href="#1-%E4%B8%80%E6%AC%A1%E6%89%93%E7%A0%B4%E9%A2%84%E6%9C%9F%E7%9A%84%E5%AE%89%E8%A3%85-%E7%A8%B3%E5%AE%9A%E5%9F%BA%E5%BA%A7%E4%B8%8E%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E7%9A%84%E5%86%B2%E7%AA%81">1 一次打破预期的安装：稳定基座与高频应用的冲突</a>
+    <a class="level-3" href="#1-1-ubuntu-%E6%8A%8A%E4%BB%80%E4%B9%88%E6%8D%A2%E6%88%90%E4%BA%86-snap-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8E%E6%B5%8F%E8%A7%88%E5%99%A8%E5%BC%80%E5%A7%8B">1.1 Ubuntu 把什么换成了 Snap，为什么从浏览器开始</a>
+    <a class="level-3" href="#1-2-%E5%9B%BA%E5%AE%9A%E5%9F%BA%E5%BA%A7-%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E4%B8%8E%E5%9B%9B%E7%A7%8D%E5%BA%94%E5%AF%B9%E7%AD%96%E7%95%A5%E7%9A%84%E4%BB%A3%E4%BB%B7">1.2 固定基座、高频应用与四种应对策略的代价</a>
+    <a class="level-3" href="#1-3-%E5%B7%A5%E7%A8%8B%E5%8A%A8%E6%9C%BA%E4%B8%8E%E6%B8%A0%E9%81%93%E9%80%8F%E6%98%8E%E5%BA%A6%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E8%AF%84%E4%BB%B7">1.3 工程动机与渠道透明度必须分开评价</a>
+    <a class="level-2" href="#2-%E5%9B%9B%E6%9D%A1%E6%AE%8A%E9%80%94%E5%90%8C%E5%BD%92%E7%9A%84%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF-%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E6%B2%BB%E7%90%86%E8%BE%B9%E7%95%8C">2 四条殊途同归的解耦路线：技术取舍与治理边界</a>
+    <a class="level-3" href="#2-1-%E5%85%88%E5%88%86%E5%B1%82-%E7%B3%BB%E7%BB%9F%E5%9F%BA%E5%BA%A7-%E7%8B%AC%E7%AB%8B%E5%BA%94%E7%94%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E9%95%9C%E5%83%8F">2.1 先分层：系统基座、独立应用与系统镜像</a>
+    <a class="level-3" href="#2-2-%E5%9B%9B%E5%AE%B6%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7">2.2 四家解耦路线的平行对照</a>
+    <a class="level-3" href="#2-3-%E6%A0%BC%E5%BC%8F%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E5%95%86%E5%BA%97%E6%B2%BB%E7%90%86-%E5%9B%9B%E4%B8%AA%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7">2.3 格式技术取舍与商店治理：四个工程场景的平行对照</a>
+    <a class="level-2" href="#3-%E5%8F%91%E8%A1%8C%E7%89%88%E9%80%89%E5%9E%8B%E6%98%AF%E8%B4%A3%E4%BB%BB%E6%A8%A1%E5%9E%8B-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E4%B9%9F%E6%9C%89%E5%90%8C%E6%A0%B7%E7%9A%84%E6%9D%83%E8%A1%A1">3 发行版选型是责任模型，跨平台也有同样的权衡</a>
+    <a class="level-3" href="#3-1-%E8%BD%AF%E4%BB%B6%E5%85%8D%E8%B4%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%94%A8%E6%88%B7%E6%97%B6%E9%97%B4%E5%85%8D%E8%B4%B9">3.1 软件免费不等于用户时间免费</a>
+    <a class="level-3" href="#3-2-arch-ubuntu-%E4%B8%8E-mint-%E4%B8%89%E7%A7%8D%E8%B4%A3%E4%BB%BB%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F">3.2 Arch、Ubuntu 与 Mint：三种责任切分方式</a>
+    <a class="level-3" href="#3-3-%E4%B8%8D%E5%8F%AA%E6%98%AF-linux-windows-%E4%B8%8E-macos-%E7%9A%84%E5%90%8C%E6%A0%B7%E6%9D%83%E8%A1%A1">3.3 不只是 Linux：Windows 与 macOS 的同样权衡</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%96%B0%E5%8F%98%E5%8C%96-%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%BA%95%E5%BA%A7%E5%8D%87%E6%B8%A9-%E4%BD%86%E6%B8%A0%E9%81%93%E4%B8%8D%E9%80%8F%E6%98%8E%E4%BC%9A%E8%A2%AB%E6%94%BE%E5%A4%A7">4 AI 时代的新变化：可复现底座升温，但渠道不透明会被放大</a>
+    <a class="level-3" href="#4-1-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%93%8D%E4%BD%9C%E6%8A%AC%E9%AB%98%E4%BA%86%E5%A3%B0%E6%98%8E%E5%BC%8F%E4%B8%8E%E5%8F%AF%E5%9B%9E%E6%BB%9A%E5%BA%95%E5%BA%A7%E7%9A%84%E4%BB%B7%E5%80%BC">4.1 自动化操作抬高了声明式与可回滚底座的价值</a>
+    <a class="level-3" href="#4-2-%E4%BB%A3%E7%90%86%E6%8E%A5%E7%AE%A1%E5%AE%89%E8%A3%85%E5%91%BD%E4%BB%A4%E5%90%8E-%E9%9A%90%E5%BC%8F%E9%87%8D%E5%AE%9A%E5%90%91%E4%BC%9A%E6%8A%8A%E8%B4%A6%E5%8D%95%E8%97%8F%E5%BE%97%E6%9B%B4%E6%B7%B1">4.2 代理接管安装命令后，隐式重定向会把账单藏得更深</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0-apt-install-firefox">结语：回到 apt install firefox</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E5%9B%9B%E7%A7%8D%E5%8F%91%E8%A1%8C%E7%89%88%E7%9A%84%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E6%9C%BA%E5%88%B6">附录 A：四种发行版的变更管理机制</a>
+    <a class="level-3" href="#%E6%AF%94%E8%BE%83%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E7%9A%84%E5%85%AD%E4%B8%AA%E7%BB%B4%E5%BA%A6">比较变更管理的六个维度</a>
+    <a class="level-3" href="#debian-%E5%85%88%E5%BD%A2%E6%88%90%E5%8F%91%E5%B8%83%E5%9F%BA%E7%BA%BF-%E5%86%8D%E6%94%B6%E7%B4%A7%E6%94%B9%E5%8A%A8">Debian：先形成发布基线，再收紧改动</a>
+    <a class="level-3" href="#arch-linux-%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E5%8D%95%E4%B8%80%E5%90%91%E5%89%8D%E5%9F%BA%E7%BA%BF">Arch Linux：持续维护单一向前基线</a>
+    <a class="level-3" href="#gentoo-%E6%BB%9A%E5%8A%A8%E6%A1%86%E6%9E%B6%E5%86%85%E7%9A%84%E5%88%86%E7%BA%A7%E7%A8%B3%E5%AE%9A%E5%8C%96">Gentoo：滚动框架内的分级稳定化</a>
+    <a class="level-3" href="#opensuse-tumbleweed-%E8%BF%9E%E7%BB%AD%E4%BA%A4%E4%BB%98%E7%BB%8F%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%9A%84%E5%BF%AB%E7%85%A7">openSUSE Tumbleweed：连续交付经自动化测试的快照</a>
+    <a class="level-3" href="#%E5%9B%9B%E7%A7%8D%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%AF%B9%E7%85%A7">四种路线的工程对照</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E8%AF%81%E6%8D%AE%E5%8F%A3%E5%BE%84%E8%AF%B4%E6%98%8E">附录 B：关键时间线与证据口径说明</a>
+    <a class="level-3" href="#%E5%85%B3%E9%94%AE%E6%BC%94%E5%8C%96%E8%8A%82%E7%82%B9%E6%80%BB%E8%A1%A8">关键演化节点总表</a>
+    <a class="level-3" href="#%E8%AF%81%E6%8D%AE%E5%88%86%E7%BA%A7%E4%B8%8E%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C">证据分级与口径边界</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><h2 id="导读-从-apt-install-firefox-说起">导读：从 <code>apt install firefox</code> 说起 <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E-apt-install-firefox-%E8%AF%B4%E8%B5%B7" aria-label="链接到本节">#</a></h2>
+<p>在 Ubuntu 桌面上，很多用户习惯运行一条再普通不过的命令来安装浏览器：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo apt install firefox
+</code></pre>
+</div>
+<p>命令执行结束，Firefox 出现在应用列表里，表面上一切照旧。但如果紧接着运行 <code>sudo apt remove firefox</code>，浏览器依然留在系统中。从 Ubuntu 22.04 LTS 起，官方 <code>apt</code> 仓库里的 <code>firefox</code> 已经变成一个空壳过渡包：安装它时，系统会调用 <code>snapd</code>，从 Canonical 运营的 Snap Store 拉取由 Mozilla 发布的 Firefox Snap。此后浏览器的更新由 <code>snapd</code> 接管，彻底卸载也必须改用 <code>snap remove firefox</code><a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。</p>
+<p>这一变化长期引发争议，但争论中常把两件性质不同的事混在一起：一件事是工程动机，现代浏览器按周迭代且密集修补安全漏洞，而 Ubuntu 需要同时维护多个长期支持（LTS）版本，让上游 Mozilla 直接分发浏览器可以大幅减少发行版重复移植和维护的开销；另一件事是产品沟通，在用户熟悉的 <code>apt</code> 命令背后静默切换软件渠道，没有提前给出明确告知，打破了包管理器的行为预期。</p>
+<p>把这两层拆开后可以看到：无论改用 Snap、Flatpak、原生 deb/RPM，还是跨出 Linux 看 Windows 和 macOS 的应用分发体系，软件打包、安全更新、兼容验证和故障排查的工作量都不会因为换一种格式而消失。分发架构的演进，是在发行版、上游软件厂商、商店运营方和终端用户四方之间重新切分责任与控制权。</p>
+<p>本文围绕三个具体问题展开：</p>
+<ol>
+<li>面对稳定操作系统基座与高频更新应用之间的周期冲突，不同发行版走出了哪些解耦路线？打包格式的技术取舍与商店治理边界应当怎样区分？</li>
+<li>当用户选择不同发行版（以及 Windows、macOS 的不同安装渠道）时，维护时间、安全审核与风险兜底分别转移给了谁？</li>
+<li>当 AI 编程代理开始替用户自动安装软件、配置开发环境后，底层的可复现底座和分发渠道透明度会发生什么变化？</li>
+</ol>
+<!-- more -->
+<hr />
+<h2 id="1-一次打破预期的安装-稳定基座与高频应用的冲突">1 一次打破预期的安装：稳定基座与高频应用的冲突 <a class="heading-anchor" href="#1-%E4%B8%80%E6%AC%A1%E6%89%93%E7%A0%B4%E9%A2%84%E6%9C%9F%E7%9A%84%E5%AE%89%E8%A3%85-%E7%A8%B3%E5%AE%9A%E5%9F%BA%E5%BA%A7%E4%B8%8E%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E7%9A%84%E5%86%B2%E7%AA%81" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-ubuntu-把什么换成了-snap-为什么从浏览器开始">1.1 Ubuntu 把什么换成了 Snap，为什么从浏览器开始 <a class="heading-anchor" href="#1-1-ubuntu-%E6%8A%8A%E4%BB%80%E4%B9%88%E6%8D%A2%E6%88%90%E4%BA%86-snap-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8E%E6%B5%8F%E8%A7%88%E5%99%A8%E5%BC%80%E5%A7%8B" aria-label="链接到本节">#</a></h3>
+<p>在 Ubuntu 桌面上看到 Firefox Snap，容易让人误以为整个软件仓库都在被逐步替换。核对实际边界前，需要区分三个概念：</p>
+<ul>
+<li><strong>默认安装</strong>：系统装好后预置的应用；</li>
+<li><strong>仓库中存在</strong>：<code>apt</code> 软件源中收录了对应包名；</li>
+<li><strong>通过过渡包重定向</strong>：<code>apt</code> 仓库中的包不含软件主体，安装脚本转而拉取同名 Snap。</li>
+</ul>
+<p>在 Ubuntu 26.04（Resolute）上运行 <code>apt list | grep snap1</code> 进行核查，带有 <code>1snap1</code> 标记的过渡包只有三组：Chromium、Firefox 和 Thunderbird，连同它们各自的本地化（locale）子包<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。除此之外，官方仓库里数以万计的系统库、编译器、运行时和服务端软件（例如 <code>gcc</code>、<code>python3</code>、<code>nginx</code>、<code>rustc</code>）仍以传统 deb 格式分发<a id="fnref:2-2" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。</p>
+<table>
+<thead>
+<tr>
+<th>软件</th>
+<th style="text-align: right;">转换时间</th>
+<th><code>apt</code> 仓库状态</th>
+<th>Snap 维护方</th>
+<th>转换动因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chromium</td>
+<td style="text-align: right;">2019-10</td>
+<td>过渡包</td>
+<td>Canonical</td>
+<td>多分支构建与高频安全更新的人力成本</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td style="text-align: right;">2022-04</td>
+<td>过渡包</td>
+<td>Mozilla</td>
+<td>上游直接面向多版本与多发行版发布</td>
+</tr>
+<tr>
+<td>Thunderbird</td>
+<td style="text-align: right;">后续转换</td>
+<td>过渡包</td>
+<td>Canonical + Thunderbird</td>
+<td>摆脱发行版版本锁定，统一更新通道</td>
+</tr>
+</tbody>
+</table>
+<p>Snappy Ubuntu Core 最早于 2014 年 12 月开放试用，时间上略早于 Flatpak 的前身 xdg-app 0.1（2015 年 3 月）<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>。2016 年 Ubuntu 16.04 LTS 开始在桌面和服务器上支持安装 Snap<a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>，但通过 <code>apt</code> 过渡包重定向桌面应用的做法，始于 2019 年 10 月的 Ubuntu 19.10。</p>
+<p>第一个被转换的是 Chromium<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a>。当时 Chromium 约每六周发布一个大版本，期间还会穿插高危安全补丁。每次更新，Canonical 都需要为多个仍在支持期内的 Ubuntu 版本以及 <code>amd64</code>、<code>i386</code>、<code>armhf</code>、<code>arm64</code> 等架构分别构建，而旧版 Ubuntu 的编译器和系统库往往不支持上游新引入的语言特性。与直接提供官方二进制包的 Mozilla 不同，Chromium 上游只发布源码（Google 发布的 Chrome 属于商业闭源版本），因此 Canonical 必须自己编译并发布 Chromium。改为 Snap 后，每个架构只需构建一次，即可分发到所有运行 <code>snapd</code> 的系统<a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>。</p>
+<p>坚持传统发行版打包的生态，为这份维护开销提供了直接参照：</p>
+<ul>
+<li><strong>Debian Stable（多分支固定发布）</strong>：Debian 仓库中的 Chromium 安全更新需要同时覆盖 <code>oldoldstable</code>、<code>oldstable</code>、<code>stable</code> 和 <code>unstable</code> 四个分支，大版本移植长期主要由维护者 Andres Salomon 一人承担<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a>。至于 Firefox，Debian Stable 选择提供延长支持版 Firefox ESR，在较长的周期内只接收安全与稳定性修复，以减少跨大版本移植的压力<a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>。代价在于新特性明显滞后：在 Debian 上日常使用 Firefox ESR（截至 2026 年 8 月观察），由于版本落后常规发布渠道多个大版本，会缺少 WebGPU 及部分新型媒体编码器支持。</li>
+<li><strong>Gentoo（源码滚动发布）</strong>：即便不背负多个固定 LTS 旧分支，源码级维护浏览器的工作量依然逼近个人极限。Chromium 每次更新，Gentoo 维护者都需要把发行版补丁移植到新源码上，并验证能否用系统自带的 Clang 顺利编译。维护者 Matt Jolly 估算，把编译、改补丁和排错合在一起，每周至少要耗费一个工作日。2026 年 9 月 24 日，Gentoo 发出移除预告并留出一个月的接手窗口；无人认领后，官方仓库于 2026 年 11 月 5 日移除了源码包 <code>www-client/chromium</code><a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a>。</li>
+</ul>
+<p>随后转向 Snap 的 Firefox 和 Thunderbird 走的是上游直发路径。2021 年 Mozilla 主动联系 Canonical，双方协作在 Ubuntu 22.04 LTS 中默认预置由 Mozilla 官方认证账号发布的 Firefox Snap，Canonical 工程师协助改进启动速度和沙箱集成<a id="fnref:1-2" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。Thunderbird Snap 则由 Canonical 与 Thunderbird 项目共同维护<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>。</p>
+<h3 id="1-2-固定基座-高频应用与四种应对策略的代价">1.2 固定基座、高频应用与四种应对策略的代价 <a class="heading-anchor" href="#1-2-%E5%9B%BA%E5%AE%9A%E5%9F%BA%E5%BA%A7-%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E4%B8%8E%E5%9B%9B%E7%A7%8D%E5%BA%94%E5%AF%B9%E7%AD%96%E7%95%A5%E7%9A%84%E4%BB%A3%E4%BB%B7" aria-label="链接到本节">#</a></h3>
+<p>Ubuntu LTS、Debian Stable、RHEL 和 openSUSE Leap 这类固定发布发行版，承诺在一个支持周期内保持系统库 ABI、依赖关系和运行行为可预测。维护者向旧基线回溯安全补丁和关键修复，避免常规更新破坏已有应用与线上服务<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>。锁定软件大版本可以缩小每次更新需要重新验证的范围，不过“旧”本身不自动等于可靠，真正支撑稳定性的是依赖管理、构建流水线、集成测试和持续安全回溯（四种发行版的具体变更管理机制见附录 A）。</p>
+<p>现代浏览器刚好踩在这套机制最难处理的边界上。浏览器按四周到六周发布一个大版本，且直接解析来自公网的不可信 HTML、JavaScript、媒体流与加密流量，高危漏洞必须尽快修补。2012 年 10 月 Firefox 16 曝出安全漏洞后，Mozilla 紧急撤下安装包，次日便推出 16.0.1 并向用户自动推送<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>。Canonical 在解释 LTS 价值时同样指出，失去持续安全修补的软件会随时间推移累积风险<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>。然而，浏览器安全补丁常常伴随底层代码重构和编译器版本升级，强行在数年前的 LTS 基线上回溯补丁，会迫使发行版实质上维护一条吃力的下游分支。</p>
+<p>这种节奏错位不只出现在浏览器上。开发工具和桌面常用应用在固定发行版仓库里同样常见明显代差：在 Ubuntu 24.04 LTS 上观察（截至 2026-08），官方仓库里的 Neovim 停留在 0.9.x（上游已过 0.12.x），PrismLauncher 锁在 10.0.5（Snap 版已到 11.x），<code>fish</code>、<code>fastfetch</code>、<code>ripgrep</code> 等工具也普遍滞后于上游<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。</p>
+<p>面对稳定操作系统与快速演进应用之间的矛盾，发行版可供选择的路径主要有四条，每一条都要支付对应的工程代价：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>收益</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在各稳定分支回溯安全补丁</td>
+<td>维持统一包管理与系统基线稳定</td>
+<td>维护人力消耗极大，易形成单点人员依赖</td>
+</tr>
+<tr>
+<td>在稳定主仓库直接推送新版应用</td>
+<td>用户获得最新功能与修复</td>
+<td>扩大依赖变更与 ABI 迁移面，成倍增加回归测试负担</td>
+</tr>
+<tr>
+<td>默认接入上游第三方仓库</td>
+<td>由上游直接承担构建与发版</td>
+<td>外部包脱离发行版完整集成测试与支持边界</td>
+</tr>
+<tr>
+<td>采用独立应用分发格式</td>
+<td>将应用依赖与更新节奏从系统底座剥离</td>
+<td>引入沙箱集成、商店治理、磁盘占用和更新控制新问题</td>
+</tr>
+</tbody>
+</table>
+<p>Ubuntu 选择了第四条路。由于 Ubuntu 默认不启用任何第三方仓库<a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>，继续在多个 LTS 分支回溯浏览器补丁或直接往主仓库推大版本都会消耗过高精力，Canonical 便把浏览器和部分高频更新软件交给 Snap，而让 deb 继续负责经过集成验证的系统底座。这样 Ubuntu 得以用同一套 LTS 底座同时覆盖服务器和桌面，无需分裂人手维护两套更新节奏完全不同的操作系统。</p>
+<p>有人会问：直接转向滚动发行版能否彻底绕开这个矛盾？滚动发行版确实不需要向多个历史基线回溯补丁，但它并没有消灭共享库 ABI 变动、配置迁移和兼容性验证的工作量，而是缩短验证窗口，要求用户高频跟进公告、完整升级并自行消化配置变更。对于偏好新软件的个人桌面，这是合理取舍；但企业生产环境和服务器往往要求数年不变的接口基线、软硬件认证与 SLA 承诺，滚动发布无法替代固定发布（具体差异见附录 A）。</p>
+<h3 id="1-3-工程动机与渠道透明度必须分开评价">1.3 工程动机与渠道透明度必须分开评价 <a class="heading-anchor" href="#1-3-%E5%B7%A5%E7%A8%8B%E5%8A%A8%E6%9C%BA%E4%B8%8E%E6%B8%A0%E9%81%93%E9%80%8F%E6%98%8E%E5%BA%A6%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E8%AF%84%E4%BB%B7" aria-label="链接到本节">#</a></h3>
+<p>把工程动机讲清之后，就能更准确地评价社区对 Ubuntu 的批评。</p>
+<p>在 Debian 和 Ubuntu 生态中，用户执行 <code>apt install</code> 时有一个延续十余年的操作预期：安装来自 <code>apt</code> 仓库的 deb 软件包，后续用 <code>apt upgrade</code> 更新，用 <code>apt remove</code> 卸载。Firefox 过渡包打破了这份预期：执行 <code>apt install firefox</code> 前没有交互提示或醒目预警，只有滚动输出中才会出现调用 <code>snap</code> 的记录；随后执行 <code>apt remove firefox</code> 只卸掉空壳过渡包，浏览器本体仍在 <code>snapd</code> 管理之下。</p>
+<p>这种摩擦高度依赖用户的使用习惯。对于装好系统后直接点击桌面图标打开浏览器的新手，底层是 deb 还是 Snap 几乎没有感知；而对于习惯通过命令行掌控软件来源和生命周期的用户，静默切换安装渠道会直接削弱对包管理器的信任。事实上，过渡包的安装脚本（<code>postinst</code>）完全可以在执行前打印清晰说明，告知当前包将从 Snap Store 安装并附上改用 Mozilla 官方 APT 源或 Flatpak 的文档链接，但 Canonical 没有这样做。</p>
+<p>承认将浏览器从 LTS 基线剥离具备充分工程理由，与指出静默重定向在信息透明度上存在缺陷，两者并不冲突。要进一步判断这种解耦究竟是 Canonical 的一家之言，还是整个桌面 Linux 生态面对共同约束时的演进方向，就需要看看 Ubuntu 之外的发行版给出了怎样的解法。</p>
+<hr />
+<h2 id="2-四条殊途同归的解耦路线-技术取舍与治理边界">2 四条殊途同归的解耦路线：技术取舍与治理边界 <a class="heading-anchor" href="#2-%E5%9B%9B%E6%9D%A1%E6%AE%8A%E9%80%94%E5%90%8C%E5%BD%92%E7%9A%84%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF-%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E6%B2%BB%E7%90%86%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-先分层-系统基座-独立应用与系统镜像">2.1 先分层：系统基座、独立应用与系统镜像 <a class="heading-anchor" href="#2-1-%E5%85%88%E5%88%86%E5%B1%82-%E7%B3%BB%E7%BB%9F%E5%9F%BA%E5%BA%A7-%E7%8B%AC%E7%AB%8B%E5%BA%94%E7%94%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E9%95%9C%E5%83%8F" aria-label="链接到本节">#</a></h3>
+<p>横向比较不同发行版的方案时，先要把它们各自负责的系统层次划清楚：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>常见实现</th>
+<th>核心职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发行版组件层</td>
+<td>deb、RPM</td>
+<td>组装经过集成验证的基础操作系统组件</td>
+</tr>
+<tr>
+<td>独立应用层</td>
+<td>Snap、Flatpak、AppImage、如意玲珑</td>
+<td>让上层应用拥有独立依赖与独立更新周期</td>
+</tr>
+<tr>
+<td>系统镜像层</td>
+<td><code>bootc</code>、<code>rpm-ostree</code>、Ubuntu Core、磐石</td>
+<td>提供只读底座、原子更新与一键回滚</td>
+</tr>
+</tbody>
+</table>
+<p>某些技术会跨越其中两层，例如 Snap 既能封装单个桌面应用，也能作为不可变系统 Ubuntu Core 的基础组件。明确分层有助于剥离两对常被混谈的概念：</p>
+<ol>
+<li><strong>应用隔离与系统不可变正交</strong>。应用沙箱格式解决的是上层软件与系统共享库的依赖解耦，不可变镜像解决的是底层根文件系统的防漂移与原子回滚。传统可变系统上可以使用 Flatpak 或 Snap，不可变系统上也可以搭配不同应用分发格式。</li>
+<li><strong>打包格式的技术取舍与商店治理、网络可达性独立</strong>。某一应用格式在沙箱模型、驱动透传或 CLI 支持上的长短，属于技术实现层面的问题；商店后端是否开源、是否允许社区自建独立源、在特定地区的网络连通性如何，属于治理与基础设施层面的问题。把两层揉成一句“某格式好或坏”，往往会掩盖真正的约束所在。</li>
+</ol>
+<h3 id="2-2-四家解耦路线的平行对照">2.2 四家解耦路线的平行对照 <a class="heading-anchor" href="#2-2-%E5%9B%9B%E5%AE%B6%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<p>面对稳定底座与高频应用的同一冲突，Ubuntu、RHEL、Universal Blue 与 deepin 走出了四条形态各异、方向接近的路径。</p>
+<p><strong>Ubuntu（Snap + Core Desktop）</strong> 在传统桌面中采用“deb 底座 + Snap 高频应用”的混合形态，同时在系统镜像层推进全组件化的 Ubuntu Core Desktop。Core Desktop 的 2023 年早期预览曾把登录管理器 GDM、GNOME 桌面乃至 Firefox 装在少数大包里，项目一度停滞；2026 年 10 月 28 日，Canonical 宣布组建专门团队重启开发，重点把显示管理器和桌面环境拆成可独立更新的 Snap 组件<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。截至 2026 年 11 月 25 日，项目已提供基于 Ubuntu Core 26 的 GNOME 与 KDE 预览镜像，Canonical 工程副总裁 Jon Seager 在 Ubuntu Summit 26.10 给出的路线目标是随 Ubuntu 28.04 LTS 发布正式版（传统桌面继续并行提供），并争取在 30.04 将其设为官网默认下载项<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>。通过同一套打包工具链，Canonical 得以覆盖桌面 GUI、IDE、后台服务（如 MicroK8s、<code>canonical-livepatch</code>）与 IoT 边缘设备，并与 Landscape 运维平台衔接<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>；与之伴随的约束是 Snap Store 服务端闭源且由 Canonical 独家运营，桌面集成上仍留有部分短板，中国大陆网络直连体验也欠佳。</p>
+<p><strong>RHEL（六年渐进 Flatpak + Image Mode）</strong> 走出了一条面向企业客户的慢节奏过渡路径。Red Hat 在 2020 年 RHEL 8.2 引入生命周期对齐十年的 Red Hat Flatpak Runtime<a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>，2021 年 RHEL 8.3.1 将 Firefox、Thunderbird、GIMP 和 Inkscape 四个 Flatpak 镜像上线 Red Hat Container Catalog<a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>，2023 年 RHEL 9.2 宣布弃用 LibreOffice RPM 包（Display Systems 团队公开说明借此将人力集中到 Wayland 与 HDR 等底层图形栈工作）<a id="fnref:21-1" href="#fn:21" class="footnote-ref"><sup>21</sup></a>，2025 年 RHEL 10.0 将 Firefox 与 Thunderbird RPM 标记为弃用<a id="fnref:22-1" href="#fn:22" class="footnote-ref"><sup>22</sup></a>，最终在 2026 年 5 月 19 日发布的 RHEL 10.2 中，让 Anaconda 安装器在 GNOME 桌面场景下默认预装 Flatpak 版本<a id="fnref:22-2" href="#fn:22" class="footnote-ref"><sup>22</sup></a>；下游重建版 Rocky Linux 10.2 也于 2026 年 5 月 28 日同步跟进<a id="fnref:23-1" href="#fn:23" class="footnote-ref"><sup>23</sup></a>。在系统层，RHEL 10 则推出基于 <code>bootc</code> 的 Image Mode，用 OCI 容器镜像管理不可变系统更新并计划逐步接替 <code>rpm-ostree</code><a id="fnref:24-1" href="#fn:24" class="footnote-ref"><sup>24</sup></a>。漫长的过渡期让客户拥有清晰预期，整个 RHEL 10 生命周期内在 AppStream 仓库保留的 RPM 包与 Kickstart 回退开关也照顾到了离线机房与合规要求<a id="fnref:22-3" href="#fn:22" class="footnote-ref"><sup>22</sup></a>；但它的产品边界始终围绕企业订阅展开，面向个人桌面的软件仓库广度不如社区发行版。</p>
+<p><strong>Universal Blue（OCI/<code>bootc</code> 不可变镜像 + Flatpak/容器分层）</strong> 基于 Fedora Atomic Desktops 构建，但不把自己定义为从零维护的独立发行版，而是把云原生 CI/CD 流水线引入桌面操作系统交付<a id="fnref:25-1" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。核心系统由 <code>Containerfile</code> 声明式编写，经 GitHub Actions 自动构建并用 <code>sigstore</code> 签名，以 OCI 镜像托管在 <code>ghcr.io</code>；底层的 <code>bootc</code> 借助 <code>ostree</code> 实现类 A/B 分区的原子切换与即时回滚，并保留过去 90 天的历史镜像归档<a id="fnref:26-1" href="#fn:26" class="footnote-ref"><sup>26</sup></a>。在分层上，桌面 GUI 应用走 Flatpak，命令行与开发环境走 Homebrew 或 Distrobox/Toolbx 容器；其衍生变体 Bluefin（GNOME 开发桌面）、Aurora（KDE）、Bazzite（游戏与掌机）和 uCore（服务器）在镜像构建期即预装 Nvidia 闭源驱动、音视频编解码器与 UEFI Secure Boot 支持<a id="fnref:27-1" href="#fn:27" class="footnote-ref"><sup>27</sup></a>。这样做换来了极低的日常维护摩擦、可预测的系统状态与秒级回滚能力；但根文件系统只读打破了传统 <code>dnf install</code> 的习惯，仅提供 deb/RPM 的冷门软件需要绕道容器且集成度下降，构建与分发还高度绑定 GitHub 和 <code>ghcr.io</code>，社区志愿运作也缺乏商业 SLA 兜底<a id="fnref:25-2" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。</p>
+<p><strong>deepin（如意玲珑 Linyaps 沙箱 + 磐石只读系统）</strong> 代表了中国本土桌面生态对同一问题的分层回答。在应用层，deepin 研发的如意玲珑（Linyaps）基于 Linux 内核 User Namespace 和 CGroup 实现沙箱隔离，存储层使用写时复制（Copy-on-Write）共享只读基础层与运行时层（官网宣称相比传统打包可节省约 60% 存储空间），并适配了 x86_64、ARM64、LoongArch64 等架构，旨在让国内软件商“一次构建、多发行版分发”<a id="fnref:28-1" href="#fn:28" class="footnote-ref"><sup>28</sup></a>；为消除单厂商绑定顾虑，deepin 于 2024 年 5 月 24 日将该项目捐赠给开放原子开源基金会<a id="fnref:29-1" href="#fn:29" class="footnote-ref"><sup>29</sup></a>，上游 <code>xdg-desktop-portal</code> 也在 2026 年 1 月 21 日发布的 1.21.0 版本中正式合入了对 <code>linyaps</code> 应用的原生识别支持<a id="fnref:30-1" href="#fn:30" class="footnote-ref"><sup>30</sup></a>。在系统层，deepin 25 推出的磐石系统将核心系统目录挂载为只读，支持原子增量更新与启动失败自动回滚<a id="fnref:31-1" href="#fn:31" class="footnote-ref"><sup>31</sup></a>。这套组合同时回应了底座只读保护、中立基金会治理、国内网络直连以及腾讯会议等一批本土商用软件的上架需求（官方统计上架数在 deepin 25 发布时为 5000+，官网后续数据为 6000+）<a id="fnref:31-2" href="#fn:31" class="footnote-ref"><sup>31</sup></a>；局限在于当前活跃生态仍集中在 deepin、UOS 和 openEuler 等国产发行版阵营，在 Ubuntu、Debian、Fedora 等国际主流发行版上的第三方实测沉淀与长期适配深度仍有待检验。</p>
+<p>将四条路线并排对照，可以看到共同演进方向与各自边界：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Ubuntu</th>
+<th>RHEL</th>
+<th>Universal Blue</th>
+<th>deepin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用层</td>
+<td>deb + Snap</td>
+<td>RPM + Flatpak</td>
+<td>Flatpak + Homebrew/容器</td>
+<td>deb + 如意玲珑</td>
+</tr>
+<tr>
+<td>系统层</td>
+<td>deb；Ubuntu Core 全 Snap<a id="fnref:32-1" href="#fn:32" class="footnote-ref"><sup>32</sup></a></td>
+<td>RPM；Image Mode（<code>bootc</code>）</td>
+<td>OCI/<code>bootc</code>（底层 <code>ostree</code>）</td>
+<td>磐石只读系统</td>
+</tr>
+<tr>
+<td>演进侧重</td>
+<td>跨桌面、服务器与 IoT 统一交付</td>
+<td>企业长周期支持与可控渐进迁移</td>
+<td>声明式云原生镜像与原子回滚</td>
+<td>本土商用应用生态与底座只读保护</td>
+</tr>
+<tr>
+<td>治理主体</td>
+<td>Canonical</td>
+<td>Red Hat</td>
+<td>社区项目</td>
+<td>企业、社区与开放原子基金会</td>
+</tr>
+<tr>
+<td>主要代价</td>
+<td>闭源商店中心化、部分桌面与国内网络短板</td>
+<td>面向企业合规边界、仓库广度受限</td>
+<td>绑定 GitHub/<code>ghcr.io</code>、缺商业 SLA</td>
+<td>国际主流发行版跨平台成熟度待验证</td>
+</tr>
+</tbody>
+</table>
+<p>四家选用了不同格式与治理结构，却都在做三件相同的事：将高频更新应用从稳定系统基座中剥离、将部分打包与更新责任前移给上游或独立运行时、在底层推进不可变与原子回滚。与此同时，它们的底层实现差异也很清晰：<code>bootc</code> 交付完整 OCI 系统镜像，Ubuntu Core 把内核与桌面拆成独立 Snap 组件，两者机制并不相同。</p>
+<h3 id="2-3-格式技术取舍与商店治理-四个工程场景的平行对照">2.3 格式技术取舍与商店治理：四个工程场景的平行对照 <a class="heading-anchor" href="#2-3-%E6%A0%BC%E5%BC%8F%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E5%95%86%E5%BA%97%E6%B2%BB%E7%90%86-%E5%9B%9B%E4%B8%AA%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<p>日常讨论中最常见的问题是：Snap 和 Flatpak 到底差在哪里？如果抛开阵营情绪，按四个具体工程场景平行检视（并在网络与治理维度引入本土商店对照），就会发现每一种方案都在特定约束下换取收益、承受代价。</p>
+<p><strong>场景一：浏览器的嵌套沙箱。</strong> 现代浏览器自带多进程沙箱，用来隔离网页渲染进程、GPU 进程和扩展进程；以 Linux 平台为例，Chromium 自 M-43 起依赖非特权 user namespace（或在受限时回退至 SUID helper）构建内部隔离<a id="fnref:33-1" href="#fn:33" class="footnote-ref"><sup>33</sup></a>，Firefox 同样使用命名空间与 <code>seccomp-bpf</code> 组合隔离内容进程。当外层再套上应用沙箱时，不同浏览器和不同打包方案的受限点并不相同：</p>
+<ul>
+<li><strong>Flatpak</strong> 使用 Bubblewrap 构建外层沙箱，其默认 <code>seccomp</code> 过滤器禁止沙箱内进程继续创建子命名空间<a id="fnref:34-1" href="#fn:34" class="footnote-ref"><sup>34</sup></a>。这一限制有助于防备外层沙箱逃逸，但对两类浏览器的影响需要分开看：<strong>Chromium</strong> 假定总能获取命名空间，这一前提在 Flatpak 内被打破，因此需要借助 <code>zypak</code> 等兼容层经由 <code>flatpak-spawn</code> 变通启动子进程；<strong>Firefox</strong> 的 Linux 沙箱则在设计时考虑了命名空间不可用的情形，正如 Mozilla 沙箱开发者 Gian-Carlo Pascutto 在 Bugzilla 中解释的，<code>seccomp</code> 过滤器可以嵌套并按最严格规则生效，因此 Firefox 在 Flatpak 内仍保留内部 <code>seccomp-bpf</code> 隔离，真正受限的是失去内置 user namespace 隔离（改由 Flatpak 外层容器提供隔离；开发者同时表示若条件允许，内外两层兼得会更理想）<a id="fnref:35-1" href="#fn:35" class="footnote-ref"><sup>35</sup></a>。Flatpak 核心开发者 Sebastian Wick 在 2025 年 Linux Application Summit 上也公开表示，嵌套沙箱在 Flatpak 中目前无法正常工作，长期没有公认解法，且核心开发与合并审查节奏有所放缓，而当年封堵内核 user namespace 的历史顾虑如今已明显减弱<a id="fnref:36-1" href="#fn:36" class="footnote-ref"><sup>36</sup></a>。不过截至 2026 年 8 月，该限制仍未在 Flatpak 中彻底解决。</li>
+<li><strong>Snap</strong> 的严格隔离（strict confinement）同样依赖 AppArmor、<code>seccomp</code> 和 namespaces<a id="fnref:37-1" href="#fn:37" class="footnote-ref"><sup>37</sup></a>，但同以 Firefox 为例，Canonical 与 Mozilla 将其定位为叠加在浏览器原生沙箱之上的外层边界，由浏览器内部隔离防范恶意网页，由 Snap 外层限制浏览器越权访问系统，从而让 Firefox Snap 同时保留自身基于 user namespace 的多进程内部沙箱<a id="fnref:38-1" href="#fn:38" class="footnote-ref"><sup>38</sup></a>。作为代价，早期 Firefox Snap 在冷启动速度、扩展兼容、中文输入法和桌面主题整合上经历了较长一段修补期，尽管多数问题后来随版本迭代改善，但初期仓促切换留下了持久的负面印象<a id="fnref:39-1" href="#fn:39" class="footnote-ref"><sup>39</sup></a>。</li>
+</ul>
+<p><strong>场景二：Nvidia 闭源图形驱动的同步。</strong> 在使用闭源显卡驱动的桌面上，容器内的图形库必须与宿主机内核模块版本保持一致：</p>
+<ul>
+<li><strong>Flatpak</strong> 选择把驱动与运行环境解耦打包，通过 <code>org.freedesktop.Platform.GL.nvidia</code> 扩展检测宿主内核驱动版本并自动下载对应的用户态驱动包<a id="fnref:40-1" href="#fn:40" class="footnote-ref"><sup>40</sup></a>。这保证了 Flatpak 运行时的自包含性，代价是磁盘上并存两份 Nvidia 用户态库；一旦宿主机升级驱动而匹配的 Flatpak 扩展尚未同步，图形初始化就可能失败。</li>
+<li><strong>Snap</strong> 通过 <code>gpu-2404</code> content interface 直接将宿主机的 GPU 用户态驱动库透传进容器<a id="fnref:41-1" href="#fn:41" class="footnote-ref"><sup>41</sup></a>。本机实测中，<code>lsof</code> 显示 Snap 应用直接映射宿主机路径下的 <code>libnvidia-glcore.so.595.71.05</code>；当宿主驱动从 595.58 升级到 595.71 时，Snap 应用无需执行 <code>refresh</code> 即可直接使用新驱动。这免去了维护两份副本和手动同步的开销，代价是容器内的图形栈隔离边界更直接地依赖宿主驱动状态。</li>
+</ul>
+<p><strong>场景三：纯桌面 GUI 应用 vs IDE、CLI 与后台服务。</strong> 两者的设计边界原本就不重合：</p>
+<ul>
+<li><strong>Flatpak</strong> 专精于桌面图形应用。在纯桌面场景下，Flathub 的应用数量与更新活跃度整体高于 Snap Store（截至 2026-08 对比）<a id="fnref:42-1" href="#fn:42" class="footnote-ref"><sup>42</sup></a>，大多数应用支持原生 Wayland，XDG Desktop Portal（文件选择、截图、打印）适配成熟，配合社区工具 Flatseal 可以在图形界面里精细开关单应用权限。代价在于它明确不适合需要深度访问宿主环境的工具：官方文档注明 Flatpak 主要面向桌面应用，不支持 SUID 二进制、无法访问宿主 <code>/proc</code>、不导出 udev 规则或 systemd 服务<a id="fnref:43-1" href="#fn:43" class="footnote-ref"><sup>43</sup></a>；命令行工具需要通过冗长的反向域名应用 ID 启动（如 <code>flatpak run io.github.sxyazi.yazi</code>），IDE 调用宿主机编译器和凭据则需借助 <code>flatpak-spawn --host</code> 或额外 SDK 扩展。就连以 Flatpak 为核心的不可变桌面 Bluefin DX，也在官方文档中明确不推荐使用 JetBrains 的 Flatpak 包，转而推荐在用户主目录通过 JetBrains Toolbox 管理，并将 VS Code 直接预装进基础镜像<a id="fnref:44-1" href="#fn:44" class="footnote-ref"><sup>44</sup></a>。</li>
+<li><strong>Snap</strong> 的定位更宽，除了桌面应用，还覆盖 CLI、IDE 和常驻后台服务（如 <code>sudo snap install microk8s --classic</code> 即可安装并托管开机自启的 Kubernetes 服务）<a id="fnref:45-1" href="#fn:45" class="footnote-ref"><sup>45</sup></a>。JetBrains 全系 IDE 与微软官方 VS Code 均维护了 <code>classic</code> 模式的 Snap，安装后可直接读写 <code>/home</code>、宿主机编译器和 SSH agent。代价在于 <code>classic</code> 模式实质上放弃了严格沙箱隔离；而且在日常桌面打磨上，Snap 依然存在几项具体短板：微软官方 VS Code Snap 默认运行在 XWayland 下<a id="fnref:46-1" href="#fn:46" class="footnote-ref"><sup>46</sup></a>，影响高分屏缩放与部分输入法体验；非默认 Yaru 主题下的第三方 GTK/Qt 主题适配不如 Flatpak 顺畅；部分 Intel Xe 核显在 Snap 应用中的 VA-API 硬件视频解码在 Ubuntu 26.04 LTS 上仍存在兼容问题<a id="fnref:47-1" href="#fn:47" class="footnote-ref"><sup>47</sup></a>。</li>
+</ul>
+<p><strong>场景四：商店治理与地域网络可达性。</strong> 离开纯技术参数，把视角放回中国大陆的真实网络与软件环境，商店架构的差异会立刻放大：</p>
+<ul>
+<li><strong>Snap Store</strong> 的客户端 <code>snapd</code> 虽然完全开源<a id="fnref:48-1" href="#fn:48" class="footnote-ref"><sup>48</sup></a>，但服务端由 Canonical 独家闭源运营。企业可部署 Snap Store Proxy（现称 Enterprise Store）做内网边缘缓存、版本锁定和离线导入<a id="fnref:49-1" href="#fn:49" class="footnote-ref"><sup>49</sup></a>，但它依然依附于全球 Snap Store 的签名体系，社区无法分叉出独立生态。这套中心化体系支持 Canonical 在上架前运行统一安全审核，比无统一审核的社区脚本仓库多了一层恶意软件拦截防线<a id="fnref:50-1" href="#fn:50" class="footnote-ref"><sup>50</sup></a>；但它也把网络可达性绑在了单一源上：据社区长期反馈，Snap Store 经 Cloudflare CDN 分发且未启用大陆边缘节点，国内直连下载极不稳定，用户也无法像换普通软件源一样切换国内镜像<a id="fnref:51-1" href="#fn:51" class="footnote-ref"><sup>51</sup></a>。</li>
+<li><strong>Flatpak</strong> 的协议和仓库基础设施开放，默认中心 Flathub 虽为主流入口，但用户可以自由添加其他软件源，国内用户也可以切换到中科大等高校镜像站改善下载速度<a id="fnref:51-2" href="#fn:51" class="footnote-ref"><sup>51</sup></a>。不过，Flathub 依然缺乏许多中国本土高频使用的商业办公与通信客户端。</li>
+<li><strong>如意玲珑（Linyaps）</strong> 所在的本土生态填补了上述两项缺口：国内网络直连可用、上架了腾讯会议等本土商用软件，并借开放原子开源基金会提供中立治理框架<a id="fnref:29-2" href="#fn:29" class="footnote-ref"><sup>29</sup></a>；但相应的，它在国际主流桌面应用覆盖度与外部发行版原生支持上，还远未达到 Flathub 的广度。</li>
+</ul>
+<p>把上述四个场景收束为选型条件，结论取决于任务本身：</p>
+<table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>优先考虑的方向</th>
+<th>条件与权衡依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通桌面 GUI 应用</td>
+<td>Flatpak（本土商用软件可兼顾玲珑）</td>
+<td>桌面生态、Wayland、Portal 与 Flatseal 权限控制更成熟</td>
+</tr>
+<tr>
+<td>现代浏览器</td>
+<td>逐包评估</td>
+<td>权衡内外沙箱完整性、上游直发维护方与本地网络条件</td>
+</tr>
+<tr>
+<td>需访问宿主工具链的 IDE</td>
+<td>原生包、官方工具箱或 Snap classic</td>
+<td>避免在沙箱边界反复透传编译器、凭据与环境变量</td>
+</tr>
+<tr>
+<td>高频 CLI 工具</td>
+<td>原生包、Homebrew 或 Snap</td>
+<td>命令直接进入 <code>PATH</code>，无需反向域名包装</td>
+</tr>
+<tr>
+<td>后台守护进程与边缘设备</td>
+<td>原生系统包、容器或 Snap</td>
+<td>需要完整的 systemd 生命周期或组件化不可变更新</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-发行版选型是责任模型-跨平台也有同样的权衡">3 发行版选型是责任模型，跨平台也有同样的权衡 <a class="heading-anchor" href="#3-%E5%8F%91%E8%A1%8C%E7%89%88%E9%80%89%E5%9E%8B%E6%98%AF%E8%B4%A3%E4%BB%BB%E6%A8%A1%E5%9E%8B-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E4%B9%9F%E6%9C%89%E5%90%8C%E6%A0%B7%E7%9A%84%E6%9D%83%E8%A1%A1" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-软件免费不等于用户时间免费">3.1 软件免费不等于用户时间免费 <a class="heading-anchor" href="#3-1-%E8%BD%AF%E4%BB%B6%E5%85%8D%E8%B4%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%94%A8%E6%88%B7%E6%97%B6%E9%97%B4%E5%85%8D%E8%B4%B9" aria-label="链接到本节">#</a></h3>
+<p>早期 Netscape 开发者 Jamie Zawinski 留下一句常被引用的话：“只有在你的时间一文不值时，Linux 才是免费的（Linux is only free if your time has no value）”<a id="fnref:52-1" href="#fn:52" class="footnote-ref"><sup>52</sup></a>。开源软件省下了商业授权费，但环境配置、更新维护和故障排查消耗的是实打实的时间。把研究操作系统当作爱好的人愿意享受这段投入，而只把电脑当作生产工具的人，则希望尽量减少非自愿的维护耗时。</p>
+<p>软件分发机制直接改写了这份时间账单：</p>
+<ul>
+<li><strong>后台自动更新</strong>省去了手工检查和逐个升级的琐事，代价是用户对版本切换与重启时机的控制变弱；</li>
+<li><strong>应用沙箱隔离</strong>防止单个新应用破坏共享库依赖，代价是跨应用读写、外设访问和宿主工具集成需要额外配置权限；</li>
+<li><strong>统一软件商店</strong>降低了普通用户搜寻与辨别安全来源的成本，代价是上架规则与渠道治理权向商店运营方集中。</li>
+</ul>
+<p>同样地，“默认开箱即用”与“保留深入定制的自由”并不互相排斥。以显示管理器（Display Manager，简称 DM）为例，有人觉得从 <code>tty</code> 登录后手动执行 <code>exec sway</code> 或 <code>startplasma-wayland</code> 更精简，但现代 Wayland 桌面里的 DM 承担着 PAM 会话注册、D-Bus 总线初始化、注入 <code>XDG_SESSION_TYPE</code> 等环境变量以及登录时自动解锁系统密钥环（Keyring）等基础工作。提前把默认路径整合妥当，是替不想在第一天就学习底层机制的用户兜底；有经验的人依然可以在需要时接管配置。</p>
+<p>基于这把“维护责任与时间成本如何分配”的尺子，就能看清不同发行版之间的核心差别。</p>
+<h3 id="3-2-arch-ubuntu-与-mint-三种责任切分方式">3.2 Arch、Ubuntu 与 Mint：三种责任切分方式 <a class="heading-anchor" href="#3-2-arch-ubuntu-%E4%B8%8E-mint-%E4%B8%89%E7%A7%8D%E8%B4%A3%E4%BB%BB%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F" aria-label="链接到本节">#</a></h3>
+<p>社区里经常把 Arch、Ubuntu 和 Linux Mint 放在一起争高下，但它们面向的原本就是三种不同的责任契约。</p>
+<p><strong>Arch Linux</strong> 采用持续滚动的单一仓库基线，软件贴近上游最新版本，配置透明，并拥有详尽的 Arch Wiki。它的“简洁”面向理解系统原理的维护者，前提是用户亲自承接原本由发行版分担的日常运维工作：更新前需要留意 Arch News 并手工执行上游迁移步骤；严格禁止“部分升级”（不能执行 <code>pacman -Sy &lt;包名&gt;</code>），因为新版共享库会破坏未同步升级的旧程序，装新软件前必须先执行 <code>pacman -Syu</code> 全量同步<a id="fnref:53-1" href="#fn:53" class="footnote-ref"><sup>53</sup></a>；配置文件变动时由用户手动比对合并 <code>.pacnew</code> 文件，使用 GRUB 或 UEFI Secure Boot 时也需自行管理引导配置与密钥签名<a id="fnref:54-1" href="#fn:54" class="footnote-ref"><sup>54</sup></a>。收录丰富的社区仓库 AUR 由用户自由提交构建脚本，没有官方统一安全审计，用户必须自行审查 <code>PKGBUILD</code><a id="fnref:55-1" href="#fn:55" class="footnote-ref"><sup>55</sup></a>；2026 年 6 月 12 日就曾发生攻击者接管 AUR 无人维护的孤儿包并植入恶意代码的供应链事件<a id="fnref:56-1" href="#fn:56" class="footnote-ref"><sup>56</sup></a>。EndeavourOS、CachyOS 等衍生版通过图形安装器降低了上手门槛，但没有改变装好系统后的责任模型：最高控制权与全部维护、审计责任捆绑在一起。长期在传统可变系统上以 <code>root</code> 零散执行维护命令，如果不做完整记录，还会逐渐积累难以复现的配置漂移。</p>
+<p><strong>Ubuntu</strong> 选择把大部分底层整合和日常维护揽到发行版团队身上。它用同一套 LTS 底座覆盖服务器和桌面，在系统层面打包处理了常见的初期配置障碍：Canonical 的引导签名受微软 UEFI 体系默认信任，Secure Boot 无需用户自签 MOK 密钥即可开箱启用<a id="fnref:57-1" href="#fn:57" class="footnote-ref"><sup>57</sup></a>；Nvidia 驱动提供预编译内核模块，运行 <code>ubuntu-drivers install</code> 即可匹配安装，Ubuntu 26.04 LTS 起官方仓库还直接收录了完整的 <code>cuda-toolkit</code><a id="fnref:58-1" href="#fn:58" class="footnote-ref"><sup>58</sup></a>；硬件兼容方面有 Ubuntu Certified 机型认证与向 LTS 回溯新内核和图形栈的 HWE 支持<a id="fnref:59-1" href="#fn:59" class="footnote-ref"><sup>59</sup></a>；跨 LTS 大版本升级则由 <code>do-release-upgrade</code> 引导处理第三方源和依赖冲突<a id="fnref:60-1" href="#fn:60" class="footnote-ref"><sup>60</sup></a>，个人用户还可免费为最多 5 台设备启用 10 年期的 Ubuntu Pro 安全维护<a id="fnref:61-1" href="#fn:61" class="footnote-ref"><sup>61</sup></a>。这种分工压低了普通用户和企业管理员的非自愿维护时间；相应地，官方仓库里的大量应用会随 LTS 周期逐渐陈旧，必须借助 Snap、Flatpak 或 PPA 补齐新鲜度，用户还要面对默认内置的闭源 Snap Store 与 1.3 节指出的 <code>apt</code> 过渡包透明性不足（如果想换回原生 deb 或 Flatpak 版 Firefox，需要按 Mozilla 官方文档手动切换<a id="fnref:62-1" href="#fn:62" class="footnote-ref"><sup>62</sup></a>）。</p>
+<p><strong>Linux Mint</strong> 依托 Ubuntu LTS 的底层仓库，但在桌面交互和分发治理上作出了不同取舍：默认采用贴近传统桌面操作逻辑的 Cinnamon 环境，并通过预置 <code>/etc/apt/preferences.d/nosnap.pref</code> 在系统层面默认屏蔽 <code>snapd</code>，应用层主推 deb 与 Flatpak<a id="fnref:63-1" href="#fn:63" class="footnote-ref"><sup>63</sup></a>。Mint 团队曾公开批评 Ubuntu 20.04 的 Chromium 过渡包未经明确同意就将用户连向 Ubuntu Store<a id="fnref:63-2" href="#fn:63" class="footnote-ref"><sup>63</sup></a>。这种设计把拒绝中心化商店的立场直接落进默认配置，降低了从传统桌面迁移的操作成本，但也要承担两类代价：遇到仅提供 Snap 的软件时，用户需手动删除屏蔽规则才能安装；同时，由于 Mint 跟随 Ubuntu LTS 并在上游发布数月后才推出对应版本，底层基线会阶段性滞后。例如 Ubuntu 26.04 LTS 于 2026 年 4 月发布，Mint 转向年度版本命名后的对应版本 <strong>Linux Mint 27 “Adrien”</strong> 直到 2026 年 11 月 27 日才发布 Beta，正式版预计在 2026 年圣诞节前后推出<a id="fnref:64-1" href="#fn:64" class="footnote-ref"><sup>64</sup></a>。如果不借助 Flatpak 或 Homebrew 等独立格式，大量基础软件的大版本会在相当长一段时间内停留在前一轮 LTS 基线上；而且 Mint 22.x 长期默认使用 Xorg 会话，Cinnamon 对 Wayland 的支持仍在持续完善中<a id="fnref:64-2" href="#fn:64" class="footnote-ref"><sup>64</sup></a>。重度依赖多屏混合刷新率、分数缩放或最新硬件的用户往往更倾向较新基线的发行版，偏爱传统桌面和 Xorg 老软件兼容性的用户则会觉得 Mint 更顺手。</p>
+<table>
+<thead>
+<tr>
+<th>发行版</th>
+<th>默认谁扛整合与更新</th>
+<th>应用渠道与治理倾向</th>
+<th>用户接手的主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arch Linux</td>
+<td>用户自行全量更新、合并配置与排错</td>
+<td>官方单基线滚动 + 无统一审计的 AUR</td>
+<td>需持续关注公告、禁部分升级、自担 AUR 审计风险</td>
+</tr>
+<tr>
+<td>Ubuntu LTS</td>
+<td>发行版兜底底座、驱动与跨代升级</td>
+<td>deb 基座 + 默认 Snap（可手动替换）</td>
+<td>仓库应用随周期老化，默认绑定闭源 Snap Store</td>
+</tr>
+<tr>
+<td>Linux Mint</td>
+<td>继承 Ubuntu LTS 底座并维护传统桌面</td>
+<td>默认屏蔽 <code>snapd</code>，主推 deb + Flatpak</td>
+<td>较上游 LTS 滞后数月，Wayland 演进与仅 Snap 软件存在摩擦</td>
+</tr>
+</tbody>
+</table>
+<p>回答“选哪一个”之前，先问清三个条件就足够：你愿意花多少时间维护系统？你能否接受闭源商店默认存在，还是宁愿付出额外切换或版本滞后成本？你更看重最新底层图形与硬件支持，还是经典交互与长期不动？条件清楚之后，三者并没有绝对的优劣排位。</p>
+<h3 id="3-3-不只是-linux-windows-与-macos-的同样权衡">3.3 不只是 Linux：Windows 与 macOS 的同样权衡 <a class="heading-anchor" href="#3-3-%E4%B8%8D%E5%8F%AA%E6%98%AF-linux-windows-%E4%B8%8E-macos-%E7%9A%84%E5%90%8C%E6%A0%B7%E6%9D%83%E8%A1%A1" aria-label="链接到本节">#</a></h3>
+<p>把视线移出 Linux，会发现“沙箱隔离、统一更新”与“开发者自由、渠道开放”之间的拉扯，在两大主流商业桌面操作系统上同样存在，只是分工的边界划在不同位置。</p>
+<p><strong>Windows</strong> 长期依赖上游厂商直接分发 <code>.exe</code> 与 <code>.msi</code> 安装器，应用更新与操作系统基座天然分离，代价则是安装卸载容易残留文件和注册表项、每个软件各自运行后台更新器、普通用户下载来源鱼龙混杂。微软近年力推的现代打包格式 <strong>MSIX</strong> 试图补齐短板：它赋予应用显式包身份（Package Identity），让应用运行在带文件系统与注册表虚拟化的轻量容器中，支持干净卸载与 64 KB 块级差分更新，并可配合 Microsoft Store 审核与 AppContainer 隔离限制越权访问<a id="fnref:65-1" href="#fn:65" class="footnote-ref"><sup>65</sup></a>；针对开发者和批量部署，微软还内置了命令行工具 <strong>WinGet</strong>，把微软商店与社区维护清单接进统一命令行入口<a id="fnref:66-1" href="#fn:66" class="footnote-ref"><sup>66</sup></a>。然而，大量既有桌面软件、游戏和底层开发工具依然使用无沙箱的传统安装程序。Windows 保住了极高的第三方自由度与历史兼容性，付出的代价则是应用渠道并存、更新器碎片化以及安全治理难以一刀切。</p>
+<p><strong>macOS</strong> 把应用沙箱和安全校验卡得更紧。凡是上架 <strong>Mac App Store</strong> 的应用，必须强制启用内核级 <strong>App Sandbox</strong>，并在构建时通过 Entitlements 显式声明文件、网络和硬件权限，由商店统一审核与推送更新<a id="fnref:67-1" href="#fn:67" class="footnote-ref"><sup>67</sup></a>。但强沙箱会直接阻断许多需要控制全局窗口、修改系统设置或访问完整开发工具链的专业软件，因此 macOS 在商店之外保留了直装 <code>.dmg</code>、官网安装包和社区主导的 <strong>Homebrew</strong> 包管理器<a id="fnref:68-1" href="#fn:68" class="footnote-ref"><sup>68</sup></a>。为了守住商店之外的安全底线，Apple 要求独立分发的软件使用 Developer ID 签名、启用 Hardened Runtime 并上传至 Apple 公证服务（<strong>Notarization</strong>）接受自动化恶意软件扫描，再由 <strong>Gatekeeper</strong> 在首次打开时查验<a id="fnref:69-1" href="#fn:69" class="footnote-ref"><sup>69</sup></a>。这套双轨结构给普通用户带来了相对统一的安全基线和清晰的软件边界，但开发者在商店外分发仍需跨越签名、公证与隔离属性（quarantine）门槛，而大量命令行和开源开发栈干脆长期运转在官方商店体系之外的 Homebrew 中。</p>
+<p>对照三大桌面系统，Linux 围绕 deb/RPM、Snap、Flatpak 和不可变镜像展开的争论，其实是桌面软件分发演进中的同一组结构性权衡：集中审核与强沙箱能保护普通用户、降低维护负担，但总会与开发者对底层自由和开放生态的诉求产生摩擦。</p>
+<hr />
+<h2 id="4-ai-时代的新变化-可复现底座升温-但渠道不透明会被放大">4 AI 时代的新变化：可复现底座升温，但渠道不透明会被放大 <a class="heading-anchor" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%96%B0%E5%8F%98%E5%8C%96-%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%BA%95%E5%BA%A7%E5%8D%87%E6%B8%A9-%E4%BD%86%E6%B8%A0%E9%81%93%E4%B8%8D%E9%80%8F%E6%98%8E%E4%BC%9A%E8%A2%AB%E6%94%BE%E5%A4%A7" aria-label="链接到本节">#</a></h2>
+<p>当 AI 编程代理（Coding Agent）和自动化运维工具开始替人执行命令、安装依赖和配置环境时，表层的操作成本大幅下降，但软件分发体系的底层短板没有随之消失，反而在两个方向上变得更突出。</p>
+<h3 id="4-1-自动化操作抬高了声明式与可回滚底座的价值">4.1 自动化操作抬高了声明式与可回滚底座的价值 <a class="heading-anchor" href="#4-1-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%93%8D%E4%BD%9C%E6%8A%AC%E9%AB%98%E4%BA%86%E5%A3%B0%E6%98%8E%E5%BC%8F%E4%B8%8E%E5%8F%AF%E5%9B%9E%E6%BB%9A%E5%BA%95%E5%BA%A7%E7%9A%84%E4%BB%B7%E5%80%BC" aria-label="链接到本节">#</a></h3>
+<p>在传统可变操作系统上，人隔三岔五以 <code>root</code> 权限执行一次临时安装、添加一条第三方仓库或改写一份系统配置，配置漂移是在几个月甚至几年里慢慢累积出来的。当用户把终端权限交给 AI 代理去跑通一个构建环境时，同样的试错可能在几分钟内完成几十轮：换一个源、装几个开发库、拉一套全局工具链、改几处环境变量。只要代理把任务跑通，那些试错过程中留下的残留包、第三方 PPA 和半成品配置，就会悄悄沉淀在宿主机里。</p>
+<p>在这样的工作流下，操作系统“能不能快速还原到已知健康状态”的价值明显上升。如果底层系统采用 <code>bootc</code>/OCI 不可变镜像、磐石只读系统，或带有 Btrfs 与 Snapper 自动快照（见附录 A），同时把项目依赖收进容器、Distrobox 或声明式配置中，那么即便代理在试错中把环境改乱，用户也能在一次重启或一条回滚命令内回到干净基线。相比“随时直接改写系统根目录的便利”，声明式定义、环境隔离与原子回滚正变得更契合高频自动化的使用节奏。</p>
+<h3 id="4-2-代理接管安装命令后-隐式重定向会把账单藏得更深">4.2 代理接管安装命令后，隐式重定向会把账单藏得更深 <a class="heading-anchor" href="#4-2-%E4%BB%A3%E7%90%86%E6%8E%A5%E7%AE%A1%E5%AE%89%E8%A3%85%E5%91%BD%E4%BB%A4%E5%90%8E-%E9%9A%90%E5%BC%8F%E9%87%8D%E5%AE%9A%E5%90%91%E4%BC%9A%E6%8A%8A%E8%B4%A6%E5%8D%95%E8%97%8F%E5%BE%97%E6%9B%B4%E6%B7%B1" aria-label="链接到本节">#</a></h3>
+<p>再回到文章开头那条 <code>apt install firefox</code>。过去是人自己在终端里输入命令，哪怕 Ubuntu 没有提前弹出警告，至少滚动输出的日志里还能瞥见调用 <code>snap</code> 的字样，让人意识到渠道已经切换。</p>
+<p>到了 AI 辅助操作的时代，用户越来越多地发出目标式指令，例如“帮我装好 Firefox 和这套项目的开发环境”。代理为了最快达成目标，可能会在同一台机器上混用 <code>apt</code>、<code>snap</code>、<code>flatpak</code>、<code>brew</code>、<code>winget</code> 或直接运行上游安装脚本。只要软件能启动、命令退出码为 0，代理就会向用户汇报“已经安装完成”。</p>
+<p>问题在于，“现在能跑起来”只验证了第一步，它没有回答后续维护必须面对的三件事：</p>
+<ol>
+<li>这个软件究竟来自哪条渠道（系统仓库、上游官方源、Snap Store、Flathub 还是第三方脚本）？</li>
+<li>今后由谁推送安全更新，是自动静默更新还是需要用户手动触发？</li>
+<li>几个月后出现依赖冲突、沙箱权限报错，或者想彻底卸载时，需要操作哪套包管理器才能不留残留？</li>
+</ol>
+<p>如果底层发行版已经存在静默重定向，而上层 AI 代理又习惯折叠安装过程、只汇报最终“可用”状态，两层叠加之后，软件分发的责任边界反而会被遮蔽得更严实。越是依赖自动化工具配置系统，分发渠道越需要做到两件事：底层包管理器应当对渠道切换给出显式、可机器解析的元数据，而不是静默转接；而上层代理在完成安装后，也有责任把实际落盘的来源、更新方式和卸载命令清楚交还给用户。这又直接关系到“AI 执行完操作后，需要什么界面让人类低成本核验”这一交互问题（将在本系列<a href="./03-interface.html">第三篇</a>专门展开）。</p>
+<hr />
+<h2 id="结语-回到-apt-install-firefox">结语：回到 <code>apt install firefox</code> <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0-apt-install-firefox" aria-label="链接到本节">#</a></h2>
+<p>重新审视开头那条 <code>sudo apt install firefox</code>，导读提出的三个问题都已经有了明确边界。</p>
+<p>第一，围绕稳定系统基座与高频更新应用的周期冲突，没有任何打包格式能消灭软件打包、安全修补与兼容验证的工作量。Ubuntu、RHEL、Universal Blue 与 deepin 各自选择了不同载体与治理结构，但都在做同样的解耦：把高频应用从固定底座拆出来，把部分发布责任前移给上游，并在系统层引入不可变与原子回滚。评价这些方案时，必须把“应用隔离”与“系统不可变”分开看，也必须把“打包格式的技术取舍”与“商店治理及网络可达性”分开看。</p>
+<p>第二，选择 Arch、Ubuntu、Mint，或者跨平台比较 Windows 的 MSIX/WinGet 与 macOS 的 App Store/Notarization/Homebrew，都是在选一套责任分配模型：多少维护时间由发行版或平台方兜底，多少审计、排错和版本取舍留给用户自己。集中审核与强沙箱可以降低普通用户的维护门槛，却总会与开发者对底层透明度和开放渠道的要求产生摩擦。</p>
+<p>第三，AI 自动化操作压低了敲命令与配环境的表层成本，却抬高了可回滚底座和渠道透明度的权重。如果系统底层允许静默重定向、代理又只汇报“软件已装好”，用户失去的只是眼前的几行日志，埋下的却是日后排查更新与卸载冲突的隐患。</p>
+<p>拆分分发渠道能替发行版减轻一部分重复打包的重负，但软件上游、发行版与开源基础设施依然需要有人持续投入人力去维护、审核并回应用户。钱从哪里来、全职与志愿者的边界在哪里、当 AI 把写代码和提交补丁的成本压近于零后谁来扛住审阅压力，正是<a href="./02-maintainers.html">下一篇</a>要追问的问题。</p>
+<hr />
+<h2 id="附录-a-四种发行版的变更管理机制">附录 A：四种发行版的变更管理机制 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-a-%E5%9B%9B%E7%A7%8D%E5%8F%91%E8%A1%8C%E7%89%88%E7%9A%84%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E6%9C%BA%E5%88%B6" aria-label="链接到本节">#</a></h2>
+<p>正文 1.2 节指出，锁定软件大版本只是固定发布发行版控制变更风险的一种做法。本附录从底层工程机制展开，对照固定发布与滚动发布中的四个代表性项目，说明它们各自怎样将持续演进的上游软件整合成可预测的系统。</p>
+<h3 id="比较变更管理的六个维度">比较变更管理的六个维度 <a class="heading-anchor" href="#%E6%AF%94%E8%BE%83%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E7%9A%84%E5%85%AD%E4%B8%AA%E7%BB%B4%E5%BA%A6" aria-label="链接到本节">#</a></h3>
+<p>只看版本号“新”或“旧”，无法判断一套系统是否可靠。失去上游安全支持的旧版本会累积漏洞和硬件兼容缺口；而配合严格自动化集成测试的新版本，同样能稳定协同运转。“固定发布”和“滚动发布”描述的是变更进入系统的节奏，最终可靠性取决于集成验证深度和持续维护投入。横向比较不同发行版时，可以从六个维度观察：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>衡量的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本新鲜度</td>
+<td>软件包与上游最新稳定版相差多远</td>
+</tr>
+<tr>
+<td>维护状态</td>
+<td>软件包是否仍接收安全补丁与关键错误修复</td>
+</tr>
+<tr>
+<td>变化频率</td>
+<td>用户每隔多久接收一次系统级状态变更</td>
+</tr>
+<tr>
+<td>集成验证</td>
+<td>交付给用户前检查哪些依赖闭合性与功能回归</td>
+</tr>
+<tr>
+<td>恢复能力</td>
+<td>更新出现故障后能否快速回滚到健康状态</td>
+</tr>
+<tr>
+<td>兼容周期</td>
+<td>一套系统接口与运行基线承诺维持多长时间</td>
+</tr>
+</tbody>
+</table>
+<h3 id="debian-先形成发布基线-再收紧改动">Debian：先形成发布基线，再收紧改动 <a class="heading-anchor" href="#debian-%E5%85%88%E5%BD%A2%E6%88%90%E5%8F%91%E5%B8%83%E5%9F%BA%E7%BA%BF-%E5%86%8D%E6%94%B6%E7%B4%A7%E6%94%B9%E5%8A%A8" aria-label="链接到本节">#</a></h3>
+<p>Debian 采用分阶段筛选机制：新版本软件包先进入 <code>unstable</code>（Sid），由发布团队与自动化工具核查构建状态、依赖关系和回归测试，协调大型共享库升级迁移，逐步汇总为候选状态 <code>testing</code>。经过冻结期正式发布为 <code>Stable</code> 后，整个生命周期内原则上只接收安全修复与关键缺陷补丁。</p>
+<p>在底层，Debian 通过共享库元数据精确追踪二进制兼容关系：ELF 二进制记录所需共享库的 SONAME，库包通过 <code>shlibs</code> 或更细粒度的 <code>symbols</code> 文件声明 ABI 依赖，<code>dpkg-shlibdeps</code> 在构建时计算实际依赖<a id="fnref:70-1" href="#fn:70" class="footnote-ref"><sup>70</sup></a>。只要 ABI 保持兼容，库包便可平滑更新；一旦出现不兼容变更，维护者通常需要更改 SONAME 并重建受影响的反向依赖<a id="fnref:70-2" href="#fn:70" class="footnote-ref"><sup>70</sup></a>。</p>
+<p>从 <code>unstable</code> 到 <code>testing</code> 的迁移由自动化工具 <code>britney</code> 控制，它要求候选包不引入新的不可安装包，并结合 <code>autopkgtest</code> 检查候选包及其反向依赖是否出现回归；在 Sid 中停留一定天数只是迁移门槛之一<a id="fnref:71-1" href="#fn:71" class="footnote-ref"><sup>71</sup></a>。涉及大量反向依赖的共享库变更会作为 <code>transition</code> 由 Release Team 统一追踪，只需重新链接的软件包由构建集群通过 <code>binNMU</code> 批量重建，需要改源码的包则交回维护者处理<a id="fnref:72-1" href="#fn:72" class="footnote-ref"><sup>72</sup></a>。这种机制换来长达数年的可预测基线，代价是旧基线上的应用版本滞后，且维护者需要长期回溯安全补丁。</p>
+<h3 id="arch-linux-持续维护单一向前基线">Arch Linux：持续维护单一向前基线 <a class="heading-anchor" href="#arch-linux-%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E5%8D%95%E4%B8%80%E5%90%91%E5%89%8D%E5%9F%BA%E7%BA%BF" aria-label="链接到本节">#</a></h3>
+<p>Arch Linux 不维护多个历史固定分支，而是持续将上游最新稳定版推向一条单一仓库基线。常规测试包先进入 <code>testing</code> 仓库接受早期验证；涉及核心共享库或编译工具链的大规模变更，则先放入不面向普通用户的 <code>staging</code> 仓库完成批量重建，再整批释放进主仓库<a id="fnref:73-1" href="#fn:73" class="footnote-ref"><sup>73</sup></a>。</p>
+<p>为了保证整条单基线的二进制一致性，Arch 要求用户定期执行全量升级、关注官方迁移公告并手动合并配置文件，同时明令禁止“部分升级”<a id="fnref:53-2" href="#fn:53" class="footnote-ref"><sup>53</sup></a>。发行版省去了多分支回溯成本，用户则承接了跟进系统变化的日常操作责任。</p>
+<h3 id="gentoo-滚动框架内的分级稳定化">Gentoo：滚动框架内的分级稳定化 <a class="heading-anchor" href="#gentoo-%E6%BB%9A%E5%8A%A8%E6%A1%86%E6%9E%B6%E5%86%85%E7%9A%84%E5%88%86%E7%BA%A7%E7%A8%B3%E5%AE%9A%E5%8C%96" aria-label="链接到本节">#</a></h3>
+<p>源码发行版 Gentoo 在滚动发布的框架下，使用按软件版本和硬件架构划分的 <code>keyword</code> 机制控制稳定化进度：例如 <code>amd64</code> 表示该版本和构建脚本（ebuild）已获广泛测试且无已知严重问题，而 <code>~amd64</code> 表示仍处测试阶段<a id="fnref:74-1" href="#fn:74" class="footnote-ref"><sup>74</sup></a>。因此，同一台 Gentoo 机器上的不同软件可以按需处在不同的稳定化层级。</p>
+<p>针对多版本共存与共享库升级难题，Gentoo 依赖三项包管理机制：<code>slot</code> 允许同一软件的多个大版本安全并存；底层库的 <code>sub-slot</code> 发生不兼容变更时，包管理器会自动触发受影响依赖包的重新编译；在漫长的源码重建完成前，<code>preserve-libs</code> 会暂时保留仍有程序依赖的旧共享库文件，避免系统在升级中途失去可用性<a id="fnref:75-1" href="#fn:75" class="footnote-ref"><sup>75</sup></a>。代价是编译耗时高，用户需要自行管理 USE 标记、keyword 与更新节奏。</p>
+<h3 id="opensuse-tumbleweed-连续交付经自动化测试的快照">openSUSE Tumbleweed：连续交付经自动化测试的快照 <a class="heading-anchor" href="#opensuse-tumbleweed-%E8%BF%9E%E7%BB%AD%E4%BA%A4%E4%BB%98%E7%BB%8F%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%9A%84%E5%BF%AB%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<p>openSUSE Tumbleweed 在滚动更新中引入了批次化自动质检：上游更新不是零散推给用户，而是打包为完整快照（snapshot），送入 <code>openQA</code> 自动化测试系统检验单个软件包及整组更新之间的交互兼容性，只有通过测试的快照才会发布<a id="fnref:76-1" href="#fn:76" class="footnote-ref"><sup>76</sup></a>。</p>
+<p>同时，Tumbleweed 默认在根分区采用 Btrfs 文件系统并集成 <code>Snapper</code>，在每次 <code>zypper</code> 或 YaST 变更前后自动生成只读系统快照，更新失败时可以直接撤销变更或重启回滚到上一快照<a id="fnref:77-1" href="#fn:77" class="footnote-ref"><sup>77</sup></a>。<code>openQA</code> 压低了更新出错的概率，<code>Snapper</code> 则大幅缩短了出错后的恢复时间。</p>
+<h3 id="四种路线的工程对照">四种路线的工程对照 <a class="heading-anchor" href="#%E5%9B%9B%E7%A7%8D%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%AF%B9%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>发行版</th>
+<th>变更组织方式</th>
+<th>核心技术原语</th>
+<th>用户承担的主要责任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debian Stable</td>
+<td>形成验证基线后长期限制改动</td>
+<td><code>shlibs</code>/<code>symbols</code>、<code>britney</code>、<code>autopkgtest</code>、<code>transition</code></td>
+<td>接收安全更新，跨大版本升级时处理迁移</td>
+</tr>
+<tr>
+<td>Arch Linux</td>
+<td>持续推动单一官方仓库向前</td>
+<td><code>testing</code>/<code>staging</code> 仓库、单基线同步</td>
+<td>全量升级、禁部分升级、合并 <code>.pacnew</code> 与审计 AUR</td>
+</tr>
+<tr>
+<td>Gentoo</td>
+<td>滚动系统中按包和架构分级稳定化</td>
+<td><code>keyword</code>、<code>slot</code>/<code>sub-slot</code>、<code>preserve-libs</code></td>
+<td>配置 <code>USE</code>/keyword 并承担本地构建与排查成本</td>
+</tr>
+<tr>
+<td>openSUSE Tumbleweed</td>
+<td>连续发布通过完整集成测试的快照</td>
+<td><code>openQA</code> 流水线、Btrfs + <code>Snapper</code></td>
+<td>持续更新快照，遇回归时使用快照回滚</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附录-b-关键时间线与证据口径说明">附录 B：关键时间线与证据口径说明 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-b-%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E8%AF%81%E6%8D%AE%E5%8F%A3%E5%BE%84%E8%AF%B4%E6%98%8E" aria-label="链接到本节">#</a></h2>
+<h3 id="关键演化节点总表">关键演化节点总表 <a class="heading-anchor" href="#%E5%85%B3%E9%94%AE%E6%BC%94%E5%8C%96%E8%8A%82%E7%82%B9%E6%80%BB%E8%A1%A8" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>路线 / 项目</th>
+<th>核实事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2014-12-09</td>
+<td>Ubuntu / Snap</td>
+<td>Canonical 发布 Snappy Ubuntu Core，提供事务化更新试用</td>
+</tr>
+<tr>
+<td>2015-03</td>
+<td>Flatpak</td>
+<td>前身 xdg-app 0.1 发布</td>
+</tr>
+<tr>
+<td>2016-04</td>
+<td>Ubuntu / Snap</td>
+<td>Ubuntu 16.04 LTS 在桌面与服务器引入 Snap 包支持</td>
+</tr>
+<tr>
+<td>2019-10-10</td>
+<td>Ubuntu / Snap</td>
+<td>Ubuntu 19.10 将 <code>chromium-browser</code> deb 转为 Snap 过渡包</td>
+</tr>
+<tr>
+<td>2020-08-12</td>
+<td>RHEL / Flatpak</td>
+<td>RHEL 8.2 推出对齐十年支持周期的 Red Hat Flatpak Runtime</td>
+</tr>
+<tr>
+<td>2021-09-16</td>
+<td>Ubuntu / Mozilla</td>
+<td>Ubuntu Desktop Team 发布提案，计划在 22.04 默认预置 Mozilla 官方 Firefox Snap</td>
+</tr>
+<tr>
+<td>2023-06</td>
+<td>RHEL / Flatpak</td>
+<td>RHEL 9.2 弃用 LibreOffice RPM，工程重心转向 Wayland 与 HDR 底层</td>
+</tr>
+<tr>
+<td>2024-05-24</td>
+<td>deepin / 如意玲珑</td>
+<td>如意玲珑（Linyaps）正式捐赠给开放原子开源基金会</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>RHEL / Flatpak</td>
+<td>RHEL 10.0 将 Firefox 与 Thunderbird 的 RPM 标记为弃用</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>Flatpak</td>
+<td>Sebastian Wick 在 Linux Application Summit 指出嵌套沙箱目前无法正常工作</td>
+</tr>
+<tr>
+<td>2026-01-21</td>
+<td>deepin / XDG</td>
+<td><code>xdg-desktop-portal</code> 1.21.0 正式合入 <code>linyaps</code> 应用原生支持（#1846）</td>
+</tr>
+<tr>
+<td>2026-05-19</td>
+<td>RHEL / Flatpak</td>
+<td>RHEL 10.2 发布，GNOME 桌面默认预装 Firefox/Thunderbird Flatpak，保留 AppStream RPM</td>
+</tr>
+<tr>
+<td>2026-05-28</td>
+<td>Rocky Linux</td>
+<td>Rocky Linux 10.2 同步切换 Firefox/Thunderbird 默认交付为 Flatpak</td>
+</tr>
+<tr>
+<td>2026-06-12</td>
+<td>Arch / AUR</td>
+<td>攻击者接管 AUR 孤儿包植入恶意代码（Sonatype-2026-003775）</td>
+</tr>
+<tr>
+<td>2026-10-28</td>
+<td>Ubuntu Core Desktop</td>
+<td>Canonical 宣布组建专门团队重启 Core Desktop，拆分 GDM 与桌面组件</td>
+</tr>
+<tr>
+<td>2026-11-05</td>
+<td>Gentoo</td>
+<td>9 月 24 日预告后无人接手，官方仓库移除源码构建包 <code>www-client/chromium</code></td>
+</tr>
+<tr>
+<td>2026-11-25</td>
+<td>Ubuntu Core Desktop</td>
+<td>提供基于 Core 26 的 GNOME/KDE 开发预览；目标 28.04 正式版、30.04 争取默认</td>
+</tr>
+<tr>
+<td>2026-11-27</td>
+<td>Linux Mint</td>
+<td>基于 Ubuntu 26.04 LTS 的 Linux Mint 27 “Adrien” 发布 Beta，计划圣诞节前后正式版</td>
+</tr>
+</tbody>
+</table>
+<h3 id="证据分级与口径边界">证据分级与口径边界 <a class="heading-anchor" href="#%E8%AF%81%E6%8D%AE%E5%88%86%E7%BA%A7%E4%B8%8E%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<ol>
+<li><strong>官方文档、仓库提交与公告（核心事实）</strong>：包括 Canonical/Ubuntu、Red Hat、Rocky Linux、Mozilla、Flatpak、Universal Blue、<code>bootc</code>、Gentoo、Arch、Debian、openSUSE、deepin、<code>xdg-desktop-portal</code>、Microsoft Learn 及 Apple Developer 官方文档。所有版本号、发布日期与机制描述以对应脚注注明的访问日期为准。</li>
+<li><strong>本机可复现观察（限定环境）</strong>：Ubuntu 26.04 <code>apt list | grep snap1</code> 过渡包范围（2026-08-21）、Ubuntu 24.04 LTS 官方源工具链版本代差（截至 2026-08）、Debian 上 Firefox ESR 特性滞后观察（截至 2026-08）、Snap <code>gpu-2404</code> 透传宿主机 <code>libnvidia-glcore.so.595.71.05</code> 的 <code>lsof</code> 验证、以及 Ubuntu 26.04 LTS 下部分 Intel Xe 核显 VA-API 解码异常，均仅证明对应系统版本与硬件配置下的可复现行为，不无条件外推至所有环境。</li>
+<li><strong>厂商自述数据与社区反馈（明确标示边界）</strong>：如意玲珑官网的“节省 60% 以上存储空间”及“6000+ 应用”（deepin 25 发行注记为 5000+）按项目方自述口径引用；关于 Snap Store 走 Cloudflare CDN 未启用大陆边缘节点导致直连不稳定的判断，注明来自社区长期反馈（等级 C），实际体验因运营商与网络环境而异。</li>
+</ol>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p><a href="https://discourse.ubuntu.com/t/feature-freeze-exception-seeding-the-official-firefox-snap-in-ubuntu-desktop/24210/1">Feature Freeze Exception: Seeding the official Firefox snap in Ubuntu Desktop</a>，Ubuntu Desktop Team 官方公告（Ubuntu Discourse），2021-09-16，访问于 2026-08-21。原文说明 Mozilla 主动联系 Canonical，将桌面预置的 Firefox 种子包从 deb 替换为“Mozilla-official Firefox snap”，过渡在 Ubuntu 22.04 开发周期内完成。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>可复现实验（Ubuntu 26.04 Resolute，2026-08-21）：执行 <code>apt list | grep snap1</code>，匹配到的过渡包仅包含 <code>chromium-browser</code>、<code>firefox</code>、<code>thunderbird</code> 三组（版本号均含 <code>1snap1</code> 标记）及其 locale 子包，未涉及其他软件包。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:2-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p><a href="https://flatpak.org/about/">About Flatpak</a>，Flatpak 官方项目说明，访问于 2026-08-21。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Snap 前身见 Mark Shuttleworth，<a href="https://ubuntu.com/blog/announcing-ubuntu-core-with-snappy-transactional-updates">Announcing Ubuntu Core, with snappy transactional updates!</a>（Canonical 博客，2014-12-09）；Snap 进入桌面与服务器见 <a href="https://wiki.ubuntu.com/XenialXerus/ReleaseNotes">Ubuntu 16.04 Release Notes</a>，访问于 2026-08-21。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>Alan Pope，<a href="https://snapcraft.io/blog/chromium-in-ubuntu-deb-to-snap-transition">Chromium in Ubuntu: deb to snap transition</a>（Snapcraft 官方博客，2019-10-10），访问于 2026-08-23。原文说明多版本、多架构构建压力与旧工具链限制。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p><a href="https://snapcraft.io/chromium">Chromium on Snapcraft Store</a>，访问于 2026-08-21。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p><a href="https://tracker.debian.org/pkg/chromium">Debian Package Tracker: chromium</a>，访问于 2026-08-21。记录 <code>oldoldstable</code>（120.x）、<code>oldstable</code>（143.x → 148.x）、<code>stable</code>（145.x → 148.x）到 <code>unstable</code>（148.x）多分支并行维护状态。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p><a href="https://tracker.debian.org/pkg/firefox-esr">Debian Package Tracker: firefox-esr</a>；<a href="https://www.mozilla.org/en-US/firefox/enterprise/">Firefox Enterprise / ESR</a>，访问于 2026-08-21。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p><a href="https://bugs.gentoo.org/982204">Gentoo Bug #982204</a> 记录构建维护压力与维护者 Matt Jolly 对每周工时的估算；<a href="https://github.com/gentoo/gentoo/commit/00ba5be08a3d21a3999b5ff51e5b53cad12a9fb2">Gentoo 仓库提交 00ba5be0</a> 记录 2026-11-05 实际移除 <code>www-client/chromium</code>。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p><a href="https://support.mozilla.org/en-US/kb/installing-thunderbird-linux">Installing Thunderbird on Linux</a>（Mozilla 支持文档），访问于 2026-08-21。原文说明 Thunderbird Snap 由 Canonical 与 Thunderbird 共同维护。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p><a href="https://ubuntu.com/about/release-cycle">Ubuntu release cycle</a>；<a href="https://wiki.debian.org/LTS">Debian LTS</a>，访问于 2026-08-21。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p><a href="https://blog.mozilla.org/security/2012/10/10/security-vulnerability-in-firefox-16/">Security Vulnerability in Firefox 16</a>（Mozilla Security Blog，2012-10-10），访问于 2026-08-21。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>Rhys Davies，<a href="https://ubuntu.com/blog/what-is-an-ubuntu-lts-release">What is an Ubuntu LTS release?</a>（Canonical 博客，2020-04-17），访问于 2026-08-21。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>作者本机可复现观察（Ubuntu 24.04 LTS，截至 2026-08）：对比官方 <code>apt</code> 源与上游或 Snap 版本的软件版本号。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p><a href="https://ubuntu.com/server/docs/how-to/software/package-management/">Manage software repositories</a>（Ubuntu Server 文档），访问于 2026-08-21。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>Jon Seager，<a href="https://discourse.ubuntu.com/t/accelerating-ubuntu-core-desktop/90547">Accelerating Ubuntu Core Desktop</a>（Ubuntu Discourse，2026-10-28）。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p><a href="https://github.com/canonical/ubuntu-core-desktop/releases">canonical/ubuntu-core-desktop Releases</a>，访问于 2026-11-25；发布时间表见 <a href="https://www.youtube.com/watch?v=p5U_ZAoT_qw&amp;t=1106s">Ubuntu Summit 26.10 开幕演讲（18:26 起）</a>。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p><a href="https://snapcraft.io/canonical-livepatch">canonical-livepatch（Snapcraft）</a>；<a href="https://ubuntu.com/pro/docs/services-overview/">What is included in Ubuntu Pro?</a>；<a href="https://ubuntu.com/landscape">Landscape</a>，访问于 2026-09-01。Livepatch 用于在计划外维护窗口热修补 High/Critical 级内核漏洞，不能替代常规内核更新与后续重启。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p><a href="https://developers.redhat.com/blog/2020/08/12/introducing-the-red-hat-flatpak-runtime-for-desktop-containers/">Introducing the Red Hat Flatpak runtime for desktop containers</a>（Red Hat Developer 博客，2020-08-12），访问于 2026-08-21。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p><a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/8/html/8.3_release_notes/rhel-8_3_1_release">RHEL 8.3.1 Release Notes</a>（Red Hat 文档），访问于 2026-08-21。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:21">
+<p><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/9.2_release_notes/deprecated-functionality">RHEL 9.2 Release Notes: Deprecated functionality</a>；Matthias Clasen 在 Fedora devel 邮件列表的说明（2023-06-01，https://lists.fedoraproject.org/archives/list/devel@lists.fedoraproject.org/thread/46ZZ6GZ2W3G4OJYX3BIWTAW75H37TVW6/ ），访问于 2026-08-21。<a href="#fnref:21-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:22">
+<p>Scott McCarty，<a href="https://www.redhat.com/en/blog/firefox-and-thunderbird-rhel-flatpaks-what-it-means-you">Firefox and Thunderbird as RHEL Flatpaks: What it means for you</a>（Red Hat 博客，2026-07-30），访问于 2026-08-21。原文：“RPMs for Firefox and Thunderbird were deprecated in RHEL 10.0, and RHEL 10.2 completes the transition by making Flatpaks the default.”<a href="#fnref:22-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:22-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:22-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:23">
+<p><a href="https://rockylinux.org/news/rocky-linux-10-2-ga-release">Rocky Linux 10.2 Available Now</a>（Rocky Linux 官方公告，2026-05-28），访问于 2026-08-21。<a href="#fnref:23-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:24">
+<p><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/using_image_mode_for_rhel_to_build_deploy_and_manage_operating_systems/introducing-image-mode-for-rhel">Introducing image mode for RHEL</a>（Red Hat 文档），访问于 2026-08-21。<a href="#fnref:24-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:25">
+<p><a href="https://universal-blue.org/">Universal Blue 官网</a>，访问于 2026-08-21。<a href="#fnref:25-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:26">
+<p><a href="https://github.com/bootc-dev/bootc">bootc 项目 README</a>，访问于 2026-08-21。<a href="#fnref:26-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:27">
+<p><a href="https://bazzite.gg/">Bazzite 官网</a>，访问于 2026-08-21。<a href="#fnref:27-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:28">
+<p><a href="https://linyaps.org.cn/about-ll">了解如意玲珑</a>，访问于 2026-08-21。“节省 60% 以上存储空间”与“6000+ 应用”为项目官网自述口径。<a href="#fnref:28-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:29">
+<p><a href="https://linyaps.org.cn/">如意玲珑社区官网</a>；<a href="https://linyaps.org.cn/about-ll">了解如意玲珑</a>，访问于 2026-08-21。2024-05-24 正式捐赠给开放原子开源基金会。<a href="#fnref:29-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:29-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:30">
+<p><a href="https://github.com/flatpak/xdg-desktop-portal/releases/tag/1.21.0">xdg-desktop-portal 1.21.0 Release Notes</a>，发布于 2026-01-21，访问于 2026-08-21，含 “Support linyaps applications (#1846)”。注：如意玲珑官网发展历程将该项归在 2025 年分组，上游正式版本合入时间为 2026-01-21。<a href="#fnref:30-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:31">
+<p><a href="https://www.deepin.org/zh/deepin-25-release">deepin 25 发行注记</a>，访问于 2026-08-21。记录磐石只读系统、原子增量更新、故障自动回滚与玲珑 5000+ 应用上架。<a href="#fnref:31-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:31-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:32">
+<p><a href="https://ubuntu.com/core">Ubuntu Core</a>（Canonical 官网），访问于 2026-08-21。<a href="#fnref:32-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:33">
+<p><a href="https://github.com/chromium/chromium/blob/main/sandbox/linux/README.md">Chromium Linux Sandbox Documentation</a>，访问于 2026-08-21。<a href="#fnref:33-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:34">
+<p><a href="https://docs.flatpak.org/en/latest/introduction.html">Introduction to Flatpak</a>，访问于 2026-08-21。原文写明 “Flatpak won&#x27;t allow spawning sub-namespaces in the sandbox.”<a href="#fnref:34-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:35">
+<p>Gian-Carlo Pascutto（Mozilla），<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1882881#c6">Bug 1882881 Comment #6</a>（Mozilla Bugzilla，2024-03-07），访问于 2026-12-12。说明 Firefox 内部 <code>seccomp</code> 过滤器在 Flatpak 下可嵌套生效、仅缺少内置 user namespace（改由 Flatpak 外层容器提供隔离），并与 Chromium 依赖命名空间的前提作出区分。<a href="#fnref:35-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:36">
+<p>Joe Brockmeier，<a href="https://lwn.net/Articles/1020571/">Flatpak and the future of the Linux desktop</a>（LWN，2025），访问于 2026-08-21。记录 Sebastian Wick 在 Linux Application Summit 2025 的公开演讲内容。<a href="#fnref:36-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:37">
+<p><a href="https://snapcraft.io/docs/snap-confinement">Snap confinement</a>（Snapcraft 官方文档），访问于 2026-08-21。<a href="#fnref:37-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:38">
+<p><a href="https://snapcraft.io/blog/how-are-we-improving-firefox-snap-performance-part-1">How are we improving Firefox snap performance? Part 1</a>（Snapcraft 官方博客），访问于 2026-08-21。<a href="#fnref:38-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:39">
+<p><a href="https://github.com/canonical/firefox-snap">canonical/firefox-snap（GitHub）</a>，访问于 2026-08-21。历史 issue 记录了早期冷启动、输入法、扩展与密码管理器问题的逐步修复。<a href="#fnref:39-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:40">
+<p><a href="https://github.com/flathub/org.freedesktop.Platform.GL.nvidia">flathub/org.freedesktop.Platform.GL.nvidia</a>，访问于 2026-08-21；<a href="https://docs.flatpak.org/en/latest/extension.html">Flatpak Extensions 文档</a>，访问于 2026-10-04。<a href="#fnref:40-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:41">
+<p><a href="https://documentation.ubuntu.com/core/how-to-guides/cuda-workloads">Run CUDA workloads on Ubuntu Core</a>（Ubuntu 官方文档），访问于 2026-08-21；驱动版本透传路径为作者本机 <code>lsof</code> 实测观察（驱动 595.58 升级至 595.71.05）。<a href="#fnref:41-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:42">
+<p><a href="https://flathub.org/stats">Flathub Statistics</a>，访问于 2026-08-21。<a href="#fnref:42-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:43">
+<p><a href="https://docs.flatpak.org/en/latest/introduction.html">Introduction to Flatpak</a>，访问于 2026-08-21。<a href="#fnref:43-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:44">
+<p><a href="https://docs.projectbluefin.io/bluefin-dx/#jetbrains">Bluefin DX 官方文档：JetBrains 小节</a>，访问于 2026-08-21。<a href="#fnref:44-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:45">
+<p><a href="https://canonical.com/microk8s/docs/getting-started">MicroK8s Getting Started</a>；<a href="https://canonical.com/microk8s">MicroK8s 官方页</a>，访问于 2026-09-01。通用安装命令为 <code>sudo snap install microk8s --classic</code>，安装后作为常驻后台服务开机自启。<a href="#fnref:45-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:46">
+<p><a href="https://github.com/microsoft/vscode/blob/main/resources/linux/snap/snapcraft.yaml">VS Code snapcraft.yaml（GitHub）</a>，访问于 2026-08-21。<a href="#fnref:46-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:47">
+<p>作者本机实测观察（Ubuntu 26.04 LTS）：部分 Intel Xe 核显在 Snap 应用中的 VA-API 硬件视频解码存在兼容性故障。<a href="#fnref:47-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:48">
+<p><a href="https://github.com/canonical/snapd">canonical/snapd（GitHub）</a>，访问于 2026-08-21。<a href="#fnref:48-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:49">
+<p><a href="https://snapcraft.io/blog/managing-software-snap-store-proxy">Managing software in complex network environments: the Snap Store Proxy</a>（Snapcraft 官方博客），访问于 2026-08-21。<a href="#fnref:49-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:50">
+<p><a href="https://ubuntu.com/docs/snapcraft/latest/how-to/publishing/publish-a-snap/">Publish a snap / Review</a>（Snapcraft 官方文档），访问于 2026-08-21。<a href="#fnref:50-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:51">
+<p>社区反馈样本（等级 C）：Snap Store 经 Cloudflare CDN 分发、未启用中国大陆边缘节点且不支持切换公共镜像源；Flatpak 支持配置中科大等国内镜像源。<a href="#fnref:51-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:51-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:52">
+<p>Jamie Zawinski，<a href="https://www.jwz.org/doc/linux.html">Mouthing off about Linux</a>，访问于 2026-08-21。<a href="#fnref:52-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:53">
+<p><a href="https://wiki.archlinux.org/title/System_maintenance">System maintenance</a>（Arch Wiki），访问于 2026-08-21。原文明确 “Partial upgrades are unsupported”。<a href="#fnref:53-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:53-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:54">
+<p><a href="https://wiki.archlinux.org/title/GRUB">GRUB</a>；<a href="https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot">Unified Extensible Firmware Interface/Secure Boot</a>（Arch Wiki），访问于 2026-09-01。<a href="#fnref:54-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:55">
+<p><a href="https://wiki.archlinux.org/title/Arch_User_Repository">Arch User Repository</a>（Arch Wiki），访问于 2026-08-21。<a href="#fnref:55-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:56">
+<p><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-aur-supply-chain-ebpf-rootkit-20260614-csa">CSA Research Note: AUR Supply Chain eBPF Rootkit（Sonatype-2026-003775）</a>；<a href="https://www.infosec.ge/blog/arch-linux-aur-atomic-arch-supply-chain-2026">Infosec.ge 报道</a>，访问于 2026-08-21。记录 2026-06-12 AUR 孤儿包被接管投毒事件。<a href="#fnref:56-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:57">
+<p><a href="https://wiki.ubuntu.com/UEFI/SecureBoot">UEFI/SecureBoot</a>（Ubuntu Wiki），访问于 2026-08-21。<a href="#fnref:57-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:58">
+<p><a href="https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users">Ubuntu 26.04 LTS Release Notes: Summary for LTS users</a>，访问于 2026-08-21。记录 26.04 起可直接通过 <code>sudo apt install cuda-toolkit</code> 安装官方仓库版 CUDA Toolkit。<a href="#fnref:58-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:59">
+<p><a href="https://ubuntu.com/certified">Ubuntu Certified hardware</a>；<a href="https://wiki.ubuntu.com/Kernel/LTSEnablementStack">LTS Enablement Stack</a>，访问于 2026-08-21。<a href="#fnref:59-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:60">
+<p><a href="https://www.debian.org/releases/stable/release-notes/upgrading.html">Upgrading from Debian previous release</a>，访问于 2026-08-21。<a href="#fnref:60-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:61">
+<p><a href="https://ubuntu.com/pro">Ubuntu Pro</a>（Canonical 官网），访问于 2026-08-21。<a href="#fnref:61-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:62">
+<p><a href="https://support.mozilla.org/en-US/kb/install-firefox-linux">Install Firefox on Linux</a>（Mozilla 支持文档），访问于 2026-09-01。<a href="#fnref:62-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:63">
+<p><a href="https://itsfoss.com/enable-snap-support-linux-mint/">How to Enable Snap Applications Support in Linux Mint</a>，访问于 2026-08-21。引用 Mint 团队对 Ubuntu 20.04 Chromium 过渡包的原文评价。<a href="#fnref:63-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:63-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:64">
+<p><a href="https://blog.linuxmint.com/?p=5120">Linux Mint 27 “Adrien” – BETA Release</a>（Linux Mint 官方博客，2026-11-27），访问于 2026-12-11。说明基于 Ubuntu 26.04 LTS、改用年度版本号、计划 2026 年圣诞节前后正式发布以及 Cinnamon Wayland 会话持续改进。<a href="#fnref:64-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:64-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:65">
+<p><a href="https://learn.microsoft.com/en-us/windows/msix/overview">What is MSIX?</a>（Microsoft Learn 官方文档），访问于 2026-12-11。说明 MSIX 的包身份、轻量容器虚拟化、干净卸载与 64 KB 块级差分更新特性。<a href="#fnref:65-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:66">
+<p><a href="https://learn.microsoft.com/en-us/windows/package-manager/winget/">Use the winget tool to install and manage applications</a>（Microsoft Learn 官方文档），访问于 2026-12-11。<a href="#fnref:66-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:67">
+<p><a href="https://developer.apple.com/documentation/security/app-sandbox">App Sandbox</a>（Apple Developer Documentation），访问于 2026-12-11。说明 App Sandbox 为 Mac App Store 分发强制要求，采用内核级访问控制与 Entitlements 最小权限声明。<a href="#fnref:67-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:68">
+<p><a href="https://docs.brew.sh/">Homebrew Documentation</a>，访问于 2026-12-11。<a href="#fnref:68-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:69">
+<p><a href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution">Notarizing macOS software before distribution</a>（Apple Developer Documentation），访问于 2026-12-11。说明商店外软件需 Developer ID 签名、Hardened Runtime 及 Apple 自动公证扫描以通过 Gatekeeper 校验。<a href="#fnref:69-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:70">
+<p><a href="https://www.debian.org/doc/debian-policy/ch-sharedlibs.html">Debian Policy Manual: Shared libraries</a>，访问于 2026-08-24。<a href="#fnref:70-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:70-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:71">
+<p><a href="https://release.debian.org/doc/britney/short-intro-to-migrations.html">Britney2: A short introduction to migrations</a>；<a href="https://release.debian.org/doc/britney/solutions-to-common-policy-issues.html">Britney2: Solutions to common policy decisions</a>，访问于 2026-08-24。<a href="#fnref:71-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:72">
+<p><a href="https://wiki.debian.org/Teams/ReleaseTeam/Transitions">Debian Wiki: Teams/ReleaseTeam/Transitions</a>，访问于 2026-08-24。<a href="#fnref:72-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:73">
+<p><a href="https://wiki.archlinux.org/title/Official_repositories">Official repositories</a>（Arch Wiki），访问于 2026-08-24。<a href="#fnref:73-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:74">
+<p><a href="https://devmanual.gentoo.org/keywording/concepts/index.html">Gentoo Development Guide: Keywording concepts and policy</a>，访问于 2026-08-24。<a href="#fnref:74-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:75">
+<p><a href="https://wiki.gentoo.org/wiki/Preserve-libs">Gentoo Wiki: preserve-libs</a>，访问于 2026-08-24。<a href="#fnref:75-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:76">
+<p><a href="https://doc.opensuse.org/documentation/tumbleweed/updating_upgrading_reverting/">Updating, upgrading, snapshots and best practices</a>（openSUSE 文档），访问于 2026-08-24。<a href="#fnref:76-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:77">
+<p><a href="https://doc.opensuse.org/documentation/tumbleweed/snapper/">Snapper and Btrfs</a>（openSUSE 文档），访问于 2026-08-24。<a href="#fnref:77-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+        <li>
+            <a href="./03-interface.html">当软件同时面对人与 AI，交互界面该如何分工</a>
+        </li>
+        <li>
+            <a href="./04-toolchain.html">AI 代理如何衔接命令行与专业工具链</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./02-maintainers.html" rel="next"><span>下一篇 →</span><strong>补丁越来越多，谁来维护开源软件？</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E-apt-install-firefox-%E8%AF%B4%E8%B5%B7">导读：从 apt install firefox 说起</a>
+    <a class="level-2" href="#1-%E4%B8%80%E6%AC%A1%E6%89%93%E7%A0%B4%E9%A2%84%E6%9C%9F%E7%9A%84%E5%AE%89%E8%A3%85-%E7%A8%B3%E5%AE%9A%E5%9F%BA%E5%BA%A7%E4%B8%8E%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E7%9A%84%E5%86%B2%E7%AA%81">1 一次打破预期的安装：稳定基座与高频应用的冲突</a>
+    <a class="level-3" href="#1-1-ubuntu-%E6%8A%8A%E4%BB%80%E4%B9%88%E6%8D%A2%E6%88%90%E4%BA%86-snap-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8E%E6%B5%8F%E8%A7%88%E5%99%A8%E5%BC%80%E5%A7%8B">1.1 Ubuntu 把什么换成了 Snap，为什么从浏览器开始</a>
+    <a class="level-3" href="#1-2-%E5%9B%BA%E5%AE%9A%E5%9F%BA%E5%BA%A7-%E9%AB%98%E9%A2%91%E5%BA%94%E7%94%A8%E4%B8%8E%E5%9B%9B%E7%A7%8D%E5%BA%94%E5%AF%B9%E7%AD%96%E7%95%A5%E7%9A%84%E4%BB%A3%E4%BB%B7">1.2 固定基座、高频应用与四种应对策略的代价</a>
+    <a class="level-3" href="#1-3-%E5%B7%A5%E7%A8%8B%E5%8A%A8%E6%9C%BA%E4%B8%8E%E6%B8%A0%E9%81%93%E9%80%8F%E6%98%8E%E5%BA%A6%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E8%AF%84%E4%BB%B7">1.3 工程动机与渠道透明度必须分开评价</a>
+    <a class="level-2" href="#2-%E5%9B%9B%E6%9D%A1%E6%AE%8A%E9%80%94%E5%90%8C%E5%BD%92%E7%9A%84%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF-%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E6%B2%BB%E7%90%86%E8%BE%B9%E7%95%8C">2 四条殊途同归的解耦路线：技术取舍与治理边界</a>
+    <a class="level-3" href="#2-1-%E5%85%88%E5%88%86%E5%B1%82-%E7%B3%BB%E7%BB%9F%E5%9F%BA%E5%BA%A7-%E7%8B%AC%E7%AB%8B%E5%BA%94%E7%94%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E9%95%9C%E5%83%8F">2.1 先分层：系统基座、独立应用与系统镜像</a>
+    <a class="level-3" href="#2-2-%E5%9B%9B%E5%AE%B6%E8%A7%A3%E8%80%A6%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7">2.2 四家解耦路线的平行对照</a>
+    <a class="level-3" href="#2-3-%E6%A0%BC%E5%BC%8F%E6%8A%80%E6%9C%AF%E5%8F%96%E8%88%8D%E4%B8%8E%E5%95%86%E5%BA%97%E6%B2%BB%E7%90%86-%E5%9B%9B%E4%B8%AA%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7">2.3 格式技术取舍与商店治理：四个工程场景的平行对照</a>
+    <a class="level-2" href="#3-%E5%8F%91%E8%A1%8C%E7%89%88%E9%80%89%E5%9E%8B%E6%98%AF%E8%B4%A3%E4%BB%BB%E6%A8%A1%E5%9E%8B-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E4%B9%9F%E6%9C%89%E5%90%8C%E6%A0%B7%E7%9A%84%E6%9D%83%E8%A1%A1">3 发行版选型是责任模型，跨平台也有同样的权衡</a>
+    <a class="level-3" href="#3-1-%E8%BD%AF%E4%BB%B6%E5%85%8D%E8%B4%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%94%A8%E6%88%B7%E6%97%B6%E9%97%B4%E5%85%8D%E8%B4%B9">3.1 软件免费不等于用户时间免费</a>
+    <a class="level-3" href="#3-2-arch-ubuntu-%E4%B8%8E-mint-%E4%B8%89%E7%A7%8D%E8%B4%A3%E4%BB%BB%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F">3.2 Arch、Ubuntu 与 Mint：三种责任切分方式</a>
+    <a class="level-3" href="#3-3-%E4%B8%8D%E5%8F%AA%E6%98%AF-linux-windows-%E4%B8%8E-macos-%E7%9A%84%E5%90%8C%E6%A0%B7%E6%9D%83%E8%A1%A1">3.3 不只是 Linux：Windows 与 macOS 的同样权衡</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%96%B0%E5%8F%98%E5%8C%96-%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%BA%95%E5%BA%A7%E5%8D%87%E6%B8%A9-%E4%BD%86%E6%B8%A0%E9%81%93%E4%B8%8D%E9%80%8F%E6%98%8E%E4%BC%9A%E8%A2%AB%E6%94%BE%E5%A4%A7">4 AI 时代的新变化：可复现底座升温，但渠道不透明会被放大</a>
+    <a class="level-3" href="#4-1-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%93%8D%E4%BD%9C%E6%8A%AC%E9%AB%98%E4%BA%86%E5%A3%B0%E6%98%8E%E5%BC%8F%E4%B8%8E%E5%8F%AF%E5%9B%9E%E6%BB%9A%E5%BA%95%E5%BA%A7%E7%9A%84%E4%BB%B7%E5%80%BC">4.1 自动化操作抬高了声明式与可回滚底座的价值</a>
+    <a class="level-3" href="#4-2-%E4%BB%A3%E7%90%86%E6%8E%A5%E7%AE%A1%E5%AE%89%E8%A3%85%E5%91%BD%E4%BB%A4%E5%90%8E-%E9%9A%90%E5%BC%8F%E9%87%8D%E5%AE%9A%E5%90%91%E4%BC%9A%E6%8A%8A%E8%B4%A6%E5%8D%95%E8%97%8F%E5%BE%97%E6%9B%B4%E6%B7%B1">4.2 代理接管安装命令后，隐式重定向会把账单藏得更深</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0-apt-install-firefox">结语：回到 apt install firefox</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E5%9B%9B%E7%A7%8D%E5%8F%91%E8%A1%8C%E7%89%88%E7%9A%84%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E6%9C%BA%E5%88%B6">附录 A：四种发行版的变更管理机制</a>
+    <a class="level-3" href="#%E6%AF%94%E8%BE%83%E5%8F%98%E6%9B%B4%E7%AE%A1%E7%90%86%E7%9A%84%E5%85%AD%E4%B8%AA%E7%BB%B4%E5%BA%A6">比较变更管理的六个维度</a>
+    <a class="level-3" href="#debian-%E5%85%88%E5%BD%A2%E6%88%90%E5%8F%91%E5%B8%83%E5%9F%BA%E7%BA%BF-%E5%86%8D%E6%94%B6%E7%B4%A7%E6%94%B9%E5%8A%A8">Debian：先形成发布基线，再收紧改动</a>
+    <a class="level-3" href="#arch-linux-%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E5%8D%95%E4%B8%80%E5%90%91%E5%89%8D%E5%9F%BA%E7%BA%BF">Arch Linux：持续维护单一向前基线</a>
+    <a class="level-3" href="#gentoo-%E6%BB%9A%E5%8A%A8%E6%A1%86%E6%9E%B6%E5%86%85%E7%9A%84%E5%88%86%E7%BA%A7%E7%A8%B3%E5%AE%9A%E5%8C%96">Gentoo：滚动框架内的分级稳定化</a>
+    <a class="level-3" href="#opensuse-tumbleweed-%E8%BF%9E%E7%BB%AD%E4%BA%A4%E4%BB%98%E7%BB%8F%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%9A%84%E5%BF%AB%E7%85%A7">openSUSE Tumbleweed：连续交付经自动化测试的快照</a>
+    <a class="level-3" href="#%E5%9B%9B%E7%A7%8D%E8%B7%AF%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%AF%B9%E7%85%A7">四种路线的工程对照</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E8%AF%81%E6%8D%AE%E5%8F%A3%E5%BE%84%E8%AF%B4%E6%98%8E">附录 B：关键时间线与证据口径说明</a>
+    <a class="level-3" href="#%E5%85%B3%E9%94%AE%E6%BC%94%E5%8C%96%E8%8A%82%E7%82%B9%E6%80%BB%E8%A1%A8">关键演化节点总表</a>
+    <a class="level-3" href="#%E8%AF%81%E6%8D%AE%E5%88%86%E7%BA%A7%E4%B8%8E%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C">证据分级与口径边界</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

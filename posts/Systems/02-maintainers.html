@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>补丁越来越多，谁来维护开源软件？ — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="把 Firefox 与 Linux 桌面的消费级份额困境放在一起对照，分析志愿者模式的组织上限、商业化路径与 Nix 治理危机，并结合 2026 年 NekoBox、curl、Linux 内核与微软研究团队四则一手案例，讨论 AI 时代开源审阅与承责的新瓶颈。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/02-maintainers.html">
+    <meta property="og:title" content="补丁越来越多，谁来维护开源软件？">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/02-maintainers.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="把 Firefox 与 Linux 桌面的消费级份额困境放在一起对照，分析志愿者模式的组织上限、商业化路径与 Nix 治理危机，并结合 2026 年 NekoBox、curl、Linux 内核与微软研究团队四则一手案例，讨论 AI 时代开源审阅与承责的新瓶颈。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html" aria-current="page">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html" aria-current="page">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html" aria-current="page">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html" aria-current="page">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>补丁越来越多，谁来维护开源软件？</h1>
+        <p class="article-lead">把 Firefox 与 Linux 桌面的消费级份额困境放在一起对照，分析志愿者模式的组织上限、商业化路径与 Nix 治理危机，并结合 2026 年 NekoBox、curl、Linux 内核与微软研究团队四则一手案例，讨论 AI 时代开源审阅与承责的新瓶颈。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 48 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/16dc8ea1cf4807b0db5c890f39c970a66f240e2d28617c0a53a7c5e0c0c4cbf0.html">#开源</a></li>
+            <li><a class="tag-chip" href="../../tags/9221f1f7c3c5aa459fa845979e957e9d45f98d3f04896213d5d9e84a6a41918f.html">#维护者</a></li>
+            <li><a class="tag-chip" href="../../tags/2f26233595d165e6868c5bb9e5e835506039e72c61a36a1bafb0827abfe746a5.html">#Firefox</a></li>
+            <li><a class="tag-chip" href="../../tags/177b325ae712973f240f62ee4ea9b46fb971487ecb5054f69303c3094916313f.html">#Linux 桌面</a></li>
+            <li><a class="tag-chip" href="../../tags/0f5d0b67f66bb2742ac271ca3753705797389e03749d00b58d27a9c977252c61.html">#Nix</a></li>
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E5%86%99%E5%BE%97%E5%87%BA%E4%BB%A3%E7%A0%81%E4%BB%A5%E5%90%8E-%E8%B0%81%E6%9D%A5%E6%89%9B%E9%95%BF%E6%9C%9F%E7%BB%B4%E6%8A%A4">导读：写得出代码以后，谁来扛长期维护？</a>
+    <a class="level-2" href="#1-%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E7%9A%84%E4%BB%BD%E9%A2%9D%E7%93%B6%E9%A2%88-firefox-%E4%B8%8E-linux-%E6%A1%8C%E9%9D%A2%E7%9A%84%E5%90%8C%E6%9E%84%E5%9B%B0%E5%A2%83">1 消费级开源的份额瓶颈：Firefox 与 Linux 桌面的同构困境</a>
+    <a class="level-3" href="#1-1-%E5%8F%8C%E9%95%9C%E5%83%8F-%E4%B8%A4%E7%BB%84%E5%81%9C%E5%9C%A8-3-%E9%99%84%E8%BF%91%E7%9A%84%E6%B6%88%E8%B4%B9%E7%BA%A7%E8%A7%82%E6%B5%8B">1.1 双镜像：两组停在 3% 附近的消费级观测</a>
+    <a class="level-3" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%88%90%E5%8A%9F%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E5%A4%8D%E5%88%B6%E5%88%B0%E6%B6%88%E8%B4%B9%E7%AB%AF">1.2 为什么服务器成功不能直接复制到消费端</a>
+    <a class="level-2" href="#2-%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8A%E9%99%90%E4%B8%8E%E5%95%86%E4%B8%9A%E5%8C%96%E7%9A%84%E4%B8%89%E7%A7%8D%E6%B4%BB%E6%B3%95">2 志愿者上限与商业化的三种活法</a>
+    <a class="level-3" href="#2-1-%E9%92%B1%E4%B8%8D%E6%98%AF%E5%94%AF%E4%B8%80%E7%BC%BA%E5%8F%A3-%E5%BF%97%E6%84%BF%E8%80%85%E6%A8%A1%E5%BC%8F%E7%9A%84%E8%B5%84%E6%BA%90%E8%BE%B9%E7%95%8C">2.1 钱不是唯一缺口：志愿者模式的资源边界</a>
+    <a class="level-3" href="#2-2-%E5%95%86%E4%B8%9A%E5%8C%96%E8%B7%AF%E5%BE%84%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7-%E8%87%AA%E9%80%A0%E8%A1%80-b-%E7%AB%AF%E5%8F%8D%E5%93%BA%E4%B8%8E%E6%94%B6%E7%AA%84%E8%BE%B9%E7%95%8C">2.2 商业化路径的平行对照：自造血、B 端反哺与收窄边界</a>
+    <a class="level-3" href="#2-3-%E4%B8%AD%E6%80%A7%E8%AF%84%E5%88%A4%E6%A0%87%E5%B0%BA-%E8%B4%A3%E6%9D%83%E6%B8%85%E6%99%B0%E4%B8%8E%E5%8F%AF%E8%A1%8C%E7%9A%84%E9%80%80%E5%87%BA%E6%9C%BA%E5%88%B6">2.3 中性评判标尺：责权清晰与可行的退出机制</a>
+    <a class="level-2" href="#3-%E6%8A%80%E6%9C%AF%E5%AE%8C%E7%BE%8E%E4%B9%9F%E6%95%91%E4%B8%8D%E4%BA%86%E6%B2%BB%E7%90%86%E5%A4%B1%E7%81%B5-nix-%E7%94%9F%E6%80%81%E7%9A%84%E7%BB%84%E7%BB%87%E6%95%99%E8%AE%AD">3 技术完美也救不了治理失灵：Nix 生态的组织教训</a>
+    <a class="level-3" href="#3-1-flakes-%E4%BA%8B%E5%AE%9E%E6%A0%87%E5%87%86%E5%83%B5%E5%B1%80-%E6%8A%80%E6%9C%AF%E5%80%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E4%BA%89%E8%AE%AE%E7%9A%84%E5%8F%A0%E5%8A%A0">3.1 flakes 事实标准僵局：技术债与程序争议的叠加</a>
+    <a class="level-3" href="#3-2-%E4%BB%8E%E6%8E%A8%E7%BF%BB-bdfl-%E5%88%B0%E6%B0%91%E9%80%89%E5%A7%94%E5%91%98%E4%BC%9A%E5%BE%AE%E7%AE%A1%E7%90%86-nixpkgs-core-team-%E7%9A%84%E8%A7%A3%E6%95%A3">3.2 从推翻 BDFL 到民选委员会微管理：Nixpkgs core team 的解散</a>
+    <a class="level-3" href="#3-3-%E8%AE%B8%E5%8F%AF%E8%AF%81%E5%85%81%E8%AE%B8%E5%88%86%E5%8F%89-%E4%BD%86%E6%94%BE%E6%9D%83%E4%B8%8E%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E9%9C%80%E8%A6%81%E4%B8%BB%E5%8A%A8%E8%AE%BE%E8%AE%A1">3.3 许可证允许分叉，但放权与持续维护需要主动设计</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E7%BB%B4%E6%8A%A4%E8%80%85%E5%8D%B1%E6%9C%BA-%E7%94%9F%E6%88%90%E6%88%90%E6%9C%AC%E5%BD%92%E9%9B%B6%E4%B9%8B%E5%90%8E-%E4%BB%80%E4%B9%88%E5%8F%98%E5%BE%97%E6%9B%B4%E8%B4%B5%E4%BA%86">4 AI 时代的维护者危机：生成成本归零之后，什么变得更贵了？</a>
+    <a class="level-3" href="#4-1-%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%90%86%E6%80%A7%E6%94%B6%E5%B0%BE-nekoboxforandroid-%E5%BD%92%E6%A1%A3%E8%AF%B4%E6%98%8E%E4%BA%86%E4%BB%80%E4%B9%88">4.1 个人项目的理性收尾：NekoBoxForAndroid 归档说明了什么</a>
+    <a class="level-3" href="#4-2-%E6%BC%8F%E6%B4%9E%E6%8A%A5%E5%91%8A%E7%9A%84%E5%8F%8D%E8%BD%AC-curl-%E4%BB%8E%E5%85%B3%E5%81%9C%E8%B5%8F%E9%87%91%E5%88%B0-%E7%9C%9F%E5%AE%9E%E6%8A%A5%E5%91%8A%E7%BF%BB%E5%80%8D">4.2 漏洞报告的反转：curl 从关停赏金到“真实报告翻倍”</a>
+    <a class="level-3" href="#4-3-linux-%E5%86%85%E6%A0%B8%E7%9A%84%E5%AE%A1%E9%98%85%E8%BF%87%E8%BD%BD%E4%B8%8E%E8%B4%A3%E4%BB%BB%E5%88%92%E7%95%8C">4.3 Linux 内核的审阅过载与责任划界</a>
+    <a class="level-3" href="#4-4-%E6%96%B0%E7%93%B6%E9%A2%88-%E7%94%9F%E6%88%90%E5%85%8D%E8%B4%B9-%E9%AA%8C%E8%AF%81-%E5%AE%A1%E9%98%85%E4%B8%8E%E9%95%BF%E6%9C%9F%E6%89%BF%E8%B4%A3%E6%88%90%E4%B8%BA%E6%9C%80%E7%A8%80%E7%BC%BA%E8%B5%84%E6%BA%90">4.4 新瓶颈：生成免费，验证、审阅与长期承责成为最稀缺资源</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E4%BB%80%E4%B9%88%E5%86%B3%E5%AE%9A%E4%BA%86%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E8%83%BD%E8%B5%B0%E5%A4%9A%E8%BF%9C">结语：什么决定了开源项目能走多远</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%A4%A7%E4%BA%8B%E8%AE%B0%E6%A1%A3%E6%A1%88">附录 A：数据与大事记档案</a>
+    <a class="level-3" href="#%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E4%BB%BD%E9%A2%9D%E4%B8%8E%E8%B4%A2%E5%8A%A1%E5%85%B3%E9%94%AE%E6%95%B0%E6%8D%AE">消费级开源份额与财务关键数据</a>
+    <a class="level-3" href="#%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8E%E5%95%86%E4%B8%9A%E7%BB%84%E7%BB%87%E4%BA%BA%E5%8A%9B-%E8%B4%A2%E5%8A%A1%E5%AF%B9%E7%85%A7">志愿者与商业组织人力、财务对照</a>
+    <a class="level-3" href="#nix-%E7%94%9F%E6%80%81%E6%B2%BB%E7%90%86%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF-2021-2026">Nix 生态治理关键时间线（2021–2026）</a>
+    <a class="level-3" href="#2026-%E5%B9%B4-ai-%E5%86%B2%E5%87%BB%E5%BC%80%E6%BA%90%E7%BB%B4%E6%8A%A4%E4%B8%80%E6%89%8B%E6%95%B0%E6%8D%AE%E6%B1%87%E6%80%BB">2026 年 AI 冲击开源维护一手数据汇总</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%8E%9F%E5%A7%8B%E6%96%87%E7%8C%AE%E4%B8%8E%E7%BB%9F%E8%AE%A1%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C">附录 B：原始文献与统计口径边界</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><h2 id="导读-写得出代码以后-谁来扛长期维护">导读：写得出代码以后，谁来扛长期维护？ <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-%E5%86%99%E5%BE%97%E5%87%BA%E4%BB%A3%E7%A0%81%E4%BB%A5%E5%90%8E-%E8%B0%81%E6%9D%A5%E6%89%9B%E9%95%BF%E6%9C%9F%E7%BB%B4%E6%8A%A4" aria-label="链接到本节">#</a></h2>
+<p><a href="./01-distribution.html">上一篇</a>顺着 <code>apt install firefox</code> 拆解了软件分发的演进逻辑：任何打包格式都无法消灭打包、安全更新与兼容测试的工作量，只能把责任在发行版、上游厂商、商店运营方和用户之间重新切分。沿着这条线再往前追问一步，就会碰到一个更棘手的现实问题：把包拆分出去之后，上游项目、发行版团队和桌面基础设施究竟靠谁持续养活？</p>
+<p>讨论开源项目陷入困境时，网上常见的归因往往落在两个极端：要么简单说“缺钱”，要么指责“商业公司背叛了社区”。但这两种说法都解释不了近年接连发生的几件实事：Debian 账面上躺着超过 90 万美元资金，项目领导人却直言还需要三倍人手；Nix 把声明式与可复现构建推进到了罕见高度，核心打包团队却在成立不到一年后因为招不到接班人和治理内耗宣告解散；NekoBoxForAndroid 的作者靠 AI 辅助编程修完了一批历史遗留 Bug、体面发布了收官版本，最终依然选择永久归档仓库。</p>
+<p>消费级开源项目面临的瓶颈，从来不只是“能不能把功能写出来”，而是缺少一套能长期承担全栈整合、安全审核、治理放权和终端支持的组织闭环。2025 至 2026 年，当 AI 工具把发现线索和生成补丁的边际成本大幅压低后，这一结构性矛盾没有缓解，反而以更尖锐的形式落在了维护者的收件箱里。</p>
+<p>本文围绕三个具体问题展开：</p>
+<ol>
+<li>为什么同样是开源软件，服务器基础设施能拿下行业主导权，而 Firefox 和 Linux 桌面在各自统计口径下却长期停在低个位数的份额区间？</li>
+<li>志愿者模式、商业化公司（Canonical、Mozilla、Brave、Red Hat、Valve）与社区治理机制（以 Nix 为例），各自能解决哪一段成本，又会带来什么新的边界？</li>
+<li>当 AI 把生成代码、补丁和漏洞报告的边际成本大幅压低后，2026 年一线开源项目发生了哪些真实变化，哪些人力环节反而变得更稀缺？</li>
+</ol>
+<!-- more -->
+<hr />
+<h2 id="1-消费级开源的份额瓶颈-firefox-与-linux-桌面的同构困境">1 消费级开源的份额瓶颈：Firefox 与 Linux 桌面的同构困境 <a class="heading-anchor" href="#1-%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E7%9A%84%E4%BB%BD%E9%A2%9D%E7%93%B6%E9%A2%88-firefox-%E4%B8%8E-linux-%E6%A1%8C%E9%9D%A2%E7%9A%84%E5%90%8C%E6%9E%84%E5%9B%B0%E5%A2%83" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-双镜像-两组停在-3-附近的消费级观测">1.1 双镜像：两组停在 3% 附近的消费级观测 <a class="heading-anchor" href="#1-1-%E5%8F%8C%E9%95%9C%E5%83%8F-%E4%B8%A4%E7%BB%84%E5%81%9C%E5%9C%A8-3-%E9%99%84%E8%BF%91%E7%9A%84%E6%B6%88%E8%B4%B9%E7%BA%A7%E8%A7%82%E6%B5%8B" aria-label="链接到本节">#</a></h3>
+<p>把开源浏览器 Firefox 与 Linux 桌面放在同一张桌上观察，先要说明两者的统计分母并不相同：前者统计的是全平台网页浏览器的访问流量份额，后者统计的是桌面操作系统的网页访问流量份额，数字不能直接合并外推为整个消费级开源生态的统一红线。但两类完全不同的消费级入口在既有口径下都不约而同地停在 3% 上下，背后撞上的结构性约束却高度相似。</p>
+<p>先看 Firefox。根据 Statcounter 全球统计，2026 年 Firefox 在全平台（桌面、移动、平板等合计）的浏览器市场份额长期徘徊在 3% 左右（年中约 3.3%，年底回落至约 2.5%）；虽然桌面端仍保有约 6% 至 7.5% 的基本盘，但在移动端已不足 1%<a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。核心症结在于 Firefox 是主流浏览器中唯一没有操作系统或硬件预装权托底的产品：海外 Android 手机出厂预装 Chrome，国内手机预装各家自研的 Chromium 套壳浏览器，Android 系统级 <code>WebView</code> 和应用内嵌网页也高度绑定 Chromium；与此同时，在份额跌破 5% 之后，不少网站和企业后台直接以 Chromium 为唯一测试基准，使 Firefox 偶发排版错位或特性滞后。</p>
+<p>更脆弱的是它的财务结构。根据 Mozilla Foundation 2024 年合并审计财报，当年无捐赠限制总收入及支持（total revenue and support）为 6.80409 亿美元（2023 年为 6.53012 亿美元），其中搜索合作特许权使用费（royalties）为 4.98218 亿美元（2023 年为 4.94874 亿美元），占总收入及支持约 73.2%（其余还包括 9,540 万美元利息与股息收入、1,578 万美元捐赠等）；若缩小分母只看来自客户合同的经营收入（revenues from customers with contracts，主要为搜索分成与订阅广告收入），财报附注披露单一客户在 2024 年和 2023 年分别占到约 86% 与 85%<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。2025 年 9 月，美国地区法官 Amit Mehta 在《美国诉 Google》反垄断救济判决中禁止了排他性搜索协议，但驳回了全面禁止 Google 向 Firefox 等独立小型浏览器付费的动议，明确指出断掉这笔资金会重创独立浏览器引擎 Gecko 与市场竞争<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>。Mozilla CEO Laura Chambers 于 2025 年 9 月 8 日发文肯定了这项豁免<a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>，但随着相关法律上诉与审查延续至 2026 年，Mozilla 的核心经营现金流依然高度系于单一竞争对手的合作协议之上。</p>
+<p>再看 Linux 桌面。在 Statcounter 保留“Unknown”统计桶的既有口径下，Linux 全球桌面操作系统份额同样长期徘徊在 3% 上下（2026 年 4 月为 2.99%、5 月为 3.09%）；2026 年 7 月 Statcounter 调整统计方式移除 Unknown 桶后，Linux 桌面显示占比跃升至约 7.5%，但前后口径不可直接比较，无论采用哪一种口径，都远低于占六成以上的 Windows<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a>。</p>
+<p>Linux 桌面与第三方生态之间，长期运转着一个相互强化的负向循环：</p>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">flowchart LR
+  A[用户规模有限] --&gt; B[商业软件与外设驱动支持不足]
+  B --&gt; C[安装、兼容与排错成本偏高]
+  C --&gt; D[普通尝鲜用户流失]
+  D --&gt; A
+</code></pre>
+</div>
+<p>因为用户基数偏小，外设厂商缺乏动力为电竞鼠标宏配置工具或部分家用打印机全功能套件编写原生 Linux 驱动，商业软件商也不愿投入预算长期维护 Adobe 创意套件、Microsoft Office、工业 CAD 或国内政企税务申报软件的原生 Linux 客户端。虽然 Blender、Krita、Kdenlive 和 OBS Studio 已经证明开源软件能够支撑高强度的 3D 渲染、绘图与视频制作，但在平面出版印刷、工业设计与政企高频办公场景下，Linux 桌面依然缺少无缝替代品。一旦普通用户在日常使用中反复遇到兼容障碍，便会退回商业操作系统，进一步固化了小体量现状。</p>
+<h3 id="1-2-为什么服务器成功不能直接复制到消费端">1.2 为什么服务器成功不能直接复制到消费端 <a class="heading-anchor" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%88%90%E5%8A%9F%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E5%A4%8D%E5%88%B6%E5%88%B0%E6%B6%88%E8%B4%B9%E7%AB%AF" aria-label="链接到本节">#</a></h3>
+<p>很多人疑惑：既然 Linux 早已统治了云计算、超级计算机与企业服务器，开源数据库、容器和编译工具链也是全行业基石，为什么这份成功无法顺理成章地平移到浏览器与个人桌面上？</p>
+<p>原因在于企业级基础设施（ToB）与消费级终端产品（ToC）面对的是两套完全不同的成本结构与约束条件：</p>
+<ul>
+<li><strong>付费闭环不同</strong>：云计算厂商和企业客户直接从 Linux 内核、容器与服务器生态中获益，愿意雇佣全职工程师回馈上游，也愿意为企业发行版订阅与 SLA 付费。面向普通消费者的桌面系统和浏览器，用户普遍预期“免费获取”，既很难收取持续订阅费，又必须面对昂贵的终端兼容与售后成本。</li>
+<li><strong>运行边界不同</strong>：服务器集群硬件配置高度标准化、工作负载收敛，背后站着拿薪水的专业系统管理员和 SRE 团队，哪怕使用不可变镜像，也有完整的 CI/CD 流水线和私有镜像库兜底。个人桌面则必须面对成千上万种消费级外设、显示协议切换（X11/Wayland）、高分屏缩放、复杂输入法、多屏共享和笔记本电源管理。</li>
+<li><strong>排错与分发责任分散</strong>：在商业操作系统上，硬件故障找整机厂商，软件崩溃找对应软件商；而在高度模块化的 Linux 桌面上，一次画面卡顿或音频失效可能牵涉内核驱动、Mesa 图形栈、显示合成器、桌面环境、沙箱 Portal 或发行版补丁。同时，官方仓库、Snap、Flatpak、AppImage、AUR 和源码编译并存，普通用户在安装一个常用软件前就可能被迫做一轮分发格式选择题。正如上一篇所指出的，原子更新与回滚机制能解决系统升级中途损坏的问题，却无法替代升级后的跨组件排错与用户支持。</li>
+</ul>
+<p>现代浏览器引擎与桌面操作系统都是工程体量庞大、直接面向普通用户的入口产品。当缺乏稳定商业闭环和统一整合主体时，单靠核心代码能跑通，很难突破主流消费级普及的瓶颈。</p>
+<hr />
+<h2 id="2-志愿者上限与商业化的三种活法">2 志愿者上限与商业化的三种活法 <a class="heading-anchor" href="#2-%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8A%E9%99%90%E4%B8%8E%E5%95%86%E4%B8%9A%E5%8C%96%E7%9A%84%E4%B8%89%E7%A7%8D%E6%B4%BB%E6%B3%95" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-钱不是唯一缺口-志愿者模式的资源边界">2.1 钱不是唯一缺口：志愿者模式的资源边界 <a class="heading-anchor" href="#2-1-%E9%92%B1%E4%B8%8D%E6%98%AF%E5%94%AF%E4%B8%80%E7%BC%BA%E5%8F%A3-%E5%BF%97%E6%84%BF%E8%80%85%E6%A8%A1%E5%BC%8F%E7%9A%84%E8%B5%84%E6%BA%90%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>要把一个消费级开源生态长期维持下去，必须有人日复一日地承担软件打包、安全响应、缺陷分诊（triage）、基础设施运维、文档更新与界面打磨。纯志愿者模式在这些环节上面临清晰的结构性上限。</p>
+<p><strong>人力与软件规模的剪刀差。</strong> Debian 13（trixie）的官方仓库收录了 69,830 个软件包<a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>，但拥有上传权限的正式开发者（Debian Developer）人数十余年间几乎原地踏步，从 2012 年的 948 人缓慢增至 2025 年的 1,030 人<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a>。人手吃紧正在波及核心基础设施：负责归档库二十余年的 FTPmaster 团队于 2025 年 10 月解散并拆分为两个独立团队，直接背景就是长期人手不足<a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>；2026 年 1 月，负责处理 GDPR 事务的 Data Protection Team 因仅剩的三名委派成员全部退出而被撤销委派<a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a>；曾经的 Debian GNU/kFreeBSD 移植分支也在长期缺人后于 2023 年 7 月正式终止<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>。至于新包准入审核（NEW 队列），虽然 2025 年 3 月的统计显示中位处理时间不到 48 小时，整体吞吐正常，但仍有约 2% 结构复杂的软件包滞留数月之久<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>。为了处理维护者悄然失联却无人交接的风险，DPL Andreas Tille 在 2026 年初推动讨论六阶段自动化 MIA（失联追踪）提案，但尚未正式落地<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>。</p>
+<p><strong>账面有钱，不等于能立刻买到长期维护者。</strong> 早在 2020 年 DebConf20 上，时任 DPL Jonathan Carter 就指出 Debian 账面上拥有超过 90 万美元资金，却仅靠约 975 名上传开发者和 223 名维护者支撑超 6.1 万个 amd64 二进制包，若想在不压垮现有成员的前提下完成目标，至少需要三倍人手<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>。历史也证明，在纯志愿者文化里直接发钱并非没有摩擦：2006 年 Debian 的 Dunc-Tank 实验筹集约 6,000 美元向两位发布经理支付一个月全职报酬以推动 etch 按期发布，却引发社区对“破坏平等契约、制造两级开发者”的强烈反对，部分人因此减少投入，etch 反而延期至 2007 年 4 月<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。</p>
+<p>但在基础设施安全响应面前，靠业余时间兜底的风险正倒逼社区修改规则。2026 年 10 月 PHP2Shell 漏洞公开后，Alpine Linux 临时关闭了官方 Wiki；志愿者 durrendal 白天要在本职工作中处理同一个漏洞，晚上才有空升级 Wiki 所用的系统和 MediaWiki 并迁移数据，直到 10 月 24 日才恢复访问，而距离社区最初发帖征人维护 Wiki 已经过去了十一个月<a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。两天后的 10 月 26 日，Alpine 创始人 Natanael Copa 宣布修改捐款使用政策：过去捐款仅用于支付服务器托管和带宽，今后可按需向贡献者和承包人员付酬，专门维护基础设施和处理安全事件<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。</p>
+<p><strong>关键人物依赖、非编码短板与资金现实。</strong> 纯志愿项目往往高度绑定少数核心人物的业余时间与热情：Ubuntu Unity 负责人 Rudra B. Rudra 曾因备考大学考试导致项目一度停摆<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>，Ubuntu MATE 创始人 Martin Wimpress 于 2026 年 3 月宣布失去持续热情并寻求移交领导权<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>，XFS 文件系统维护者 Darrick Wong 也在 2023 年公开坦言精疲力竭<a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>。2022 年 Linux 存储与文件系统峰会（LSFMM）的专题讨论标题很直接：“Maintainers don&#x27;t scale（维护者无法线性扩展）”<a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>；2023 年内核社区将部分 LTS 内核维护周期从六年缩短回约两年以减轻过劳<a id="fnref:21-1" href="#fn:21" class="footnote-ref"><sup>21</sup></a>；2026 年 1 月，内核更是正式合入项目连续性应急文档（<code>Documentation/process/conclave.rst</code>），规定顶层维护者突发变故时在 72 小时内启动继任磋商<a id="fnref:22-1" href="#fn:22" class="footnote-ref"><sup>22</sup></a>。</p>
+<p>在桌面端，资源约束同样明显。一方面，打造消费级桌面不只是写代码，还需要交互设计、心理学研究与产品决策权限。deepin 开发者王勇曾总结“桌面要集合设计、用户心理研究、产品细节……而 Linux 社区只有技术架构”<a id="fnref:23-1" href="#fn:23" class="footnote-ref"><sup>23</sup></a>；同时市面上活跃着超过 23 种桌面环境<a id="fnref:24-1" href="#fn:24" class="footnote-ref"><sup>24</sup></a>，分支分散进一步稀释了稀缺的测试、文档与支持人力。另一方面，即便是顶级桌面基金会也长期紧绷：KDE e.V. 在 2022 年和 2023 年分别录得约 9.9 万欧元和 10.7 万欧元财务赤字，2024 年预算目标也写得很克制：“在不大幅扩张的前提下维持现有活动水平”<a id="fnref:25-1" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。作为对照，Linux 内核之所以能保持高强度迭代，背后是超过 80% 的代码由科技公司雇佣的全职受薪开发者贡献，纯志愿者占比仅约 10% 至 12%<a id="fnref:26-1" href="#fn:26" class="footnote-ref"><sup>26</sup></a>。而且正如 openSUSE 社区成员 Richard Brown 分享的历史观察，用户数增长不会自动按比例转化为贡献者增长，普通用户没有技术能力和义务为所用的系统修补代码<a id="fnref:27-1" href="#fn:27" class="footnote-ref"><sup>27</sup></a>。</p>
+<h3 id="2-2-商业化路径的平行对照-自造血-b-端反哺与收窄边界">2.2 商业化路径的平行对照：自造血、B 端反哺与收窄边界 <a class="heading-anchor" href="#2-2-%E5%95%86%E4%B8%9A%E5%8C%96%E8%B7%AF%E5%BE%84%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7-%E8%87%AA%E9%80%A0%E8%A1%80-b-%E7%AB%AF%E5%8F%8D%E5%93%BA%E4%B8%8E%E6%94%B6%E7%AA%84%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>既然纯志愿协作很难独自覆盖全栈整合与终端支持，商业力量便成了必然的补位者。但商业投入从来不是无偿慈善，不同盈利模式会直接塑形产品的边界与社区摩擦。对比当下消费级开源领域最典型的三种商业活法，可以看到各自换来的收益和付出的代价。</p>
+<p><strong>路径一：面向终端自造血（Canonical、Mozilla 与 Brave）。</strong> 在没有固定硬件抽成或庞大单一 B 端保底的情况下，产品方试图通过自有商店、增值服务或内置生态完成变现。Canonical 借助服务器与 Ubuntu Pro 业务支撑全栈桌面整合（硬件认证、预编译驱动、跨代升级），同时把控闭源 Snap Store 与核心路线，代价是引发社区围绕中心化和 <code>apt</code> 过渡包透明度的持续反弹。Mozilla 在搜索分成之外尝试向 Firefox 加入内置 VPN、广告归因实验和可选 AI 侧边栏以寻找第二收入曲线，代价是招致老用户对其“偏离浏览器核心性能与简洁定位”的批评。Brave 则是浏览器领域靠独立变现实现高增长的对照样本：它依托 Chromium 规避了网站兼容性短板，在网络层用 Rust 实现不依赖 Manifest V3 扩展接口的原生拦截，并凭借移动端免广告播放能力在 2025 年 9 月突破 1 亿月活（MAU）<a id="fnref:28-1" href="#fn:28" class="footnote-ref"><sup>28</sup></a>、2026 年 10 月突破 1.3 亿月活（因默认伪装 User-Agent 且拦截统计脚本，第三方份额榜往往只将其计在 1% 上下）<a id="fnref:29-1" href="#fn:29" class="footnote-ref"><sup>29</sup></a>；为了绕开 Google 搜索分成，Brave 默认内置了加密钱包、BAT 代币奖励、Brave VPN、Brave Search 与 Leo AI，代价同样是刚装好时界面内置商业组件偏多，早年自动补全交易所返利链接等争议也削弱了部分技术用户的信任，而且它在引擎层依然属于 Blink/Chromium 阵营，并未改善底层浏览器内核单一化的风险。三家共有的张力在于：不探索商业化就会慢性失血，一旦塞入商业闭环就容易刺痛核心社区。</p>
+<p><strong>路径二：企业级 B 端订阅反哺公共底层（Red Hat）。</strong> Red Hat 依托高客单价的企业发行版订阅与长期 SLA 服务，把工程预算集中在全行业共享的底层基础设施上：通过六年渐进迁移把 Firefox、Thunderbird、LibreOffice 等高频桌面应用交由 Flatpak 分发，从而抽调人力投入内核、Wayland 协议、HDR 与色彩管理等全生态共享的底层技术难题（见<a href="./01-distribution.html">第一篇</a> 2.2 节）。这种分工在商业与开源之间摩擦相对较小，但它的产品优先级与软件支持范围始终围绕企业工作站和服务器客户展开，并不能自动覆盖普通个人消费者对零配置游戏、消费外设和广谱桌面应用的诉求。</p>
+<p><strong>路径三：收窄软硬件边界的消费电子闭环（Valve / SteamOS）。</strong> Valve 把定制掌机硬件 Steam Deck、Steam 游戏商店抽成与基于 Arch Linux 定制的不可变系统 SteamOS 捆绑在一起：由 Valve 全职团队兜底固定硬件的显卡驱动、Proton 兼容层调优与系统原子更新，普通玩家只通过 Steam 和 Discover（Flatpak）获取软件，几乎无需接触底层 Linux<a id="fnref:30-1" href="#fn:30" class="footnote-ref"><sup>30</sup></a>。这条路径证明开源桌面栈完全能够交付接近游戏主机的顺滑体验，但前提是主动锁死了硬件规格和娱乐场景。</p>
+<p>一旦离开掌机回到千差万别的通用 PC 桌面，这套闭环就难以直接平移。2026 年科技频道 Linus Tech Tips（LTT）的 Linux 桌面挑战记录了普通用户在开放环境下的典型挫败（作为个体观察样本，不代表全量统计）<a id="fnref:31-1" href="#fn:31" class="footnote-ref"><sup>31</sup></a>：装了标注 LTS 的 Pop!_OS 却碰上仍处测试期的 Cosmic 桌面；在不可变系统 Bazzite 上按 Windows 习惯双击下载的 DaVinci Resolve 安装包失败，找教程装好后又缺 H.264/H.265 专利编解码器；Kubuntu 首次安装黑屏；挂载 Windows NTFS 分区跑 Proton 游戏崩溃（即便 Linux 7.1 合入了带写支持的新 NTFS 驱动，跨系统兼容层表现仍不可靠<a id="fnref:32-1" href="#fn:32" class="footnote-ref"><sup>32</sup></a>）；安装 OBS 遇到 deb 无法枚举屏幕、Flatpak 被 KWin 权限拦截，去论坛搜索冒出五种真假难辨的偏方。正如参与者 Luke 的困惑：在 Windows 上游戏崩溃他知道大概率是游戏写坏了，而在 Linux 上却无从判断故障出在 Proton 兼容层、驱动还是游戏本体；主持人 Linus 也直言“普通人不想把修操作系统当成业余爱好”<a id="fnref:31-2" href="#fn:31" class="footnote-ref"><sup>31</sup></a>。通用 PC 需要面对打印机、银行安全盾、各类办公客户端和用户自由安装的任意程序，SteamOS 的成功条件无法直接照搬到通用桌面。</p>
+<table>
+<thead>
+<tr>
+<th>商业模式</th>
+<th>代表主体</th>
+<th>资金与激励来源</th>
+<th>解决的核心问题</th>
+<th>伴随的边界与代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>终端自造血</td>
+<td>Canonical / Mozilla / Brave</td>
+<td>商店生态、搜索分成、增值订阅、内置服务</td>
+<td>维持全栈整合、独立引擎或跨端开发投入</td>
+<td>商店中心化、内置商业组件与社区预期冲突</td>
+</tr>
+<tr>
+<td>B 端订阅反哺</td>
+<td>Red Hat</td>
+<td>企业级订阅与长期 SLA</td>
+<td>供养内核、Wayland、HDR 等共享底层基建</td>
+<td>功能优先级以企业客户为主，个人桌面覆盖有限</td>
+</tr>
+<tr>
+<td>软硬垂直收窄</td>
+<td>Valve（SteamOS）</td>
+<td>掌机硬件 + 游戏商店抽成</td>
+<td>固定硬件全栈兜底、家电级更新与排错体验</td>
+<td>依赖受控硬件与单一娱乐场景，难外推通用 PC</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-3-中性评判标尺-责权清晰与可行的退出机制">2.3 中性评判标尺：责权清晰与可行的退出机制 <a class="heading-anchor" href="#2-3-%E4%B8%AD%E6%80%A7%E8%AF%84%E5%88%A4%E6%A0%87%E5%B0%BA-%E8%B4%A3%E6%9D%83%E6%B8%85%E6%99%B0%E4%B8%8E%E5%8F%AF%E8%A1%8C%E7%9A%84%E9%80%80%E5%87%BA%E6%9C%BA%E5%88%B6" aria-label="链接到本节">#</a></h3>
+<p>把志愿者与商业案例并排看，评价一个开源生态是否健康，无需陷入“商业公司都在作恶”或“社区全靠无偿热情”的二元对立。更贴近工程现实的标尺只有两条：</p>
+<ol>
+<li><strong>责权边界是否清晰</strong>：商业公司拿收益、承担端到端整合与基础设施运维，社区提供透明代码协作、监督制衡和替代方案；普通用户遇到故障时知道该找谁，一线维护者对自己负责的范围拥有对等的决策权。</li>
+<li><strong>是否保留可行的退出与分叉机制</strong>：只要许可证与技术路径允许用户迁移或社区分叉（例如 Ubuntu 用户仍可按文档换回 Mozilla 官方 deb 源或改用 Flatpak），商业主导就难以演变为不受制约的锁死。</li>
+</ol>
+<p>不过，“许可证允许分叉”只是最后一道安全阀。就算代码完全开源、社区也能合法分叉，一个项目依然可能因为组织治理失灵而陷入停滞。近年技术口碑极高的 Nix 生态，恰好提供了最完整的反面教材。</p>
+<hr />
+<h2 id="3-技术完美也救不了治理失灵-nix-生态的组织教训">3 技术完美也救不了治理失灵：Nix 生态的组织教训 <a class="heading-anchor" href="#3-%E6%8A%80%E6%9C%AF%E5%AE%8C%E7%BE%8E%E4%B9%9F%E6%95%91%E4%B8%8D%E4%BA%86%E6%B2%BB%E7%90%86%E5%A4%B1%E7%81%B5-nix-%E7%94%9F%E6%80%81%E7%9A%84%E7%BB%84%E7%BB%87%E6%95%99%E8%AE%AD" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-flakes-事实标准僵局-技术债与程序争议的叠加">3.1 <code>flakes</code> 事实标准僵局：技术债与程序争议的叠加 <a class="heading-anchor" href="#3-1-flakes-%E4%BA%8B%E5%AE%9E%E6%A0%87%E5%87%86%E5%83%B5%E5%B1%80-%E6%8A%80%E6%9C%AF%E5%80%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E4%BA%89%E8%AE%AE%E7%9A%84%E5%8F%A0%E5%8A%A0" aria-label="链接到本节">#</a></h3>
+<p>在系统架构层面，Nix 与 NixOS 把不可变、声明式配置与比特级可复现构建推到了罕见高度：通过声明式配置文件锁定从内核参数、系统服务到全部软件包版本的完整状态，每次构建拥有唯一哈希，任意历史代际（generation）之间可以原子切换和秒级回滚。</p>
+<p>然而，围绕 <code>flakes</code> 特性的漫长僵局，暴露出技术优雅之外的另一层脆弱性。<code>flakes</code> 于 2021 年随 Nix 2.4 引入，用于提供依赖锁定（<code>flake.lock</code>）和标准化的组合接口；五年过去，它在官方文档中依然标为“实验性（experimental）”，<code>nix.dev</code> 官方学习站也公开承认其底层架构与实现存在根本缺陷<a id="fnref:33-1" href="#fn:33" class="footnote-ref"><sup>33</sup></a>。僵局由三件事叠成：当年规范该特性的 RFC 49 在尚未获得社区正式批准时，就由创始人 Eelco Dolstra 主导直接合入主干（仅藏在实验开关背后），埋下了程序争议<a id="fnref:34-1" href="#fn:34" class="footnote-ref"><sup>34</sup></a>；旨在渐进重构的 RFC 136 推进缓慢且没有交付期限<a id="fnref:35-1" href="#fn:35" class="footnote-ref"><sup>35</sup></a>；与此同时，<code>flakes</code> 凭借工程便利早已成为社区事实标准，若直接转正等于固化已知缺陷，若大改语法又会破坏海量现有生产配置。进一步加剧信任裂痕的是，创始人联合创办的商业公司 Determinate Systems 在对外宣传中长期把 <code>flakes</code> 包装为稳定可用特性，放大了社区对商业利益绑架开源路线的担忧<a id="fnref:36-1" href="#fn:36" class="footnote-ref"><sup>36</sup></a>。</p>
+<h3 id="3-2-从推翻-bdfl-到民选委员会微管理-nixpkgs-core-team-的解散">3.2 从推翻 BDFL 到民选委员会微管理：Nixpkgs core team 的解散 <a class="heading-anchor" href="#3-2-%E4%BB%8E%E6%8E%A8%E7%BF%BB-bdfl-%E5%88%B0%E6%B0%91%E9%80%89%E5%A7%94%E5%91%98%E4%BC%9A%E5%BE%AE%E7%AE%A1%E7%90%86-nixpkgs-core-team-%E7%9A%84%E8%A7%A3%E6%95%A3" aria-label="链接到本节">#</a></h3>
+<p>多重矛盾积累之后，Nix 社区在 2023 至 2026 年间连续爆发治理危机，时间脉络清晰可查：</p>
+<ul>
+<li><strong>2023 年 9 月</strong>：年度大会 NixCon 接受美国军事科技公司 Anduril 赞助，引发社区强烈抗议，NixOS 基金会随后撤下赞助<a id="fnref:37-1" href="#fn:37" class="footnote-ref"><sup>37</sup></a>；</li>
+<li><strong>2024 年 4 月</strong>：百余名开发者和社区成员联署《Save Nix Together》公开信，指控创始人 Eelco Dolstra 屡次推翻工作组共识，行使章程并未授予的“仁慈独裁者（BDFL）”特权<a id="fnref:37-2" href="#fn:37" class="footnote-ref"><sup>37</sup></a>；</li>
+<li><strong>2024 年 5 月</strong>：Eelco 宣布退出 NixOS 基金会董事会；同月，一批对上游治理失望的核心维护者从 CppNix 2.18 分叉出独立实现 <strong>Lix</strong><a id="fnref:37-3" href="#fn:37" class="footnote-ref"><sup>37</sup></a>；</li>
+<li><strong>2024 年下半年</strong>：制度改革落地，450 名活跃贡献者投票选出首届指导委员会（Steering Committee，简称 SC）<a id="fnref:37-4" href="#fn:37" class="footnote-ref"><sup>37</sup></a>；</li>
+<li><strong>2025 年 9 月</strong>：新体制很快遭遇冲击，社区审核团队（Moderation Team）五名成员集体辞职，抗议指导委员会越权干预具体审核裁决；同月，统筹软件仓库日常运转的 <strong>Nixpkgs core team</strong> 宣告成立<a id="fnref:37-5" href="#fn:37" class="footnote-ref"><sup>37</sup></a>；</li>
+<li><strong>2026 年 8 月 7 日</strong>：成立尚不满十个月的 Nixpkgs core team 突然宣布解散。公告披露了一个残酷数字：面对收录超过 12 万个软件包的 <code>nixpkgs</code> 仓库<a id="fnref:38-1" href="#fn:38" class="footnote-ref"><sup>38</sup></a>，核心统筹团队公开招募补员时只收到 <strong>1 份申请</strong>，仅剩的两名成员因严重精疲力竭被迫退出；他们同时在解散公告中直言，民选指导委员会“缺乏宪法所设想的授权本能”，习惯于对已下放给一线团队的日常事务进行事无巨细的微观管理（micromanagement）<a id="fnref:39-1" href="#fn:39" class="footnote-ref"><sup>39</sup></a>。</li>
+</ul>
+<p>事实上，Nixpkgs core team 在这十个月里交出了扎实的工程成绩：他们改革了包提交者（committer）授权流程、新吸纳 19 名活跃 committer、扩展了合并机器人能力、谈妥了 GitHub Enterprise 赞助，甚至起草了社区初步的 AI 贡献治理政策<a id="fnref:39-2" href="#fn:39" class="footnote-ref"><sup>39</sup></a>。扎实的工程产出依然没能抵消“一线扛起全部责任，日常拍板却处处受制于上层”带来的消耗。正如 Hacker News 一条广为流传的调侃（仅作社区观点样本）：“Nix 包管理器：正确解决了你整个操作系统的依赖地狱。Nix 治理：还没解决人类的依赖地狱。”<a id="fnref:40-1" href="#fn:40" class="footnote-ref"><sup>40</sup></a></p>
+<h3 id="3-3-许可证允许分叉-但放权与持续维护需要主动设计">3.3 许可证允许分叉，但放权与持续维护需要主动设计 <a class="heading-anchor" href="#3-3-%E8%AE%B8%E5%8F%AF%E8%AF%81%E5%85%81%E8%AE%B8%E5%88%86%E5%8F%89-%E4%BD%86%E6%94%BE%E6%9D%83%E4%B8%8E%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E9%9C%80%E8%A6%81%E4%B8%BB%E5%8A%A8%E8%AE%BE%E8%AE%A1" aria-label="链接到本节">#</a></h3>
+<p>Nix 的经历打破了一个常见误区：推翻“创始人一言堂”、换成“一人一票选出的委员会”，并不会自动产生高效治理。如果新委员会不愿意向一线执行团队明确放权，有责无权的内耗照样会逼走核心维护者。</p>
+<p>从上游分叉出来的 Lix 展示了退出机制的真实边界：它在兼容现有 <code>flakes</code> 和 NixOS 配置的前提下，着力清理语言历史陷阱、加固沙箱并改善错误提示，于 2025 年底宣布冻结 <code>flakes</code> 特性并计划未来抽离为默认随附插件<a id="fnref:41-1" href="#fn:41" class="footnote-ref"><sup>41</sup></a>。Lix 确实给了用户一条不必推倒重来的避险通道，但分叉也意味着社区必须长期承担两套核心实现的协同、测试与兼容维护成本。</p>
+<p>作为治理架构上的对照，<a href="./01-distribution.html">第一篇</a>讨论过的 Universal Blue 采取了刻意收缩战线的做法：明确不自建独立发行版、不设 BDFL，也不另起炉灶维护几十万个软件包，而是把自身限定为 Fedora 上游之上的一层轻量级镜像，在使命说明中直言“服务 96% 的普通用户，而非那 4%”<a id="fnref:42-1" href="#fn:42" class="footnote-ref"><sup>42</sup></a>。这种克制当然不能免除它面对上游依赖和志愿人力的长期考验，但它说明开源治理同样需要架构设计：控制组织边界、划清授权范围，让干活的人拥有拍板权，否则再精妙的包管理技术也撑不起一个庞大仓库的长期运转。</p>
+<hr />
+<h2 id="4-ai-时代的维护者危机-生成成本归零之后-什么变得更贵了">4 AI 时代的维护者危机：生成成本归零之后，什么变得更贵了？ <a class="heading-anchor" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E7%BB%B4%E6%8A%A4%E8%80%85%E5%8D%B1%E6%9C%BA-%E7%94%9F%E6%88%90%E6%88%90%E6%9C%AC%E5%BD%92%E9%9B%B6%E4%B9%8B%E5%90%8E-%E4%BB%80%E4%B9%88%E5%8F%98%E5%BE%97%E6%9B%B4%E8%B4%B5%E4%BA%86" aria-label="链接到本节">#</a></h2>
+<p>过去几年，不少人期待生成式 AI 和编程代理能直接化解开源维护者危机：既然写代码、修 Bug、扫漏洞都可以让模型帮忙，维护者是不是就能轻松下来了？</p>
+<p>2026 年发生在一线开源项目中的四则真实案例，给出了一份比“吹捧 AI”或“反对 AI”都更复杂的答卷。把这四个正反对照的样本排在一起，就能看清 AI 究竟替开源生态省下了什么，又把什么推向了过载边缘。</p>
+<h3 id="4-1-个人项目的理性收尾-nekoboxforandroid-归档说明了什么">4.1 个人项目的理性收尾：NekoBoxForAndroid 归档说明了什么 <a class="heading-anchor" href="#4-1-%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%90%86%E6%80%A7%E6%94%B6%E5%B0%BE-nekoboxforandroid-%E5%BD%92%E6%A1%A3%E8%AF%B4%E6%98%8E%E4%BA%86%E4%BB%80%E4%B9%88" aria-label="链接到本节">#</a></h3>
+<p>2026 年 11 月 21 日，知名的开源安卓网络代理客户端 <code>MatsuriDayo/NekoBoxForAndroid</code> 正式归档为只读仓库，停止维护，最后一个正式版本停留在 2026 年 2 月 9 日发布的 v1.4.2<a id="fnref:43-1" href="#fn:43" class="footnote-ref"><sup>43</sup></a>。</p>
+<p>作者在同期发布的《项目归档说明》里诚实地交代了 AI 帮上的忙：2025 至 2026 年初，面对代码库中积攒多年的历史债务，作者借助当时逐步成熟的 AI 辅助编程工具，逐一排查修复了一批顽固的历史 Bug 并同步了较新的内核，赶在 2026 年春节期间交付了一个相对稳定的收官版本<a id="fnref:43-2" href="#fn:43" class="footnote-ref"><sup>43</sup></a>。</p>
+<p>但即便实打实地受益于 AI 提效，作者依然作出了停更决定，理由非常清醒：第一，个人高强度使用这类工具的需求已经消退，“勉强够用”撑不起持续大改的动力；第二，Android 底层生态和上游 <code>sing-box</code> 变动极快，长期跟进适配耗时巨大，而项目 2021 至 2023 年间为快速落地留下的历史架构包袱很重，一直找不到合适且愿意接手的维护者；第三，项目原本面向偏硬核的高级玩家，走红后涌入大量非技术泛用户，陡增的答疑消耗和社区沟通摩擦早在 2023 年下半年就让作者陷入严重倦怠<a id="fnref:43-3" href="#fn:43" class="footnote-ref"><sup>43</sup></a>。</p>
+<p>这则案例提供了一个冷静的基线：AI 确实能压低单次修 Bug 和清理旧代码的门槛，帮助个人开发者善始善终；但它替代不了持续跟踪上游变化的意愿，也吸收不了项目走红后成倍放大的泛用户支持成本。</p>
+<h3 id="4-2-漏洞报告的反转-curl-从关停赏金到-真实报告翻倍">4.2 漏洞报告的反转：curl 从关停赏金到“真实报告翻倍” <a class="heading-anchor" href="#4-2-%E6%BC%8F%E6%B4%9E%E6%8A%A5%E5%91%8A%E7%9A%84%E5%8F%8D%E8%BD%AC-curl-%E4%BB%8E%E5%85%B3%E5%81%9C%E8%B5%8F%E9%87%91%E5%88%B0-%E7%9C%9F%E5%AE%9E%E6%8A%A5%E5%91%8A%E7%BF%BB%E5%80%8D" aria-label="链接到本节">#</a></h3>
+<p>如果说 NekoBox 展示了 AI 在单个项目内部的正面协助与边界，那基础设施项目 curl 在 2026 年的遭遇，则直接呈现了 AI 进入公共协作入口后的两轮冲击。</p>
+<p>2026 年 1 月 26 日，curl 创始人 Daniel Stenberg 发文宣布，自 1 月 31 日起永久终止运行近七年的 HackerOne 漏洞赏金计划<a id="fnref:44-1" href="#fn:44" class="footnote-ref"><sup>44</sup></a>。该计划自 2019 年 4 月启动，累计确认 87 个真实漏洞，依托 Internet Bug Bounty 等资助发放了超过 10 万美元奖金，过去一直运转良好，历史漏洞确认有效率稳定在 15% 以上<a id="fnref:44-2" href="#fn:44" class="footnote-ref"><sup>44</sup></a>。然而从 2024 年下半年开始、到 2025 年急剧恶化，大批由大模型批量炮制、措辞唬人却毫无根据的伪造漏洞报告（AI slop）涌入队列，把有效确认率一路压低到 <strong>5% 以下</strong>（二十份报告里不到一份是真的）<a id="fnref:44-3" href="#fn:44" class="footnote-ref"><sup>44</sup></a>。维护团队被迫耗费大量精力逐份复现、证伪和争辩，精神消耗极重。</p>
+<p>更有意思的是停发奖金之后的反转。经过短暂的流程调整，curl 于 2026 年 3 月 1 日在“零现金奖励”的前提下重返 HackerOne 接收安全报告<a id="fnref:45-1" href="#fn:45" class="footnote-ref"><sup>45</sup></a>。没了金钱诱惑，粗制滥造的纯幻觉报告确实大幅回落，确认有效率重新回升至 15% 到 16% 的历史区间；但与此同时，严肃安全研究者借助 AI 工具分析代码后提交的报告总量相比往年直接<strong>翻倍</strong><a id="fnref:45-2" href="#fn:45" class="footnote-ref"><sup>45</sup></a>。质量回升了，绝对吞吐量却依然压垮了小型核心团队的带宽。2026 年 6 月 15 日，Stenberg 不得不宣布整个 7 月启动“curl summer of bliss”，全面暂停 HackerOne 表单与安全邮箱整整一个月，以便团队喘息休假，并将 curl 8.22.0 的发布顺延两周<a id="fnref:46-1" href="#fn:46" class="footnote-ref"><sup>46</sup></a>。</p>
+<p>到了 2026 年 10 月 22 日，面对不少反 AI 人士劝他“干脆无视所有 AI 生成报告”的呼声，Stenberg 专门写下《Ignore the slop》作出务实回应：他直言“直接无视”既行不通也不负责任，因为许多借助 AI 生成的报告虽然行文冗长，指出的却是真实存在的代码缺陷甚至安全漏洞；为了反对背后的工具而假装真漏洞不存在，是对用户安全的背叛<a id="fnref:47-1" href="#fn:47" class="footnote-ref"><sup>47</sup></a>。这揭示了一个绕不开的困境：即便完全清除了假报告，只要“发现真实问题的速度”远超“人工复核与修复的速度”，维护者依然会被淹没。</p>
+<h3 id="4-3-linux-内核的审阅过载与责任划界">4.3 Linux 内核的审阅过载与责任划界 <a class="heading-anchor" href="#4-3-linux-%E5%86%85%E6%A0%B8%E7%9A%84%E5%AE%A1%E9%98%85%E8%BF%87%E8%BD%BD%E4%B8%8E%E8%B4%A3%E4%BB%BB%E5%88%92%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>同样的张力，在 2026 年下半年集中爆发到了全球协作规模最大的开源项目 Linux 内核中。把四位当事人与团队在 2026 年 10 月至 11 月的行动并排放在一起，能看清问题的全貌：</p>
+<ul>
+<li><strong>一线审阅者缩减职责（Lorenzo Stoakes，2026-11-10）</strong>：资深内存管理（MM）开发者、Arm 工程师 Lorenzo Stoakes 在内核邮件列表（LKML）提交 4 份补丁，请求从 <code>MM CORE</code>、<code>MM MISC</code>、<code>reclaim</code> 及 <code>MM RUST</code> 通用审阅者（<code>R:</code>）名单中移除自己，仅保留自己直接维护的子系统职责<a id="fnref:48-1" href="#fn:48" class="footnote-ref"><sup>48</sup></a>。他在邮件正文里写得很克制，但指向极为明确：“鉴于当前内核中由 AI 生成的补丁系列带来的吞吐量，很遗憾我已没有带宽在自己直接维护的领域之外提供常规审阅。”<a id="fnref:48-2" href="#fn:48" class="footnote-ref"><sup>48</sup></a> 在随后的讨论中，他估算低投入的 AI 补丁已占其收件箱审阅负担的半数左右。</li>
+<li><strong>稳定版维护者的双向警惕（Greg Kroah-Hartman，2026）</strong>：一方面，面对海量自动化安全报告涌入、内核 CVE 修复节奏大幅攀升，Greg Kroah-Hartman 指出人工审阅已成为硬性瓶颈，并在面向人类新手熟悉流程的 <code>drivers/staging/</code> 目录明确禁止提交非安全修复类的 AI 生成补丁，防止自动化清理脚本挤占新人练手空间<a id="fnref:49-1" href="#fn:49" class="footnote-ref"><sup>49</sup></a>；另一方面，他也提醒外界不必陷入恐慌，在公开会议上亲手拆解过某 AI 代理宣称发现“79 个内核漏洞”的宣传案例，指出经人工复核后绝大多数属于误报、缺乏复现细节或早已修复，但同时也承认成熟工具确实已经跨过能发现真实深层缺陷的门槛<a id="fnref:49-2" href="#fn:49" class="footnote-ref"><sup>49</sup></a>。</li>
+<li><strong>规则演进与务实红线（2026 布拉格维护者峰会与 Linus Torvalds，2026-10-08）</strong>：在布拉格举行的 2026 年 Linux 内核维护者峰会上，社区达成共识弃用此前要求披露 AI 辅助的 <code>Assisted-by:</code> 标签，原因是它难以强制核查、无法提供可靠统计，反而沦为商业模型的免费广告<a id="fnref:50-1" href="#fn:50" class="footnote-ref"><sup>50</sup></a>。Linus Torvalds 明确反对一刀切禁止 AI 工具，认为症结不在工具本身，而在不理解内核架构与代码逻辑、却借助模型陷入虚假自信的提交者；他本人甚至也用 LLM 辅助构建过一套面向 folio 查找与 RCU 优化的 10 份补丁系列<a id="fnref:50-2" href="#fn:50" class="footnote-ref"><sup>50</sup></a>。内核社区由此划出一条清晰红线：不限制开发者用什么工具写代码，但提交补丁的人类必须完全理解、验证并为代码负责，绝不允许把审查与调试义务甩给上游维护者。</li>
+<li><strong>把筛选成本留在提交方的正向对照（微软 FORGE Lab，2026-11-11）</strong>：就在 Stoakes 缩减审阅职责的次日，微软安全研究团队发表复盘《Lessons from 59 Linux kernel bug reports》<a id="fnref:51-1" href="#fn:51" class="footnote-ref"><sup>51</sup></a>。研究团队使用代号 MDASH 的 AI 代理漏洞扫描系统（主要调用 Claude Sonnet 4.6、GPT-5.4 与 GPT-5.5），在两台服务器上扫描 Linux 内核的网络、文件系统和安全模块约两周，产出了 <strong>26,502</strong> 条原始扫描发现<a id="fnref:51-2" href="#fn:51" class="footnote-ref"><sup>51</sup></a>。团队没有把这些毛坯甩给上游，而是先用置信度和快速筛选代理压到 <strong>11,769</strong> 条候选，再由一名全职研究员和一名实习生耗时整整三个月（累计超过四个人月）逐一在 QEMU 环境下手工验证、编写复现 PoC、撰写安全补丁并与上游沟通，最终只提交了 <strong>59</strong> 份高质量公开报告。截至发文日，其中 <strong>33</strong> 份获配 CVE、<strong>38</strong> 份修复已合入内核主线（含 8 个经验证的本地 root 提权 PoC）<a id="fnref:51-3" href="#fn:51" class="footnote-ref"><sup>51</sup></a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>时间</th>
+<th>AI 改变了哪一步</th>
+<th>暴露的真实瓶颈</th>
+<th>最终结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NekoBoxForAndroid</td>
+<td>2026-11</td>
+<td>辅助修复遗留 Bug，完成 v1.4.2 收官</td>
+<td>长期跟进上游意愿与泛用户沟通倦怠</td>
+<td>理性归档仓库，停止维护</td>
+</tr>
+<tr>
+<td>curl 安全团队</td>
+<td>2026-01 至 10</td>
+<td>伪造报告拉低有效率；停奖后真报告总量翻倍</td>
+<td>人类团队核验、复现与修复真实漏洞的带宽</td>
+<td>停赏金、7 月暂停接收一月、拒绝无视真漏洞</td>
+</tr>
+<tr>
+<td>Linux 内核社区</td>
+<td>2026-10 至 11</td>
+<td>补丁与漏洞申报吞吐量激增</td>
+<td>资深子系统审阅者注意力与新人培养通道</td>
+<td>Stoakes 缩减审阅、弃用标签、强化提交者承责</td>
+</tr>
+<tr>
+<td>微软 FORGE Lab</td>
+<td>2026-11</td>
+<td>两周扫出 26,502 条原始发现</td>
+<td>从原始发现筛选验证到可合入补丁的人工工时</td>
+<td>自担 4+ 人月核验，仅提 59 份高质报告（38 份已合入）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-4-新瓶颈-生成免费-验证-审阅与长期承责成为最稀缺资源">4.4 新瓶颈：生成免费，验证、审阅与长期承责成为最稀缺资源 <a class="heading-anchor" href="#4-4-%E6%96%B0%E7%93%B6%E9%A2%88-%E7%94%9F%E6%88%90%E5%85%8D%E8%B4%B9-%E9%AA%8C%E8%AF%81-%E5%AE%A1%E9%98%85%E4%B8%8E%E9%95%BF%E6%9C%9F%E6%89%BF%E8%B4%A3%E6%88%90%E4%B8%BA%E6%9C%80%E7%A8%80%E7%BC%BA%E8%B5%84%E6%BA%90" aria-label="链接到本节">#</a></h3>
+<p>把微软的“两周机器扫描、四个人月人工验证、最终提交 59 份报告”与 Stoakes 收件箱里激增的低投入补丁摆在一起，AI 时代开源维护危机的实质就已经很清楚。</p>
+<p>写一段看似能编译通过的补丁、拼一份像模像样的漏洞报告，边际成本正在趋近于零；但判断一段代码会不会在并发边界破坏内存安全、确认一处漏洞在真实配置下能否触发、协调跨子系统架构影响，以及在未来三年继续替这次合入兜底，依然高度依赖稀缺的人类专业判断。当提交方像微软团队那样自己吃下 26,502 到 59 的筛选成本时，AI 是实实在在的质量放大器；当提交方省掉自己的理解与验证、直接把半成品倾倒进上游邮件列表和 HackerOne 队列时，看似免费的 AI 生成，实质上是把成本大规模外部化给了本就超负荷的开源维护者。</p>
+<hr />
+<h2 id="结语-什么决定了开源项目能走多远">结语：什么决定了开源项目能走多远 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E4%BB%80%E4%B9%88%E5%86%B3%E5%AE%9A%E4%BA%86%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E8%83%BD%E8%B5%B0%E5%A4%9A%E8%BF%9C" aria-label="链接到本节">#</a></h2>
+<p>回到导读提出的三个问题，全篇的证据链已经收束到同一条主线上。</p>
+<p>第一，Firefox 与 Linux 桌面在各自统计口径下长期停在低个位数区间，不是因为代码水平天生逊色，而是消费级软件缺少企业基础设施那样的自然付费闭环与出厂预装入口，却要独自扛下硬件长尾、网页兼容、跨层排错与高频安全响应的全部重担。</p>
+<p>第二，志愿者热情能启动项目，却难以线性扩展成覆盖数万个软件包与全天候安全响应的组织；商业力量的介入（无论是终端自造血、B 端订阅反哺还是收窄掌机硬件边界）能补上全职人力与基础设施，但也必然带来中心化、商业组件或受控边界的摩擦。评价标准应当回到责权是否对等、是否保留可行的退出与分叉路径；而 Nix 的教训进一步提醒我们，拥有分叉权和民选委员会也不等于治理自然健康，一线维护团队必须拥有与其职责匹配的自主放权。</p>
+<p>第三，AI 时代的到来没有让维护者变轻松。当生成补丁与漏洞报告的边际成本大幅下降之后，真正昂贵且无法外包给机器的环节全部暴露出来：验证真伪、判断系统影响、承担长期维护责任，以及在组织层面为这些审阅者守住时间和边界。</p>
+<p>在前两篇关于消费级开源为何难跨体验门槛的讨论里，还有一个反复出现却尚未展开的环节：桌面软件的交互设计与用户体验打磨。很多人过去把 UI/UX 轻视为“换套皮肤”，到了 AI 时代又冒出一种新论断：“既然 AI 能一句话生成前端、甚至能直接敲命令行替人干活，图形界面是不是已经过时了？”<a href="./03-interface.html">下一篇</a>将直接进入交互与接口分层，拆解一次最普通的文件复制失败背后藏着多少工程代价，以及为什么 AI 时代不会消灭 GUI。</p>
+<hr />
+<h2 id="附录-a-数据与大事记档案">附录 A：数据与大事记档案 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-a-%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%A4%A7%E4%BA%8B%E8%AE%B0%E6%A1%A3%E6%A1%88" aria-label="链接到本节">#</a></h2>
+<h3 id="消费级开源份额与财务关键数据">消费级开源份额与财务关键数据 <a class="heading-anchor" href="#%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E4%BB%BD%E9%A2%9D%E4%B8%8E%E8%B4%A2%E5%8A%A1%E5%85%B3%E9%94%AE%E6%95%B0%E6%8D%AE" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>指标</th>
+<th>核实数据与口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firefox</td>
+<td>全球全平台份额</td>
+<td>2026 年约 2.5%–3.3%；桌面端约 6%–7.5%；移动端不足 1%（Statcounter）</td>
+</tr>
+<tr>
+<td>Mozilla</td>
+<td>收入与来源结构</td>
+<td>2024 年总收入及支持 6.80409 亿美元（2023 年 6.53012 亿美元），royalties 为 4.98218 亿美元（占总收入及支持约 73.2%）；单一客户占客户合同收入的 86%（2023 年 85%）（2024 审计财报）</td>
+</tr>
+<tr>
+<td>Brave</td>
+<td>活跃用户规模</td>
+<td>2025-09 破 1 亿 MAU（1.01 亿）；2026-10 破 1.3 亿 MAU；第三方份额榜因 UA 伪装与屏蔽统计脚本显著低估</td>
+</tr>
+<tr>
+<td>Linux 桌面</td>
+<td>全球桌面份额</td>
+<td>含 Unknown 口径下 2026-04 为 2.99%、2026-05 为 3.09%；2026-07 移出 Unknown 后约 7.5%（口径变更不可直比）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="志愿者与商业组织人力-财务对照">志愿者与商业组织人力、财务对照 <a class="heading-anchor" href="#%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8E%E5%95%86%E4%B8%9A%E7%BB%84%E7%BB%87%E4%BA%BA%E5%8A%9B-%E8%B4%A2%E5%8A%A1%E5%AF%B9%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>项目 / 组织</th>
+<th>核实指标</th>
+<th>来源与时间口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debian</td>
+<td>69,830 个软件包（Debian 13 trixie） vs 1,030 名正式上传开发者（2012 年为 948 人）</td>
+<td>Debian 2025 官方公告与历年投票统计</td>
+</tr>
+<tr>
+<td>Debian</td>
+<td>账面超 90 万美元资金，估计需三倍人手；2006 Dunc-Tank 筹资 6,000 美元引发社区抵制</td>
+<td>DebConf20 DPL 演讲 / LWN</td>
+</tr>
+<tr>
+<td>Debian 关键团队</td>
+<td>2025-10 FTPmaster 拆分重组；2026-01 Data Protection Team 撤销委派；NEW 队列中位数 &lt;48 小时，约 2% 滞留数月</td>
+<td>LWN / Phoronix / debian-devel</td>
+</tr>
+<tr>
+<td>Alpine Linux</td>
+<td>2026-10 PHP2Shell Wiki 停机后业余抢修（距征人已 11 个月）；2026-10-26 改为允许捐款付酬</td>
+<td>durrendal 复盘 / Open Collective 公告</td>
+</tr>
+<tr>
+<td>KDE e.V.</td>
+<td>2022 年亏损约 9.9 万欧元，2023 年亏损约 10.7 万欧元</td>
+<td>KDE e.V. 官方年报</td>
+</tr>
+<tr>
+<td>Linux 内核</td>
+<td>超 80% 代码由科技公司全职受薪开发者贡献，纯志愿者约 10%–12%</td>
+<td>Linux Foundation 历次内核报告</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nix-生态治理关键时间线-2021-2026">Nix 生态治理关键时间线（2021–2026） <a class="heading-anchor" href="#nix-%E7%94%9F%E6%80%81%E6%B2%BB%E7%90%86%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF-2021-2026" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2021</td>
+<td><code>flakes</code> 随 Nix 2.4 在 RFC 49 未正式批准的情况下以实验开关合入主干</td>
+</tr>
+<tr>
+<td>2023-09</td>
+<td>NixCon 接受军工企业 Anduril 赞助引发社区抗议，基金会撤下赞助</td>
+</tr>
+<tr>
+<td>2024-04</td>
+<td>百余名开发者联署《Save Nix Together》公开信，指控 BDFL 越权推翻共识</td>
+</tr>
+<tr>
+<td>2024-05</td>
+<td>创始人 Eelco Dolstra 退出基金会董事会；核心维护者分叉建立 <strong>Lix</strong></td>
+</tr>
+<tr>
+<td>2024 下半年</td>
+<td>450 名活跃贡献者投票选出首届 Steering Committee（SC）</td>
+</tr>
+<tr>
+<td>2025-09</td>
+<td>审核团队 5 人集体辞职抗议 SC 干预；同月 <strong>Nixpkgs core team</strong> 成立</td>
+</tr>
+<tr>
+<td>2025 年底</td>
+<td>Lix 宣布冻结 <code>flakes</code> 特性，计划未来剥离为默认随附插件</td>
+</tr>
+<tr>
+<td>2026-08-07</td>
+<td>面对 12 万+ 包仓库，Nixpkgs core team 招人仅收到 1 份申请，因倦怠与 SC 微管理宣布解散</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2026-年-ai-冲击开源维护一手数据汇总">2026 年 AI 冲击开源维护一手数据汇总 <a class="heading-anchor" href="#2026-%E5%B9%B4-ai-%E5%86%B2%E5%87%BB%E5%BC%80%E6%BA%90%E7%BB%B4%E6%8A%A4%E4%B8%80%E6%89%8B%E6%95%B0%E6%8D%AE%E6%B1%87%E6%80%BB" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>项目 / 团队</th>
+<th>时间节点</th>
+<th>关键数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>curl</td>
+<td>2026-01-26 / 01-31</td>
+<td>终止七年赏金计划（累计 87 漏洞、超 10 万美元）；有效确认率由 &gt;15% 跌至 &lt;5%</td>
+</tr>
+<tr>
+<td>curl</td>
+<td>2026-03 至 07</td>
+<td>无奖回归 HackerOne 后有效率回升至 15%–16%，但报告频率翻倍；7 月全面暂停接收一月</td>
+</tr>
+<tr>
+<td>Linux 内核峰会</td>
+<td>2026-10-08</td>
+<td>布拉格峰会共识弃用 <code>Assisted-by:</code> 标签；Torvalds 强调代码质量与提交者责任</td>
+</tr>
+<tr>
+<td>Lorenzo Stoakes</td>
+<td>2026-11-10</td>
+<td>退出 MM CORE / MISC / reclaim / RUST 通用审阅者，称 AI 补丁吞吐耗尽带宽</td>
+</tr>
+<tr>
+<td>微软 FORGE Lab</td>
+<td>2026-11-11</td>
+<td>MDASH 两周扫出 26,502 条原始发现 → 11,769 候选 → 4+ 人月核验 → 59 份报告（33 CVE、38 修复合入、8 提权 PoC）</td>
+</tr>
+<tr>
+<td>NekoBoxForAndroid</td>
+<td>2026-11-21</td>
+<td>借 AI 清理旧债发布 v1.4.2（2026-02-09）后正式归档仓库，停止维护</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附录-b-原始文献与统计口径边界">附录 B：原始文献与统计口径边界 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-b-%E5%8E%9F%E5%A7%8B%E6%96%87%E7%8C%AE%E4%B8%8E%E7%BB%9F%E8%AE%A1%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h2>
+<ol>
+<li><strong>审计财报、官方公告与邮件列表（一手事实）</strong>：包括 Mozilla Foundation 2024 合并审计财报、Mozilla 官方博客、Debian 官方公告与邮件列表、KDE e.V. 年报、Alpine Open Collective 公告、NixOS 官方论坛与 RFC、Daniel Stenberg 个人技术博客（<code>daniel.haxx.se</code>）、Lorenzo Stoakes LKML 原始邮件、微软安全博客（FORGE Lab）以及 MatsuriDayo 官方《项目归档说明》。</li>
+<li><strong>第三方统计口径特别说明</strong>：<ul>
+<li><strong>Statcounter 桌面操作系统份额</strong>：2026 年 7 月起 Statcounter 移除了历史上的 “Unknown” 桶并重新分配比例，导致 Linux 桌面占比在图表上由 3% 左右阶跃至约 7.5%。这一跳变属于统计口径变更，不能解读为两个月内用户规模翻倍。</li>
+<li><strong>Brave 浏览器份额与月活差异</strong>：Brave 官方按设备活跃口径公布月活（2025-09 破 1 亿，2026-10 破 1.3 亿），而 Statcounter 等网站流量脚本统计常将其列在 1% 左右，主因在于 Brave 默认屏蔽第三方统计脚本并伪装 Chrome UA，两组数据测量对象不同，引用时必须区分口径。</li>
+</ul>
+</li>
+<li><strong>社区原声与视频观察（等级 C，不外推总体）</strong>：包括 LTT 2026 Linux 挑战视频（Linus 与 Luke 的故障经历）、Hacker News 上关于 Nix 治理的调侃，以及王勇关于桌面研发投入的公开观点。这些材料用于说明具体场景下的用户感知或行业观察，不替代受控实验与大样本统计。</li>
+</ol>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p><a href="https://gs.statcounter.com/browser-market-share">Browser Market Share Worldwide（Statcounter）</a>，访问于 2026-12-11。2026 年全平台份额徘徊在约 2.5%–3.3%，桌面端约 6%–7.5%，移动端不足 1%。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p><a href="https://stateof.mozilla.org/pdf/Mozilla%20Fdn%202024%20-%20AuditedFinancials.pdf">Mozilla Foundation and Subsidiaries Audited Financial Statements 2024</a>，访问于 2026-12-12。收支表（PDF 第 6 页）列示 2024 年 royalties 为 4.98218 亿美元（2023 年 4.94874 亿美元）、总收入及支持（total revenue and support）为 6.80409 亿美元（2023 年 6.53012 亿美元），前者占后者约 73.2%（2023 年约 75.8%）；Note 2 客户集中度附注（PDF 第 19 页）说明单一客户占客户合同收入（revenues from customers with contracts）的 86%（2024 年）与 85%（2023 年）。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p><em>United States v. Google LLC</em>（美国哥伦比亚特区联邦地区法院 Amit Mehta 法官 2025 年 9 月救济裁决）；参考 Laura Chambers 2025-09-08 官方回应。判决禁止排他性搜索分发协议，但未禁止向 Firefox 等独立小型浏览器支付默认搜索分成。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Laura Chambers，<a href="https://blog.mozilla.org/en/mozilla/defending-an-open-web/">Defending an open web: What the Google search ruling means for the future</a>（Mozilla 官方博客，2025-09-08），访问于 2026-12-11。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p><a href="https://gs.statcounter.com/os-market-share/desktop/worldwide">Desktop Operating System Market Share Worldwide（Statcounter）</a>，访问于 2026-08-21。含 “Unknown” 桶口径下 2026-04 为 2.99%、2026-05 为 3.09%；2026 年 7 月移除 “Unknown” 桶后显示约 7.5%，前后口径不同，不可直接比较。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p><a href="https://www.debian.org/News/2025/20250809">Debian 13 &quot;trixie&quot; released</a>（Debian 官方公告，2025-08-09）。总软件包数为 69,830。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>Debian Voting Information 历年开发者统计（2012 年 948 人，2025 年 1,030 人）；活跃贡献者口径见 <a href="https://contributors.debian.org/">contributors.debian.org</a>（过去 12 个月约 1,397 人），访问于 2026-08-21。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>Joe Brockmeier，<a href="https://lwn.net/Articles/1043364">Debian splits ftpmaster team</a>（LWN，2025-10-29），访问于 2026-08-21。FTPmaster 拆分为 Archive Operations Team 与 DFSG, Licensing &amp; New Packages Team。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>Michael Larabel，<a href="https://www.phoronix.com/news/No-Debian-Data-Protection-Team">There Is No One Left On Debian&#x27;s Data Protection Team</a>（Phoronix，2026-01-05），访问于 2026-08-21。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p><a href="https://wiki.debian.org/Debian_GNU/kFreeBSD">Debian GNU/kFreeBSD</a>（Debian Wiki），访问于 2026-08-21。2023 年 7 月因缺乏志愿者和兴趣正式终止。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p><a href="https://lists.debian.org/debian-devel/2025/03/msg00138.html">Processing times for the NEW queue</a>（debian-devel 邮件列表，2025-03），访问于 2026-08-21。Timo Röhling 统计中位处理时间低于 48 小时，约 2% 滞留数月以上。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p><a href="https://lwn.net/Articles/1052799">Debian 的 MIA 流程提案</a>（LWN，2026-01），访问于 2026-08-21。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p><a href="https://software.einnews.com/article/525966132/">DPL: Debian project has plenty of money but not enough developers</a>（The Register 2020 年 DebConf20 报道），访问于 2026-08-21。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p><a href="https://wiki.debian.org/DuncTank">Dunc-Tank</a>（Debian Wiki）；<a href="https://lwn.net/Articles/200305">Debian + Dunc-Tank.org = dissent</a>（LWN），访问于 2026-08-21。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p>durrendal，<a href="https://lambdacreate.com/posts/held-together-by-spare-time">Held together by spare time: Reviving wiki.alpinelinux.org during PHP2Shell</a>，2026-11。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>Natanael Copa，<a href="https://opencollective.com/alpinelinux/updates/alpine-linux-is-changing-how-donations-are-used">Alpine Linux is changing how donations are used</a>，2026-10-26。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p><a href="https://cloud.tencent.com/developer/news/3159291">Ubuntu Unity 维护者因学业无法投入（转引 NeoWin 2025-10-28）</a>，访问于 2026-08-21。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p><a href="https://www.phoronix.com/news/Ubuntu-MATE-Needs-Leader">Ubuntu MATE Needs a Leader</a>（Phoronix，2026-03），访问于 2026-08-21。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p><a href="https://lkml.org/lkml/2023/8/10/1488">Darrick Wong 关于 XFS 维护压力的邮件</a>（LKML，2023-08），访问于 2026-08-21。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p><a href="https://lwn.net/Articles/896918">Maintainers don&#x27;t scale</a>（LWN，2022），访问于 2026-08-21。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:21">
+<p>Liam Proven，<a href="https://www.theregister.com/software/2023/09/26/linux_kernel_report_2023/">Long-term support for Linux kernels is about to get a lot shorter</a>（The Register，2023-09-26），访问于 2026-08-21。<a href="#fnref:21-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:22">
+<p>Joe Fay，<a href="https://www.theregister.com/2026/01/27/linux_continuity_plan/">Succession: Linux kernel community gets continuity plan for post-Linus era</a>（The Register，2026-01-27），访问于 2026-08-21。<a href="#fnref:22-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:23">
+<p><a href="https://bbs.deepin.org.cn/post/282927">王勇在 deepin 论坛的原帖</a>；<a href="https://manateelazycat.github.io/2024/12/28/twitter-answers/">王勇公开回答整理</a>，访问于 2026-08-21。<a href="#fnref:23-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:24">
+<p><a href="https://en.wikipedia.org/wiki/Desktop_environment">Desktop environment</a>（Wikipedia），访问于 2026-08-21。Gallery 列出逾 23 种桌面环境。<a href="#fnref:24-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:25">
+<p><a href="https://ev.kde.org/reports/ev-2023/">KDE e.V. 2023 年报</a>，访问于 2026-08-21。<a href="#fnref:25-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:26">
+<p><a href="https://www.linuxfoundation.org/blog/blog/linux-kernel-report-more-contributors-than-ever">Linux Kernel Report</a>（Linux Foundation），访问于 2026-08-21。超 80% 代码由受薪开发者贡献，纯志愿者约 10%–12%。<a href="#fnref:26-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:27">
+<p><a href="https://lwn.net/ml/opensuse-factory/e6b7b51617c0085fdf14634d5734da88@suse.de/">Richard Brown 关于 openSUSE 贡献者与用户的邮件</a>（LWN 存档），访问于 2026-08-21。<a href="#fnref:27-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:28">
+<p><a href="https://brave.com/blog/100m-mau/">Brave browser passes 100 million monthly active users</a>（Brave 官方博客，2025-10-01），访问于 2026-12-11。截至 2025-09-30 达 1.01 亿月活。<a href="#fnref:28-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:29">
+<p>Brave 2026 年 10 月公开月活数据披露（逾 1.3 亿 MAU）；第三方份额榜低估原因在于 Brave 默认伪装 Chrome UA 及屏蔽统计脚本。<a href="#fnref:29-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:30">
+<p><a href="https://store.steampowered.com/steamos/">SteamOS</a>（Valve 官方页面），访问于 2026-08-21。<a href="#fnref:30-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:31">
+<p><a href="https://www.bilibili.com/video/BV1dTLw6gEr1">LTT 2026 Linux 挑战视频（B 站搬运）</a>。记录普通用户视角下的五个故障样本及引语，属个体观察材料（等级 C），不替代受控实验或总体统计。<a href="#fnref:31-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:31-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:32">
+<p>Liam Proven，<a href="https://www.theregister.com/software/2026/04/20/linux-71-will-have-an-optional-new-ntfs-driver/5226567">Linux 7.1 will have an optional new NTFS driver</a>（The Register，2026-04-20），访问于 2026-08-21。<a href="#fnref:32-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:33">
+<p><a href="https://nix.dev/concepts/flakes">Nix flakes</a>（nix.dev 官方文档）；<a href="https://nixos.org/manual/nix/stable/command-ref/new-cli/nix3-flake">Nix Manual: nix3-flake</a>，访问于 2026-08-21。<a href="#fnref:33-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:34">
+<p><a href="https://github.com/NixOS/rfcs/pull/49">RFC 49: Flakes</a>（NixOS RFC 仓库），访问于 2026-08-21。<a href="#fnref:34-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:35">
+<p><a href="https://github.com/NixOS/rfcs">NixOS RFC 仓库（RFC 136 渐进稳定路线）</a>，访问于 2026-08-21。<a href="#fnref:35-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:36">
+<p><a href="https://github.com/cig0/nix-drama-explained">nix-drama-explained</a>；<a href="https://determinate.systems">Determinate Systems</a>，访问于 2026-08-21。<a href="#fnref:36-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:37">
+<p><a href="https://discourse.nixos.org/t/nixcon-2023-sponsorship-situation-from-the-nixos-foundation/33583">NixCon 2023 Sponsorship Situation</a>；<a href="https://github.com/save-nix-together/open-letter">Save Nix Together Open Letter</a>；<a href="https://discourse.nixos.org/t/results-for-the-nix-steering-committee-election-2024/55511">Nix Steering Committee Election 2024 Results</a>；<a href="https://discourse.nixos.org/t/-/69828">Moderation Team 辞职声明</a>，访问于 2026-08-21。<a href="#fnref:37-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:37-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:37-3" class="footnote-back-ref">&#8617;</a><a href="#fnref:37-4" class="footnote-back-ref">&#8617;</a><a href="#fnref:37-5" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:38">
+<p><a href="https://github.com/NixOS/nixpkgs">NixOS/nixpkgs 仓库</a>，访问于 2026-08-21。收录超 12 万软件包。<a href="#fnref:38-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:39">
+<p><a href="https://discourse.nixos.org/t/the-nixpkgs-core-team-has-disbanded/79413">The Nixpkgs core team has disbanded</a>（NixOS 官方论坛公告，2026-08-07），访问于 2026-08-21。<a href="#fnref:39-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:39-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:40">
+<p><a href="https://news.ycombinator.com/item?id=49217993">Hacker News 讨论串（Nixpkgs core team 解散）</a>，访问于 2026-08-21。属个体评论样本（等级 C）。<a href="#fnref:40-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:41">
+<p><a href="https://wiki.lix.systems/books/development/page/flakes-feature-freeze">Lix Wiki: Flakes feature freeze</a>，访问于 2026-08-21。<a href="#fnref:41-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:42">
+<p><a href="https://universal-blue.org/mission.html">Universal Blue Mission</a>，访问于 2026-08-21。<a href="#fnref:42-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:43">
+<p><a href="https://matsuridayo.github.io/project-archive/">MatsuriDayo 项目归档说明</a>，2026-11-21，访问于 2026-12-11；归档仓库与最后版本 v1.4.2（2026-02-09）见 <a href="https://github.com/MatsuriDayo/NekoBoxForAndroid/releases">MatsuriDayo/NekoBoxForAndroid Releases</a>。<a href="#fnref:43-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:43-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:43-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:44">
+<p>Daniel Stenberg，<a href="https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/">The end of the curl bug-bounty</a>，2026-01-26，访问于 2026-12-11。记录 87 个确认漏洞、超 10 万美元赏金、有效率从 &gt;15% 跌至 &lt;5% 及 2026-01-31 终止决定。<a href="#fnref:44-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:44-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:44-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:45">
+<p>Daniel Stenberg，<a href="https://daniel.haxx.se/blog/2026/02/03/open-source-security-in-spite-of-ai/">Open source security in spite of AI</a>（2026-02-03）与 <a href="https://daniel.haxx.se/blog/2026/02/25/curl-security-moves-again/">curl security moves again</a>（2026-02-25），访问于 2026-12-11；结合后续公开统计，3 月 1 日无奖回归 HackerOne 后有效率回升至 15%–16%，但提交频率较往年翻倍。<a href="#fnref:45-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:45-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:46">
+<p>Daniel Stenberg，<a href="https://daniel.haxx.se/blog/2026/06/15/curl-summer-of-bliss/">curl summer of bliss</a>，2026-06-15，访问于 2026-12-11。2026-07-01 至 2026-08-03 暂停接收漏洞报告，8.22.0 发布顺延至 2026-09-02。<a href="#fnref:46-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:47">
+<p>Daniel Stenberg，<a href="https://daniel.haxx.se/blog/2026/10/22/ignore-the-slop/">Ignore the slop</a>，2026-10-22，访问于 2026-12-11。<a href="#fnref:47-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:48">
+<p>Lorenzo Stoakes，<a href="https://lkml.iu.edu/hypermail/linux/kernel/2611.1/07234.html">[PATCH 0/4] MAINTAINERS: remove my reviewerships, add CREDITS entry for THP</a>（LKML，2026-11-10），访问于 2026-12-11。<a href="#fnref:48-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:48-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:49">
+<p>Greg Kroah-Hartman 2026 年在 Kernel Recipes / Open Source Summit 关于自动化漏洞报告、内核 CVE 节奏与 <code>drivers/staging/</code> 禁止非安全修复类 AI 补丁的公开讨论及 LWN/Phoronix 报道，核验于 2026-12-11。<a href="#fnref:49-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:49-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:50">
+<p>LWN 对 2026-10-08 布拉格 Linux 内核维护者峰会的系列报道（记录弃用 <code>Assisted-by:</code> 标签、Linus Torvalds 对 AI 工具与提交者责任的立场及其本人提交的 LLM 辅助内存管理补丁系列），核验于 2026-12-11。<a href="#fnref:50-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:50-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:51">
+<p>Microsoft Security Blog（FORGE Lab），<a href="https://www.microsoft.com/en-us/security/blog/2026/11/11/lessons-from-59-linux-kernel-bug-reports/">Lessons from 59 Linux kernel bug reports</a>，2026-11-11，访问于 2026-12-11。<a href="#fnref:51-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:51-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:51-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="./03-interface.html">当软件同时面对人与 AI，交互界面该如何分工</a>
+        </li>
+        <li>
+            <a href="./04-toolchain.html">AI 代理如何衔接命令行与专业工具链</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./01-distribution.html" rel="prev"><span>← 上一篇</span><strong>从 apt install firefox 说起：软件分发解耦与责任转移</strong></a>
+    <a href="./03-interface.html" rel="next"><span>下一篇 →</span><strong>当软件同时面对人与 AI，交互界面该如何分工</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E5%86%99%E5%BE%97%E5%87%BA%E4%BB%A3%E7%A0%81%E4%BB%A5%E5%90%8E-%E8%B0%81%E6%9D%A5%E6%89%9B%E9%95%BF%E6%9C%9F%E7%BB%B4%E6%8A%A4">导读：写得出代码以后，谁来扛长期维护？</a>
+    <a class="level-2" href="#1-%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E7%9A%84%E4%BB%BD%E9%A2%9D%E7%93%B6%E9%A2%88-firefox-%E4%B8%8E-linux-%E6%A1%8C%E9%9D%A2%E7%9A%84%E5%90%8C%E6%9E%84%E5%9B%B0%E5%A2%83">1 消费级开源的份额瓶颈：Firefox 与 Linux 桌面的同构困境</a>
+    <a class="level-3" href="#1-1-%E5%8F%8C%E9%95%9C%E5%83%8F-%E4%B8%A4%E7%BB%84%E5%81%9C%E5%9C%A8-3-%E9%99%84%E8%BF%91%E7%9A%84%E6%B6%88%E8%B4%B9%E7%BA%A7%E8%A7%82%E6%B5%8B">1.1 双镜像：两组停在 3% 附近的消费级观测</a>
+    <a class="level-3" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%88%90%E5%8A%9F%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E5%A4%8D%E5%88%B6%E5%88%B0%E6%B6%88%E8%B4%B9%E7%AB%AF">1.2 为什么服务器成功不能直接复制到消费端</a>
+    <a class="level-2" href="#2-%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8A%E9%99%90%E4%B8%8E%E5%95%86%E4%B8%9A%E5%8C%96%E7%9A%84%E4%B8%89%E7%A7%8D%E6%B4%BB%E6%B3%95">2 志愿者上限与商业化的三种活法</a>
+    <a class="level-3" href="#2-1-%E9%92%B1%E4%B8%8D%E6%98%AF%E5%94%AF%E4%B8%80%E7%BC%BA%E5%8F%A3-%E5%BF%97%E6%84%BF%E8%80%85%E6%A8%A1%E5%BC%8F%E7%9A%84%E8%B5%84%E6%BA%90%E8%BE%B9%E7%95%8C">2.1 钱不是唯一缺口：志愿者模式的资源边界</a>
+    <a class="level-3" href="#2-2-%E5%95%86%E4%B8%9A%E5%8C%96%E8%B7%AF%E5%BE%84%E7%9A%84%E5%B9%B3%E8%A1%8C%E5%AF%B9%E7%85%A7-%E8%87%AA%E9%80%A0%E8%A1%80-b-%E7%AB%AF%E5%8F%8D%E5%93%BA%E4%B8%8E%E6%94%B6%E7%AA%84%E8%BE%B9%E7%95%8C">2.2 商业化路径的平行对照：自造血、B 端反哺与收窄边界</a>
+    <a class="level-3" href="#2-3-%E4%B8%AD%E6%80%A7%E8%AF%84%E5%88%A4%E6%A0%87%E5%B0%BA-%E8%B4%A3%E6%9D%83%E6%B8%85%E6%99%B0%E4%B8%8E%E5%8F%AF%E8%A1%8C%E7%9A%84%E9%80%80%E5%87%BA%E6%9C%BA%E5%88%B6">2.3 中性评判标尺：责权清晰与可行的退出机制</a>
+    <a class="level-2" href="#3-%E6%8A%80%E6%9C%AF%E5%AE%8C%E7%BE%8E%E4%B9%9F%E6%95%91%E4%B8%8D%E4%BA%86%E6%B2%BB%E7%90%86%E5%A4%B1%E7%81%B5-nix-%E7%94%9F%E6%80%81%E7%9A%84%E7%BB%84%E7%BB%87%E6%95%99%E8%AE%AD">3 技术完美也救不了治理失灵：Nix 生态的组织教训</a>
+    <a class="level-3" href="#3-1-flakes-%E4%BA%8B%E5%AE%9E%E6%A0%87%E5%87%86%E5%83%B5%E5%B1%80-%E6%8A%80%E6%9C%AF%E5%80%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E4%BA%89%E8%AE%AE%E7%9A%84%E5%8F%A0%E5%8A%A0">3.1 flakes 事实标准僵局：技术债与程序争议的叠加</a>
+    <a class="level-3" href="#3-2-%E4%BB%8E%E6%8E%A8%E7%BF%BB-bdfl-%E5%88%B0%E6%B0%91%E9%80%89%E5%A7%94%E5%91%98%E4%BC%9A%E5%BE%AE%E7%AE%A1%E7%90%86-nixpkgs-core-team-%E7%9A%84%E8%A7%A3%E6%95%A3">3.2 从推翻 BDFL 到民选委员会微管理：Nixpkgs core team 的解散</a>
+    <a class="level-3" href="#3-3-%E8%AE%B8%E5%8F%AF%E8%AF%81%E5%85%81%E8%AE%B8%E5%88%86%E5%8F%89-%E4%BD%86%E6%94%BE%E6%9D%83%E4%B8%8E%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E9%9C%80%E8%A6%81%E4%B8%BB%E5%8A%A8%E8%AE%BE%E8%AE%A1">3.3 许可证允许分叉，但放权与持续维护需要主动设计</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E7%BB%B4%E6%8A%A4%E8%80%85%E5%8D%B1%E6%9C%BA-%E7%94%9F%E6%88%90%E6%88%90%E6%9C%AC%E5%BD%92%E9%9B%B6%E4%B9%8B%E5%90%8E-%E4%BB%80%E4%B9%88%E5%8F%98%E5%BE%97%E6%9B%B4%E8%B4%B5%E4%BA%86">4 AI 时代的维护者危机：生成成本归零之后，什么变得更贵了？</a>
+    <a class="level-3" href="#4-1-%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%90%86%E6%80%A7%E6%94%B6%E5%B0%BE-nekoboxforandroid-%E5%BD%92%E6%A1%A3%E8%AF%B4%E6%98%8E%E4%BA%86%E4%BB%80%E4%B9%88">4.1 个人项目的理性收尾：NekoBoxForAndroid 归档说明了什么</a>
+    <a class="level-3" href="#4-2-%E6%BC%8F%E6%B4%9E%E6%8A%A5%E5%91%8A%E7%9A%84%E5%8F%8D%E8%BD%AC-curl-%E4%BB%8E%E5%85%B3%E5%81%9C%E8%B5%8F%E9%87%91%E5%88%B0-%E7%9C%9F%E5%AE%9E%E6%8A%A5%E5%91%8A%E7%BF%BB%E5%80%8D">4.2 漏洞报告的反转：curl 从关停赏金到“真实报告翻倍”</a>
+    <a class="level-3" href="#4-3-linux-%E5%86%85%E6%A0%B8%E7%9A%84%E5%AE%A1%E9%98%85%E8%BF%87%E8%BD%BD%E4%B8%8E%E8%B4%A3%E4%BB%BB%E5%88%92%E7%95%8C">4.3 Linux 内核的审阅过载与责任划界</a>
+    <a class="level-3" href="#4-4-%E6%96%B0%E7%93%B6%E9%A2%88-%E7%94%9F%E6%88%90%E5%85%8D%E8%B4%B9-%E9%AA%8C%E8%AF%81-%E5%AE%A1%E9%98%85%E4%B8%8E%E9%95%BF%E6%9C%9F%E6%89%BF%E8%B4%A3%E6%88%90%E4%B8%BA%E6%9C%80%E7%A8%80%E7%BC%BA%E8%B5%84%E6%BA%90">4.4 新瓶颈：生成免费，验证、审阅与长期承责成为最稀缺资源</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E4%BB%80%E4%B9%88%E5%86%B3%E5%AE%9A%E4%BA%86%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E8%83%BD%E8%B5%B0%E5%A4%9A%E8%BF%9C">结语：什么决定了开源项目能走多远</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%A4%A7%E4%BA%8B%E8%AE%B0%E6%A1%A3%E6%A1%88">附录 A：数据与大事记档案</a>
+    <a class="level-3" href="#%E6%B6%88%E8%B4%B9%E7%BA%A7%E5%BC%80%E6%BA%90%E4%BB%BD%E9%A2%9D%E4%B8%8E%E8%B4%A2%E5%8A%A1%E5%85%B3%E9%94%AE%E6%95%B0%E6%8D%AE">消费级开源份额与财务关键数据</a>
+    <a class="level-3" href="#%E5%BF%97%E6%84%BF%E8%80%85%E4%B8%8E%E5%95%86%E4%B8%9A%E7%BB%84%E7%BB%87%E4%BA%BA%E5%8A%9B-%E8%B4%A2%E5%8A%A1%E5%AF%B9%E7%85%A7">志愿者与商业组织人力、财务对照</a>
+    <a class="level-3" href="#nix-%E7%94%9F%E6%80%81%E6%B2%BB%E7%90%86%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E7%BA%BF-2021-2026">Nix 生态治理关键时间线（2021–2026）</a>
+    <a class="level-3" href="#2026-%E5%B9%B4-ai-%E5%86%B2%E5%87%BB%E5%BC%80%E6%BA%90%E7%BB%B4%E6%8A%A4%E4%B8%80%E6%89%8B%E6%95%B0%E6%8D%AE%E6%B1%87%E6%80%BB">2026 年 AI 冲击开源维护一手数据汇总</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%8E%9F%E5%A7%8B%E6%96%87%E7%8C%AE%E4%B8%8E%E7%BB%9F%E8%AE%A1%E5%8F%A3%E5%BE%84%E8%BE%B9%E7%95%8C">附录 B：原始文献与统计口径边界</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

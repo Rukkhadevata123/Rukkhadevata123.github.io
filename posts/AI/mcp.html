@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="基于 formlight-minimcp v1.1.0，记录一个跨平台本机 MCP 运行时的工程实现：双模鉴权、受管 Cloudflare 隧道、事务化补丁恢复、一次性 Bash 进程清理与 Blazor 本机管理台。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/AI/mcp.html">
+    <meta property="og:title" content="MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/AI/mcp.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="基于 formlight-minimcp v1.1.0，记录一个跨平台本机 MCP 运行时的工程实现：双模鉴权、受管 Cloudflare 隧道、事务化补丁恢复、一次性 Bash 进程清理与 Blazor 本机管理台。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./mcp.html" aria-current="page">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./mcp.html" aria-current="page">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台</h1>
+        <p class="article-lead">基于 formlight-minimcp v1.1.0，记录一个跨平台本机 MCP 运行时的工程实现：双模鉴权、受管 Cloudflare 隧道、事务化补丁恢复、一次性 Bash 进程清理与 Blazor 本机管理台。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-414920e5ae9ee8b7b5">AI 实践</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-10-19">2026-10-19</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 28 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+            <li><a class="tag-chip" href="../../tags/53f13ae99ed53bd346eb8e1c8cefb7ef8260683b50401caf101360967ea052aa.html">#MCP</a></li>
+            <li><a class="tag-chip" href="../../tags/357e7188a643a3f15aa4c5829ab5dc22a0c4d8391d399e1ec0b9f225858c2581.html">#.NET</a></li>
+            <li><a class="tag-chip" href="../../tags/67aa6f080371c9ba4a4efa7081e03f06bfe548d20ae42c489ca520be0c3c5eaf.html">#Blazor</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#1-%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-%E4%B8%89%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E8%A7%A3%E8%80%A6%E7%9A%84%E8%BF%90%E8%A1%8C%E6%97%B6%E5%AE%BF%E4%B8%BB">1 整体架构：三个工具与解耦的运行时宿主</a>
+    <a class="level-3" href="#1-1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%8F%AF%E4%BF%A1%E6%89%A7%E8%A1%8C%E6%A8%A1%E5%9E%8B">1.1 工具面设计与可信执行模型</a>
+    <a class="level-3" href="#1-2-cli-%E4%B8%8E-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E5%85%B1%E4%BA%AB-mcpruntime">1.2 CLI 与 Blazor 管理台共享 McpRuntime</a>
+    <a class="level-2" href="#2-%E7%BD%91%E7%BB%9C%E5%85%A5%E5%8F%A3-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E5%8F%B0%E9%9A%94%E7%A6%BB">2 网络入口、双模鉴权与本机管理台隔离</a>
+    <a class="level-3" href="#2-1-local-%E4%B8%8E-cloudflareaccess-%E4%B8%A4%E7%A7%8D%E8%AE%A4%E8%AF%81%E6%A8%A1%E5%BC%8F">2.1 Local 与 CloudflareAccess 两种认证模式</a>
+    <a class="level-3" href="#2-2-%E5%8F%97%E7%AE%A1-cloudflare-tunnel-%E4%B8%8E%E7%99%BD%E5%90%8D%E5%8D%95%E6%97%A5%E5%BF%97%E8%84%B1%E6%95%8F">2.2 受管 Cloudflare Tunnel 与白名单日志脱敏</a>
+    <a class="level-3" href="#2-3-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%9A%84%E8%AE%BF%E9%97%AE%E9%9A%94%E7%A6%BB">2.3 本机 Blazor 管理台的访问隔离</a>
+    <a class="level-2" href="#3-mcp-%E5%8D%8F%E8%AE%AE%E5%A4%84%E7%90%86-%E4%BB%8E-streamable-http-%E5%88%B0-c-%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8">3 MCP 协议处理：从 Streamable HTTP 到 C# 方法调用</a>
+    <a class="level-3" href="#3-1-http-json-rpc-%E4%B8%8E-mcp-2026-07-28-%E7%9A%84%E5%88%86%E5%B7%A5">3.1 HTTP、JSON-RPC 与 MCP 2026-07-28 的分工</a>
+    <a class="level-3" href="#3-2-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E6%A8%A1%E5%BC%8F%E4%B8%8E%E7%BB%9F%E4%B8%80%E8%B0%83%E7%94%A8%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4%E5%99%A8">3.2 无状态协议模式与统一调用日志过滤器</a>
+    <a class="level-2" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E6%81%A2%E5%A4%8D">4 文件读取、事务化补丁与本机恢复</a>
+    <a class="level-3" href="#4-1-read-file-%E8%B7%AF%E5%BE%84%E6%A0%A1%E9%AA%8C-%E5%8E%9F%E7%94%9F%E6%89%93%E5%BC%80%E4%B8%8E%E7%BC%96%E7%A0%81%E8%BE%B9%E7%95%8C">4.1 read_file：路径校验、原生打开与编码边界</a>
+    <a class="level-3" href="#4-2-apply-patch-%E7%B2%BE%E7%A1%AE%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E6%8F%90%E4%BA%A4">4.2 apply_patch：精确上下文匹配与先备份后提交</a>
+    <a class="level-3" href="#4-3-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E8%A7%A6%E5%8F%91%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D">4.3 仅限本机管理页触发的显式恢复</a>
+    <a class="level-2" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6">5 一次性 Bash、跨平台进程清理与并发控制</a>
+    <a class="level-3" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%88%86%E5%B8%A7%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC">5.1 两段式 NUL 分帧引导脚本</a>
+    <a class="level-3" href="#5-2-%E5%8F%8C%E6%B5%81%E5%BC%82%E6%AD%A5%E6%8E%92%E7%A9%BA-%E5%AE%9E%E6%97%B6%E6%B4%BB%E5%8A%A8%E7%9B%91%E6%8E%A7%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%86%99%E9%94%81">5.2 双流异步排空、实时活动监控与共享写锁</a>
+    <a class="level-2" href="#6-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5-%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86%E4%B8%8E%E5%88%86%E5%B1%82%E9%AA%8C%E8%AF%81">6 管理台状态同步、配置管理与分层验证</a>
+    <a class="level-3" href="#6-1-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%90%8C%E6%AD%A5%E4%B8%8E%E6%98%BE%E5%BC%8F%E9%87%8D%E5%90%AF%E7%94%9F%E6%95%88">6.1 多标签页同步与显式重启生效</a>
+    <a class="level-3" href="#6-2-%E4%B9%9D%E7%BB%84%E5%8D%8F%E8%AE%AE-%E6%95%85%E9%9A%9C%E6%A3%80%E6%9F%A5%E4%B8%8E%E4%BA%94%E5%A5%97%E6%B5%8F%E8%A7%88%E5%99%A8%E9%AA%8C%E6%94%B6">6.2 九组协议/故障检查与五套浏览器验收</a>
+    <a class="level-3" href="#6-3-%E6%8E%92%E9%9A%9C%E6%97%B6%E7%9A%84%E5%88%86%E5%B1%82%E5%AE%9A%E4%BD%8D">6.3 排障时的分层定位</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD">结语</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><p>让 ChatGPT 网页版或其他 MCP 客户端读写本机代码并运行 <code>dotnet build</code>，接入官方 MCP SDK 暴露几个工具并不复杂。把服务长期运行在个人电脑上时，更多的工程工作落在外围边界上：本机和远程客户端怎样分别完成鉴权，公网隧道怎样只暴露 MCP 而不波及管理界面，批量补丁改错文件后怎样在不依赖 Git 历史的情况下完整回退，一次性 Bash 启动的后台子进程怎样可靠清理，以及怎样在不泄露源码正文、凭据和终端输出的前提下观测运行状态。</p>
+<p><a href="https://github.com/Rukkhadevata123/formlight-minimcp">formlight-minimcp</a> 围绕这些需求实现了完整的本机运行时与管理界面。本文对应代码快照为 <code>v1.1.0</code>（提交 <code>e68138c</code>），基于 .NET 11（ASP.NET Core 11.0.1）与 MCP C# SDK <code>2.4.1</code>，协议按 <code>2026-07-28</code> 修订说明（SDK 同时保留对 <code>2025-11-25</code> 初始化流程的兼容）。安装步骤、Cloudflare Dashboard 配置和常规排错见<a href="https://yoimiyalove.top/formlight-minimcp/">项目在线文档</a>，本文重点说明整体架构与关键实现细节。</p>
+<!-- more -->
+<h2 id="1-整体架构-三个工具与解耦的运行时宿主">1 整体架构：三个工具与解耦的运行时宿主 <a class="heading-anchor" href="#1-%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-%E4%B8%89%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E8%A7%A3%E8%80%A6%E7%9A%84%E8%BF%90%E8%A1%8C%E6%97%B6%E5%AE%BF%E4%B8%BB" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-工具面设计与可信执行模型">1.1 工具面设计与可信执行模型 <a class="heading-anchor" href="#1-1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%8F%AF%E4%BF%A1%E6%89%A7%E8%A1%8C%E6%A8%A1%E5%9E%8B" aria-label="链接到本节">#</a></h3>
+<p>MiniMcp 对外固定公开三个工具，没有按具体命令拆出 <code>list_dir</code>、<code>grep</code>、<code>git_status</code> 等零散接口：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>职责</th>
+<th>关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read_file</code></td>
+<td>按 1 开始的包含式行号读取 UTF-8 文本</td>
+<td>仅限项目相对路径，单文件上限 256 KiB，单次正文上限 16,000 个 UTF-16 字符；拒绝私密路径与符号链接</td>
+</tr>
+<tr>
+<td><code>apply_patch</code></td>
+<td>预览（<code>dry_run=true</code>）或批量新增、更新、移动、删除文本文件</td>
+<td>单批上限 1 MiB、最多 64 个操作；正式提交前先保存完整恢复备份，支持在本机管理页确认回退</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td>启动一次全新的非交互 Bash</td>
+<td>默认工作目录为项目根，超时 1–600 秒，结束后清理同组后代进程；副作用不在补丁恢复范围内</td>
+</tr>
+</tbody>
+</table>
+<p>三个工具覆盖了读取、修改和执行三类基础操作。列目录、文本检索、Git 查询和项目构建直接复用本机已安装的 <code>ls</code>、<code>rg</code>、<code>git</code> 和编译工具链，服务端不必为每类命令单独封装接口，也减少了模型上下文中的工具定义体积。</p>
+<p>在安全模型上，MiniMcp 采用显式启动与整组授权机制。所有者通过命令行或本机管理页启动服务后，通过认证的客户端即可调用全部三个工具，服务端不设逐次人工审批。<code>read_file</code> 和 <code>apply_patch</code> 的路径过滤用于避免文件工具误读或误改私密文件，不构成操作系统级沙箱；<code>bash</code> 直接以启动服务的系统账号运行，可以访问该账号权限范围内的文件、程序和网络。需要进一步收紧文件或网络访问范围时，应在独立的受限系统账号、容器或虚拟机中运行服务。</p>
+<h3 id="1-2-cli-与-blazor-管理台共享-mcpruntime">1.2 CLI 与 Blazor 管理台共享 <code>McpRuntime</code> <a class="heading-anchor" href="#1-2-cli-%E4%B8%8E-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E5%85%B1%E4%BA%AB-mcpruntime" aria-label="链接到本节">#</a></h3>
+<p>整个仓库拆分为三个主工程和一个协议检查工程：<code>MiniMcp.Runtime</code> 提供核心 MCP 运行时，<code>MiniMcp.Cli</code>（<code>check</code> / <code>run</code>）和 <code>MiniMcp.Web</code>（Blazor Server 本机管理台）作为两个独立宿主调用它。</p>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">flowchart TB
+    Client[&quot;MCP 客户端 (本机或远程)&quot;] --&gt;|&quot;Streamable HTTP (/mcp)&quot;| Kestrel[&quot;McpRuntime 内嵌 Kestrel (127.0.0.1:8000)&quot;]
+    Browser[&quot;本机浏览器&quot;] --&gt;|&quot;仅限回环 HTTP&quot;| Web[&quot;MiniMcp.Web Blazor 管理台 (127.0.0.1:8765)&quot;]
+
+    subgraph Hosts[&quot;两个独立宿主&quot;]
+        Cli[&quot;MiniMcp.Cli (check / run)&quot;]
+        Web
+    end
+
+    Cli --&gt;|&quot;创建并管理生命周期&quot;| Runtime[&quot;MiniMcp.Runtime (McpRuntime)&quot;]
+    Web --&gt;|&quot;RuntimeController 调度与快照广播&quot;| Runtime
+
+    Runtime --&gt; Kestrel
+    Runtime --&gt; Tunnel[&quot;ManagedTunnel (可选受管 cloudflared)&quot;]
+    Kestrel --&gt; Auth[&quot;鉴权层 (Local Bearer / Cloudflare Access JWT)&quot;]
+    Auth --&gt; Sdk[&quot;MCP C# SDK 2.4.1 + ToolCallLogging 过滤器&quot;]
+    Sdk --&gt; Tools[&quot;WorkspaceTools&quot;]
+    Tools --&gt; Workspace[&quot;ProjectWorkspace + LinuxFile / ReadOnlyFile&quot;]
+    Tools --&gt; Patch[&quot;PatchService + RecoveryStore&quot;]
+    Tools --&gt; Bash[&quot;BashRunner + ProcessGroup + BashActivity&quot;]
+</code></pre>
+</div>
+<p>这种分层带来两项直接收益：</p>
+<ul>
+<li>运行时与进程信号解耦。<code>McpRuntime.StartAsync</code> 使用 <code>WebApplication.CreateEmptyBuilder</code> 构建最小 Kestrel 监听器，并注册自定义空实现 <code>CallerControlledLifetime</code> 替换默认 <code>IHostLifetime</code>。这样，进程退出信号（<code>Ctrl+C</code>、<code>SIGTERM</code>）、启动取消以及失败后的资源清理全部由外层宿主控制。在 Blazor 管理台里停止服务时，只会释放当前的 <code>McpRuntime</code> 实例，管理页仍然在线，所有者可以继续查看日志、修改配置或执行文件恢复。</li>
+<li>管理端与 MCP 监听端口物理分离。MCP 端点（默认 <code>8000</code>）与管理页（默认 <code>8765</code>）分属两个独立的 Kestrel 监听实例，不共享路由，也不共享认证机制。</li>
+</ul>
+<p>主要源码目录及职责如下：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/MiniMcp.Runtime/McpRuntime.cs</code></td>
+<td>组装最小 Kestrel 监听、Host/Origin 过滤、双模鉴权、MCP 路由与受管隧道生命周期</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Configuration/</code></td>
+<td>v2 <code>settings.json</code> 读写、SHA-256 修订冲突检测、<code>local-mcp-token</code> 校验与 Bash 探测</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Security/CloudflareAccess.cs</code></td>
+<td>提取 <code>Cf-Access-Jwt-Assertion</code>、受限拉取 JWKS 公钥与 RS256 验签配置</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Tools/</code></td>
+<td><code>WorkspaceTools</code> 协议入口与 <code>ToolCallLogging</code> 脱敏调用过滤器</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Services/Workspace/</code></td>
+<td>路径越界检查、Linux <code>open</code>/<code>statx</code> 原生打开、按行读取与共享写锁</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Services/Patching/</code></td>
+<td>补丁解析、唯一上下文匹配、暂存安装与防覆盖回滚</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Recovery/</code></td>
+<td>恢复目录配额检查、先备份后提交的状态机、本机未截断反向 diff 预览与恢复</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Runtime/Services/Processes/</code></td>
+<td>一次性 <code>BashRunner</code>、跨平台 <code>ProcessGroup</code>、实时 <code>BashActivity</code>、受管 <code>ManagedTunnel</code> 与脱敏诊断</td>
+</tr>
+<tr>
+<td><code>src/MiniMcp.Cli/</code> &amp; <code>src/MiniMcp.Web/</code></td>
+<td>命令行宿主与 Blazor Server 本机管理台（<code>RuntimeController</code> 及四个页面）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-网络入口-双模鉴权与本机管理台隔离">2 网络入口、双模鉴权与本机管理台隔离 <a class="heading-anchor" href="#2-%E7%BD%91%E7%BB%9C%E5%85%A5%E5%8F%A3-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E5%8F%B0%E9%9A%94%E7%A6%BB" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-local-与-cloudflareaccess-两种认证模式">2.1 <code>Local</code> 与 <code>CloudflareAccess</code> 两种认证模式 <a class="heading-anchor" href="#2-1-local-%E4%B8%8E-cloudflareaccess-%E4%B8%A4%E7%A7%8D%E8%AE%A4%E8%AF%81%E6%A8%A1%E5%BC%8F" aria-label="链接到本节">#</a></h3>
+<p><code>/mcp</code> 端点对单次 HTTP 请求体设定了 2 MiB 上限，并对工具发现（<code>tools/list</code>）与工具调用（<code>tools/call</code>）统一执行强制鉴权；只有回环上的 <code>/healthz</code> 允许匿名健康检查，返回 <code>{&quot;status&quot;:&quot;ok&quot;}</code>。</p>
+<p>在进入认证逻辑前，请求先经过 <code>Host</code> 与 <code>Origin</code> 校验：ASP.NET Core 的 <code>HostFiltering</code> 用于防范 DNS Rebinding，中间件中的 <code>Origin</code> 校验用于阻止本机浏览器里的第三方网页跨域访问回环端口。两种模式的具体实现如下：</p>
+<ol>
+<li><p><strong><code>Local</code> 模式（本机客户端）</strong>
+服务从 <code>settings.json</code> 同目录读取包含 64 个十六进制字符（32 字节随机值）的 <code>local-mcp-token</code>。在 Linux 上，加载器会检查文件权限，如果同组或其他用户具备读、写或执行位则直接拒绝启动（要求 <code>chmod 600</code>），同时拒绝路径中的符号链接。客户端每次请求 <code>/mcp</code> 必须携带 <code>Authorization: Bearer &lt;token&gt;</code>。服务端仅在内存中保存令牌的 SHA-256 摘要，校验时使用 <code>CryptographicOperations.FixedTimeEquals</code> 做固定时间比对。<code>Local</code> 模式下 <code>Host</code> 仅允许 <code>localhost</code> 和 <code>127.0.0.1</code>，并禁止启用受管隧道。</p>
+</li>
+<li><p><strong><code>CloudflareAccess</code> 模式（远程客户端）</strong>
+远程接入链路中先后涉及两种不同的令牌，职责各自独立：</p>
+</li>
+</ol>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">sequenceDiagram
+    actor U as 所有者
+    participant C as 远程 MCP 客户端
+    participant A as Cloudflare Access
+    participant T as 本机 cloudflared
+    participant S as MiniMcp 源站 (/mcp)
+
+    C-&gt;&gt;A: 请求 https://mcp.example.com/mcp
+    A--&gt;&gt;C: 401 + OAuth 发现元数据
+    U-&gt;&gt;A: 在浏览器完成身份提供方登录与 Access Policy 校验
+    A--&gt;&gt;C: 经回调与交换签发不透明 OAuth Access Token
+    C-&gt;&gt;A: Authorization: Bearer &lt;OAuth Token&gt;
+    A-&gt;&gt;T: 校验通过，经加密隧道转发并附加 Cf-Access-Jwt-Assertion
+    T-&gt;&gt;S: 回环 HTTP 转发到 127.0.0.1:8000
+    S-&gt;&gt;S: 拉取 JWKS 公钥，校验 RS256 / iss / aud / 有效期
+    S--&gt;&gt;C: 沿原路返回工具结果
+</code></pre>
+</div>
+<p>客户端持有的是 Cloudflare Managed OAuth 签发的不透明访问令牌，只用于向 Cloudflare 边缘证明授权；请求通过边缘访问策略后，Cloudflare 会签发一份短期 JWT，通过 <code>Cf-Access-Jwt-Assertion</code> 请求头转发给源站。MiniMcp 后端不实现 OAuth 授权服务器，只校验这个边缘断言头：</p>
+<ul>
+<li><code>OnMessageReceived</code> 仅接受恰好出现一次且非空的 <code>Cf-Access-Jwt-Assertion</code>，不回退读取 <code>Authorization</code>，也拒绝多值请求头；</li>
+<li>拉取团队公钥集合（<code>https://&lt;team&gt;.cloudflareaccess.com/cdn-cgi/access/certs</code>）使用独立配置的 <code>HttpClient</code>：强制 HTTPS、禁用自动重定向、设置 10 秒超时与 256 KiB 响应缓冲上限，并由 <code>ConfigurationManager</code> 按 6 小时自动刷新、最小刷新间隔 5 分钟缓存；</li>
+<li>验签参数限制算法为 <code>RS256</code>，校验签发者 <code>iss</code>、受众 <code>aud</code>（设置 <code>IgnoreTrailingSlashWhenValidatingAudience = false</code> 避免尾斜杠模糊匹配）及有效期（允许 30 秒时钟偏差）。<code>IncludeErrorDetails</code> 与 <code>SaveToken</code> 保持关闭，避免在响应或内存中保留多余信息。</li>
+</ul>
+<h3 id="2-2-受管-cloudflare-tunnel-与白名单日志脱敏">2.2 受管 Cloudflare Tunnel 与白名单日志脱敏 <a class="heading-anchor" href="#2-2-%E5%8F%97%E7%AE%A1-cloudflare-tunnel-%E4%B8%8E%E7%99%BD%E5%90%8D%E5%8D%95%E6%97%A5%E5%BF%97%E8%84%B1%E6%95%8F" aria-label="链接到本节">#</a></h3>
+<p>个人电脑通常位于路由器或运营商 NAT 之后，没有公网固定 IP。使用 Cloudflare Tunnel 时，由本机 <code>cloudflared</code> 主动向 Cloudflare 边缘建立出站加密连接（UDP 7844 QUIC 或 TCP 7844 HTTP/2），外部 HTTPS 请求在边缘终止 TLS 后，通过该通道转发到本机 <code>127.0.0.1:8000</code>。在这种部署方式下，Cloudflare 负责终止 TLS 并检查 HTTP 流量，属于链路中的受信任中间方。</p>
+<p><code>ManagedTunnel.cs</code> 将 <code>cloudflared</code> 纳入了运行时生命周期管理，具备三项设计细节：</p>
+<ul>
+<li>复用 <code>ProcessGroup</code> 的启动屏障。启动时先运行一段等待标准输入信号的最小引导脚本，完成 Windows Job Object 绑定（Linux 下则由 <code>/usr/bin/setsid</code> 建立独立进程组）后，再通过 <code>exec</code> 启动 <code>cloudflared tunnel --no-autoupdate run --token-file &lt;path&gt;</code>。Windows 下额外设置 <code>MSYS2_ARG_CONV_EXCL=&quot;*&quot;</code>，避免 Git Bash 自动转换命令行路径参数。</li>
+<li>独立于 MCP 监听器运行。隧道连接器意外退出或手动停止时，仅将 <code>TunnelSnapshot</code> 更新为 <code>Faulted</code> 或 <code>Stopped</code>，不会中断本机 MCP 监听器；管理页可随时单独启动或重试连接器。</li>
+<li>白名单诊断日志（<code>TunnelDiagnostics.cs</code>）。启动连接器时设置 <code>TUNNEL_LOG_OUTPUT=json</code> 并异步读取其标准输出和标准错误。由于原始 JSON 日志中可能包含内网地址、请求头或凭据，<code>TunnelDiagnostics</code> 不透传原始文本，只按固定中文词表提取已知状态和故障分类（如“已连接 Cloudflare 边缘节点”“DNS 解析失败”“源站不可达”），仅附带字节范围内的连接编号 <code>connIndex</code> 和协议名（<code>quic</code> / <code>http2</code>）。日志按 10 秒窗口、每个级别最多 8 条做去重限流；单行超过 8 KiB 的记录整行丢弃，防止异常输出阻塞读取。</li>
+</ul>
+<h3 id="2-3-本机-blazor-管理台的访问隔离">2.3 本机 Blazor 管理台的访问隔离 <a class="heading-anchor" href="#2-3-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%9A%84%E8%AE%BF%E9%97%AE%E9%9A%94%E7%A6%BB" aria-label="链接到本节">#</a></h3>
+<p>管理台仅面向本机所有者使用。为了防止误将 Cloudflare Tunnel 路由指向管理端口，或遭受本机浏览器中的跨站请求攻击，<code>MiniMcp.Web/Program.cs</code> 设置了五项隔离控制：</p>
+<ol>
+<li>Kestrel 清空默认配置，仅监听 <code>127.0.0.1:&lt;port&gt;</code>，<code>HostFiltering</code> 白名单仅包含 <code>127.0.0.1</code>。</li>
+<li>请求中间件检测到 <code>CF-Ray</code>、<code>CF-Connecting-IP</code> 或 <code>Cf-Access-Jwt-Assertion</code> 任一请求头时直接返回 <code>403 Forbidden</code>，即使边缘路由改写了 <code>Host</code> 头也不会放行。</li>
+<li>宿主每次启动随机生成 16 字节（32 位十六进制字符）的 <code>Management access code</code> 输出到终端，并启用 <code>UseEphemeralDataProtectionProvider()</code> 将密钥限定在当前进程内存中。宿主重启后，旧访问码和所有既有会话 Cookie 均自动失效。</li>
+<li><code>POST /sign-in</code> 校验表单防伪令牌并以固定时间比对访问码，验证通过后签发按端口号命名且 <code>SameSite=Strict</code> 的会话 Cookie；防伪 Cookie 名称附加每次启动的随机 GUID，避免同端口重启时旧 Cookie 引起校验失败。</li>
+<li>带有 <code>Origin</code> 的请求必须与管理端来源完全一致，所有通过校验的响应均设置 <code>X-Frame-Options: DENY</code>。</li>
+</ol>
+<h2 id="3-mcp-协议处理-从-streamable-http-到-c-方法调用">3 MCP 协议处理：从 Streamable HTTP 到 C# 方法调用 <a class="heading-anchor" href="#3-mcp-%E5%8D%8F%E8%AE%AE%E5%A4%84%E7%90%86-%E4%BB%8E-streamable-http-%E5%88%B0-c-%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-http-json-rpc-与-mcp-2026-07-28-的分工">3.1 HTTP、JSON-RPC 与 MCP <code>2026-07-28</code> 的分工 <a class="heading-anchor" href="#3-1-http-json-rpc-%E4%B8%8E-mcp-2026-07-28-%E7%9A%84%E5%88%86%E5%B7%A5" aria-label="链接到本节">#</a></h3>
+<p>请求通过鉴权到达 <code>/mcp</code> 后，由三层协议协作完成解析：HTTP 负责传输，JSON-RPC 2.0 规定请求 ID、方法名、参数与错误结构，MCP 定义工具发现、工具调用和结构化返回语义。</p>
+<p>按 <code>2026-07-28</code> 修订，读取 <code>Program.cs</code> 前 35 行的请求如下：</p>
+<div class="code-block" data-language="http">
+<div class="code-toolbar"><span class="code-language">http</span></div>
+<pre><code class="language-http">POST /mcp HTTP/1.1
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: read_file
+</code></pre>
+</div>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 2,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;read_file&quot;,
+    &quot;arguments&quot;: {
+      &quot;path&quot;: &quot;Program.cs&quot;,
+      &quot;start_line&quot;: 1,
+      &quot;end_line&quot;: 35
+    },
+    &quot;_meta&quot;: {
+      &quot;io.modelcontextprotocol/protocolVersion&quot;: &quot;2026-07-28&quot;,
+      &quot;io.modelcontextprotocol/clientCapabilities&quot;: {}
+    }
+  }
+}
+</code></pre>
+</div>
+<p><code>2026-07-28</code> 修订移除了旧版强制性的 <code>initialize</code> 握手与 <code>MCP-Session-Id</code> 会话机制。客户端可以先调用 <code>server/discover</code> 查询服务能力，也可以直接在每次请求的 <code>_meta</code> 中声明协议版本和客户端能力。对于随时可能重启或经过无状态代理转发的本机服务，这种模式可以避免服务重启后因旧 Session ID 失效导致对话中断。MCP C# SDK <code>2.4.1</code> 同时保留了对 <code>2025-11-25</code> 旧客户端初始化流程的兼容。</p>
+<h3 id="3-2-无状态协议模式与统一调用日志过滤器">3.2 无状态协议模式与统一调用日志过滤器 <a class="heading-anchor" href="#3-2-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E6%A8%A1%E5%BC%8F%E4%B8%8E%E7%BB%9F%E4%B8%80%E8%B0%83%E7%94%A8%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4%E5%99%A8" aria-label="链接到本节">#</a></h3>
+<p><code>McpRuntime</code> 通过以下配置接入 MCP SDK：</p>
+<div class="code-block" data-language="csharp">
+<div class="code-toolbar"><span class="code-language">csharp</span></div>
+<pre><code class="language-csharp">var mcpServer = builder.Services.AddMcpServer()
+    .WithHttpTransport(options =&gt; options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithTools&lt;WorkspaceTools&gt;();
+
+if (writeLog is not null)
+{
+    mcpServer.WithRequestFilters(filters =&gt; filters.AddCallToolFilter(next =&gt;
+        new ToolCallLogging(currentRunId, writeLog, next).InvokeAsync));
+}
+</code></pre>
+</div>
+<p><code>HttpServerSessionMode.Stateless</code> 仅表示 MCP 协议层不维护服务器端会话；应用进程和操作系统层面仍存在不同生命周期的状态，分别由对应组件管理：</p>
+<table>
+<thead>
+<tr>
+<th>状态对象</th>
+<th>归属与生命周期</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>协议上下文</td>
+<td>单次 HTTP 请求</td>
+<td>协议版本、能力声明、工具名与参数</td>
+</tr>
+<tr>
+<td>认证状态</td>
+<td>令牌 / 会话 Cookie / JWKS 缓存</td>
+<td>分别由 OAuth、管理端认证和内存缓存维护</td>
+</tr>
+<tr>
+<td>运行实例状态</td>
+<td><code>McpRuntime</code> 单例服务</td>
+<td>工作区共享写锁 <code>Mutations</code>、实时 <code>BashActivity</code>、受管隧道状态</td>
+</tr>
+<tr>
+<td>管理台日志缓存</td>
+<td><code>RuntimeController</code></td>
+<td>跨多次启停保留最近 100 条脱敏日志（按 <code>RunId</code> 区分会话）</td>
+</tr>
+<tr>
+<td>命令执行环境</td>
+<td>一次性 Bash 子进程</td>
+<td>每次调用创建，结束即销毁</td>
+</tr>
+<tr>
+<td>项目与恢复记录</td>
+<td>本地磁盘</td>
+<td>跨请求、跨进程持久保存</td>
+</tr>
+</tbody>
+</table>
+<p><code>WorkspaceTools</code> 只承担协议适配：通过 <code>[McpServerTool(..., UseStructuredContent = true)]</code> 声明工具元数据与行为提示（<code>ReadOnly</code>、<code>Destructive</code>、<code>OpenWorld</code>），由 SDK 根据方法签名生成参数 Schema，内部将调用转发给 <code>ProjectWorkspace</code>、<code>PatchService</code> 或 <code>BashRunner</code>，并将预期的业务和 I/O 异常统一转为 <code>McpException</code>。</p>
+<p>工具调用日志通过 SDK 的 <code>AddCallToolFilter</code> 在统一入口处拦截记录（<code>ToolCallLogging.cs</code>）。过滤器只读取结构化结果中的耗时、状态、退出码、是否超时、文件数和 <code>changeId</code> 生成单行摘要（如 <code>apply_patch · 158 ms · 已提交 · 2 个文件 · changeId=...</code>），不记录文件路径、文件内容、补丁正文、命令文本或终端输出。<code>finally</code> 块中会捕获并忽略日志写入异常，避免诊断逻辑的故障影响已经完成的工具调用结果。</p>
+<h2 id="4-文件读取-事务化补丁与本机恢复">4 文件读取、事务化补丁与本机恢复 <a class="heading-anchor" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E6%81%A2%E5%A4%8D" aria-label="链接到本节">#</a></h2>
+<h3 id="4-1-read-file-路径校验-原生打开与编码边界">4.1 <code>read_file</code>：路径校验、原生打开与编码边界 <a class="heading-anchor" href="#4-1-read-file-%E8%B7%AF%E5%BE%84%E6%A0%A1%E9%AA%8C-%E5%8E%9F%E7%94%9F%E6%89%93%E5%BC%80%E4%B8%8E%E7%BC%96%E7%A0%81%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p><code>ProjectWorkspace</code> 在读取文件前执行四步检查：</p>
+<ol>
+<li><strong>格式与越界检查</strong>：仅接受 <code>/</code> 分隔的相对路径，拒绝绝对路径、反斜杠、冒号和 NUL 字符。规范化后通过 <code>Path.GetRelativePath(root, full)</code> 判断是否出现 <code>..</code> 或带根路径，避免使用 <code>StartsWith</code> 时将 <code>/tmp/proj2</code> 误判为 <code>/tmp/proj</code> 下的子路径。项目根目录本身也不允许设为文件系统根目录或用户主目录。</li>
+<li><strong>保留名与私密文件过滤</strong>：在 Windows 上拦截 <code>CON</code>、<code>NUL</code>、<code>PRN</code>、<code>COM1</code>–<code>COM9</code> 等保留设备名以及末尾空格或点号；跨平台统一拒绝当前生效的 <code>settings.json</code>，以及 <code>.git</code>、<code>.env*</code>、<code>.ssh</code>、<code>.aws</code>、<code>.config</code>、<code>.codex</code>、<code>.agents</code>、<code>.cloudflared</code>、<code>tunnel-token</code>、<code>local-mcp-token</code> 和 <code>.pfx</code>、<code>.p12</code>、<code>.key</code>、<code>.pem</code> 等凭据路径。</li>
+<li><strong>链接检查</strong>：沿目标路径逐级向上检查父目录，遇到带有 <code>FileAttributes.ReparsePoint</code> 的符号链接或 Windows junction 即拒绝访问。</li>
+<li><strong>原生句柄校验</strong>：在打开前检查属性仍可能遭遇并发替换，且在 Linux 上同步打开命名管道（FIFO）会阻塞线程。因此 <code>ReadOnlyFile.cs</code> 在 Linux 上通过 <code>LinuxFile.cs</code> 直接 P/Invoke <code>libc</code> 的 <code>open</code>，传入 <code>O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC</code>（并按处理器架构区分 ARM/ARM64 与 x86 不同的 <code>O_NOFOLLOW</code> 和 <code>O_DIRECTORY</code> 标志位），随后对已打开的描述符调用 <code>statx(fd, &quot;&quot;, AT_EMPTY_PATH, STATX_TYPE)</code>，确认其文件类型为普通文件（<code>0x8000</code>）。</li>
+</ol>
+<p>文件打开后，服务按 <code>256 KiB + 1</code> 字节的上限循环读取，以防文件在检查 <code>stream.Length</code> 之后继续增长。解码使用 <code>new UTF8Encoding(false, true)</code> 严格拒绝非法 UTF-8 序列和 NUL 字节。按行截取时保留原文原有的 LF 或 CRLF 换行符，不额外拼接行号，便于后续直接作为补丁上下文。单次输出上限为 16,000 个 UTF-16 代码单元；如果截断位置正好落在高代理项（High Surrogate）上，会回退一个字符，避免产生不完整的代理对。</p>
+<h3 id="4-2-apply-patch-精确上下文匹配与先备份后提交">4.2 <code>apply_patch</code>：精确上下文匹配与先备份后提交 <a class="heading-anchor" href="#4-2-apply-patch-%E7%B2%BE%E7%A1%AE%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E6%8F%90%E4%BA%A4" aria-label="链接到本节">#</a></h3>
+<p><code>PatchService.Parsing.cs</code> 用 C# 独立实现了参考 <a href="https://github.com/openai/codex/blob/main/codex-rs/apply-patch/src/parser.rs">OpenAI Codex apply-patch 解析器</a> 的补丁语法（<code>*** Begin Patch</code> / <code>*** End Patch</code>，支持 <code>Add File</code>、<code>Update File</code>、<code>Move to</code>、<code>Delete File</code> 和 <code>*** End of File</code> 锚点）。</p>
+<p>每个 <code>@@</code> 块将删除行与带空格前缀的上下文行组合成预期旧文本，在原文件中按顺序查找唯一精确匹配：未找到或匹配到多处均拒绝修改，要求模型重新读取文件并补充上下文。单批补丁上限 1 MiB、最多 64 个文件操作，每个规范化路径在同一批内只允许出现一次，且禁止一个路径成为另一路径的祖先目录。更新文件时保留原有的 UTF-8 BOM、未修改行的换行符、原文首个换行样式以及 Linux 文件权限位。</p>
+<p>为了在多文件修改失败或逻辑出错时提供可靠的回退基础，<code>PatchService</code> 与 <code>RecoveryStore</code> 共同实现了一套先备份、后写入、再验证终态的提交流程：</p>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">flowchart TB
+    Lock[&quot;获取工作区写锁 Mutations&quot;] --&gt; Parse[&quot;解析补丁并拍摄文件快照 (含设备/文件ID与字节)&quot;]
+    Parse --&gt; Preview[&quot;生成完整 review diff (上限 256 KiB)&quot;]
+    Preview --&gt; Dry{&quot;dry_run = true?&quot;}
+    Dry --&gt;|是| ReturnDry[&quot;返回 diff 与统计，不写入磁盘&quot;]
+    Dry --&gt;|否| Prepare[&quot;RecoveryStore.PrepareAsync: 查配额 -&gt; 写原字节与 manifest -&gt; fsync -&gt; 逐字节回读核验&quot;]
+    Prepare --&gt; Applying[&quot;复核工作区未变化 -&gt; 清单状态更新为 Applying&quot;]
+    Applying --&gt; Stage[&quot;将全部新内容写入 .minimcp-*.tmp 并记录文件身份&quot;]
+    Stage --&gt; Install[&quot;逐文件复核 -&gt; 原文件移至 .bak -&gt; .tmp 移至目标 (进入此阶段不再响应中途取消)&quot;]
+    Install --&gt; Finalize[&quot;VerifyOutcome + RecoveryStore.CompleteAsync 落定 Committed&quot;]
+    Stage -. 异常 .-&gt; Rollback[&quot;逆序回滚 (先核验字节与模式，不覆盖外部并发编辑)&quot;]
+    Install -. 异常 .-&gt; Rollback
+    Rollback --&gt; FinalizeFail[&quot;落定 RolledBack 或 Incomplete，返回 changeId&quot;]
+</code></pre>
+</div>
+<p>这套流程依赖四项具体机制来控制风险：</p>
+<ol>
+<li><strong>备份失败则整批拒写</strong>：在触碰项目文件之前，<code>RecoveryStore.PrepareAsync</code> 会先获取恢复目录锁（Windows 依赖文件独占打开，Linux 使用 <code>flock</code>），检查目录链接与存储配额（最多 1,000 个记录槽位、总计 1 GiB），将原始文件字节与 <code>manifest.json</code> 写入恢复目录、执行 <code>fsync</code> 刷盘并重新打开逐字节回读核验。只要配额已满或校验失败，整批补丁就会被拒绝，程序不会静默删除旧记录，也不会降级为无备份写入。</li>
+<li><strong>全程核对底层文件身份</strong>：除了路径字符串，程序通过 <code>RecoveryFileSystem</code> 读取每个文件的底层身份 <code>RecoveryFileIdentity</code>（设备号与 Linux inode 或 Windows 文件 ID）。从拍摄快照、创建暂存 <code>.tmp</code>、重命名 <code>.bak</code> 到最终清理，只要外部进程在间隙替换了同路径下的文件，身份比对就会失败并立即中止操作，防止误删外部文件。</li>
+<li><strong>进入安装期后屏蔽中途取消</strong>：在预检与暂存阶段，调用方取消会中断流程并清理临时文件；但一旦进入 <code>InstallAllAsync</code> 开始替换目标文件，后续步骤会切换为 <code>CancellationToken.None</code>，保证整批要么全部落位、要么完整回滚，随后的 <code>RecoveryStore.CompleteAsync</code> 同样不受调用方断连影响，使磁盘状态与恢复清单保持一致。</li>
+<li><strong>防覆盖的克制回滚</strong>：如果批量安装中途失败并触发逆序回滚，对已经落位的前序文件，程序会先调用 <code>VerifyInstalledForRollbackAsync</code> 核对当前磁盘字节与权限位是否仍与本次写入完全一致。若外部编辑器在此期间修改了该文件，回滚会停止覆盖，保留磁盘现状与 <code>.bak</code> 备份，并将该条记录终态标记为 <code>Incomplete</code>，交由所有者人工核对。</li>
+</ol>
+<h3 id="4-3-仅限本机管理页触发的显式恢复">4.3 仅限本机管理页触发的显式恢复 <a class="heading-anchor" href="#4-3-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E8%A7%A6%E5%8F%91%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D" aria-label="链接到本节">#</a></h3>
+<p>补丁恢复没有作为 MCP 工具暴露给模型，而是收敛在 Blazor 管理台的 <code>/recovery</code> 页面中（<code>LocalRecoverySession.cs</code> + <code>RecoveryRestoreService.cs</code>）。需要回退修改时，通常说明此前调用产生了非预期结果，由所有者在本机核对完整改动后再确认更为稳妥：</p>
+<ul>
+<li><strong>支持停服维护</strong>：即使 MCP 监听器处于停止状态，管理台仍可通过 <code>LocalRecoverySession.Open</code> 按已保存配置读取恢复目录并执行恢复，无需先开放 MCP 端口。</li>
+<li><strong>单次确认与完整预览</strong>：选中一条 <code>Committed</code> 记录后，服务在持有工作区写锁的前提下，核对当前项目文件与备份哈希；存在外部修改或备份损坏时会列出具体阻塞原因并禁止恢复。无冲突时生成完整未截断的反向 diff（显式转义换行符和控制字符），同时创建一个一次性内存对象 <code>LocalRecoveryPreparation</code>（内部通过 <code>Interlocked.CompareExchange</code> 限制仅能执行一次，不以字符串令牌形式暴露）。</li>
+<li><strong>恢复本身生成新记录</strong>：所有者确认后，恢复服务不会另写一套文件复制逻辑，而是构造对应的反向 <code>PatchPlan</code>，复用 <code>PatchService.CommitRecordedUnderLockAsync</code> 执行写入。因此一次成功的恢复也会生成一条新的恢复记录，必要时可以再次回退。</li>
+</ul>
+<h2 id="5-一次性-bash-跨平台进程清理与并发控制">5 一次性 Bash、跨平台进程清理与并发控制 <a class="heading-anchor" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6" aria-label="链接到本节">#</a></h2>
+<h3 id="5-1-两段式-nul-分帧引导脚本">5.1 两段式 NUL 分帧引导脚本 <a class="heading-anchor" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%88%86%E5%B8%A7%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC" aria-label="链接到本节">#</a></h3>
+<p><code>bash</code> 工具的接口形态参考了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/tool-bash/README.md">DeepSeek Harness tool-bash</a>，每次调用创建全新的非交互 Shell，不延续上一次的工作目录、环境变量或 Shell 函数。</p>
+<p>在 Windows 上做子进程树清理有一个时序问题：.NET 的 <code>Process.Start</code> 无法在进程执行第一条指令前原子性地将其加入 Job Object。如果直接传入用户命令启动 <code>bash -c</code>，在 <code>Process.Start</code> 返回到 <code>AssignProcessToJobObject</code> 完成之间的窗口里，耗时极短的命令可能已经派生出后台子进程甚至提前退出。</p>
+<p><code>BashRunner.cs</code> 与 <code>ProcessGroup.cs</code> 使用两段式引导脚本规避了这个竞争窗口：</p>
+<div class="code-block" data-language="csharp">
+<div class="code-toolbar"><span class="code-language">csharp</span></div>
+<pre><code class="language-csharp">var start = ProcessGroup.CreateShell(bashPath, workspace.ResolveDirectory(workdir),
+    &quot;&quot;&quot;IFS= read -r -d &#x27;&#x27; script || exit 125; exec &quot;$BASH&quot; --noprofile --norc -c &quot;$script&quot; &lt;/dev/null&quot;&quot;&quot;);
+</code></pre>
+</div>
+<p>执行顺序分为四步：</p>
+<ol>
+<li>启动的初始进程不接收用户命令，仅运行上述引导脚本并阻塞在 <code>read -r -d &#x27;&#x27; script</code>，等待从标准输入读取一段以 NUL 结尾的脚本。子进程环境变量按白名单过滤（仅保留 <code>PATH</code>、<code>HOME</code>、临时目录、代理、部分系统目录及 <code>LC_*</code>），避免宿主配置泄漏；Windows 下同时补全 Git Bash 对应的 <code>usr/bin</code> 与 <code>cmd</code> 路径。</li>
+<li><code>Process.Start</code> 返回后，父进程立即启动 <code>stdout</code> 和 <code>stderr</code> 的异步读取任务。Windows 上通过 P/Invoke 创建带 <code>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</code> 标志的 Job Object 并绑定当前进程；Linux 上在启动时已通过 <code>/usr/bin/setsid -- &lt;bash&gt;</code> 将其置于独立会话和进程组中。</li>
+<li>隔离边界建立后，父进程向 <code>StandardInput</code> 写入 <code>command + &#x27;\0&#x27;</code> 并关闭标准输入。引导脚本读入完整命令后执行 <code>exec &quot;$BASH&quot; --noprofile --norc -c &quot;$script&quot; &lt;/dev/null</code>，以同一 PID 原地替换为真正执行用户脚本的 Bash，此时命令读取到的 stdin 已是 EOF。</li>
+<li>无论命令正常退出、触发超时（1–600 秒，默认 30 秒）还是被客户端或宿主取消，外层 <code>finally</code> 都会调用 <code>ProcessGroup.Terminate</code>：Windows 上释放 Job 句柄，由内核终止整个 Job 内的所有进程；Linux 上调用 <code>kill(-process.Id, 9)</code> 终止整个进程组，最后再检查并兜底调用 <code>process.Kill()</code>。像 <code>sleep 300 &amp; exit 0</code> 这类主进程已退出但后台子进程仍持有输出管道的场景，也会在命令结束后一并清理。</li>
+</ol>
+<h3 id="5-2-双流异步排空-实时活动监控与共享写锁">5.2 双流异步排空、实时活动监控与共享写锁 <a class="heading-anchor" href="#5-2-%E5%8F%8C%E6%B5%81%E5%BC%82%E6%AD%A5%E6%8E%92%E7%A9%BA-%E5%AE%9E%E6%97%B6%E6%B4%BB%E5%8A%A8%E7%9B%91%E6%8E%A7%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%86%99%E9%94%81" aria-label="链接到本节">#</a></h3>
+<p><code>stdout</code> 和 <code>stderr</code> 是两条容量有限的独立管道。如果父进程只等待进程退出或顺序读取其中一条流，子进程写满另一条管道缓冲区后就会阻塞，导致双方死锁。<code>BashRunner</code> 使用两个并发的 <code>CaptureAsync</code> 任务同时排空两条流，各自保留前 16,000 个 UTF-16 字符（同样避开切裂代理对），超出部分继续读完并丢弃，仅将 <code>outputTruncated</code> 设为 <code>true</code>。进程终止后，父进程最多等待 5 秒确认两条管道到达 EOF；超时仍未关闭时抛出 <code>TimeoutException</code>，避免请求无限挂起。</p>
+<p>为了让所有者在管理页实时了解当前执行的命令，<code>BashRunner</code> 在进入队列、开始运行和执行结束三个节点都会更新 <code>BashActivity</code>：</p>
+<ul>
+<li>等待项目写锁时，概览页的“当前 Bash 调用”卡片显示“等待执行”和等待秒数；</li>
+<li>拿到锁开始执行后切换为“运行中”并重新计时，默认展开命令文本（各浏览器标签页可独立折叠）；</li>
+<li>结束后移入“最近 Bash 调用”卡片，保留退出码、耗时和完成时间，直到下一次调用替换。命令正文仅存于当前运行实例内存中，服务停止或重启后清空，不会写入历史日志缓存或导出文件。</li>
+</ul>
+<p>并发协调方面，<code>apply_patch</code>、<code>bash</code> 与本机恢复共用 <code>ProjectWorkspace.Mutations</code>（一把 <code>SemaphoreSlim(1, 1)</code> 异步互斥锁），确保补丁写入与命令行脚本串行执行。<code>McpRuntime.DisposeAsync</code> 停服时也会先获取该锁再销毁宿主容器，防止正在落盘的补丁在关闭过程中被中断。<code>read_file</code> 与外部编辑器不参与这把锁，文件一致性由第 4 节的快照与身份复核保障。</p>
+<h2 id="6-管理台状态同步-配置管理与分层验证">6 管理台状态同步、配置管理与分层验证 <a class="heading-anchor" href="#6-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5-%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86%E4%B8%8E%E5%88%86%E5%B1%82%E9%AA%8C%E8%AF%81" aria-label="链接到本节">#</a></h2>
+<h3 id="6-1-多标签页同步与显式重启生效">6.1 多标签页同步与显式重启生效 <a class="heading-anchor" href="#6-1-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%90%8C%E6%AD%A5%E4%B8%8E%E6%98%BE%E5%BC%8F%E9%87%8D%E5%90%AF%E7%94%9F%E6%95%88" aria-label="链接到本节">#</a></h3>
+<p>浏览器端本机控制台需要处理两类典型并发问题：多标签页状态不同步导致旧页面误操作，以及配置并发保存导致相互覆盖。<code>MiniMcp.Web</code> 通过三项约束处理这类场景：</p>
+<ul>
+<li><strong>不可变快照与 <code>DropOldest</code> 广播</strong>：<code>RuntimeController</code> 将运行状态、目标配置、隧道快照、最近 100 条日志环形缓冲聚合在不可变记录 <code>RuntimeSnapshot</code> 中。每个打开的标签页通过 <code>WatchAsync</code> 订阅一个容量为 1、策略为 <code>BoundedChannelFullMode.DropOldest</code> 的 <code>Channel&lt;RuntimeSnapshot&gt;</code>。后台标签页即使渲染变慢也不会积压历史事件，切回前台时直接收到最新完整状态。</li>
+<li><strong>过期 <code>RunId</code> 校验</strong>：每次启动服务都会用 <code>Guid.CreateVersion7()</code> 分配新的 <code>RunId</code>。启动、停止、重启和隧道控制接口都要求前端传回当前页面显示的 <code>displayedRunId</code>，与宿主当前 <code>RunId</code> 不一致时直接忽略，防止旧标签页误停另一页面刚启动的新会话。</li>
+<li><strong>乐观锁配置保存与禁止热更新</strong>：读取 v2 <code>settings.json</code> 时会计算文件原始字节的 SHA-256 作为 <code>SettingsDocument.Revision</code>。保存前先比对磁盘修订，若外部进程或其他标签页已修改该文件，则抛出 <code>ConfigurationConflictException</code> 要求重载。配置保存成功后不会对运行中的会话热生效，而是在概览与设置页展示待生效变更并要求手动点击“重启并应用配置”，避免运行中的根目录、端口或认证模式在半途发生变化。</li>
+</ul>
+<h3 id="6-2-九组协议-故障检查与五套浏览器验收">6.2 九组协议/故障检查与五套浏览器验收 <a class="heading-anchor" href="#6-2-%E4%B9%9D%E7%BB%84%E5%8D%8F%E8%AE%AE-%E6%95%85%E9%9A%9C%E6%A3%80%E6%9F%A5%E4%B8%8E%E4%BA%94%E5%A5%97%E6%B5%8F%E8%A7%88%E5%99%A8%E9%AA%8C%E6%94%B6" aria-label="链接到本节">#</a></h3>
+<p>项目将自动化验证拆为三层，每层覆盖不同的边界条件（运行命令见仓库 <code>tests/README.md</code>）：</p>
+<ol>
+<li><strong>协议与故障注入检查（<code>tests/MiniMcp.ProtocolChecks</code>）</strong>：包含 <code>read_file</code>、<code>bash</code>、<code>configuration</code>、<code>apply_patch</code>、<code>patch_faults</code>、<code>access</code>、<code>tunnel</code>、<code>management</code>、<code>settings_recovery</code> 共 9 组跨平台检查。所有用例都在独立临时目录中创建临时项目与配置，通过官方 MCP SDK 客户端走真实 HTTP 往返（协商 <code>2026-07-28</code>）。其中 <code>patch_faults</code> 利用 <code>PatchService</code> 和 <code>RecoveryStore</code> 内部预留的 <code>checkpoint</code> 注入点，覆盖备份中断、安装中断、回滚前外部文件篡改、最终清单替换失败、恢复目录 1,000 槽位与 1 GiB 配额超限以及链接攻击等故障分支。</li>
+<li><strong>编译期静态分析与格式检查</strong>：工程启用 <code>EnforceCodeStyleInBuild</code>，CI 同时执行 <code>AnalysisModeStyle=Recommended</code> 与 <code>dotnet format style --verify-no-changes --severity warn</code>。</li>
+<li><strong>Windows Chrome 端到端验收（<code>tests/browser-check.ps1</code>）</strong>：驱动真实 Google Chrome 执行 5 套界面场景，覆盖双标签同步与 Bash 实时卡片折叠、受管隧道故障重试、真实端口占用排错、注入清理失败后的残留资源回收、双标签配置冲突以及 360px 窄屏下的完整反向 diff 阅读与确认恢复。</li>
+</ol>
+<h3 id="6-3-排障时的分层定位">6.3 排障时的分层定位 <a class="heading-anchor" href="#6-3-%E6%8E%92%E9%9A%9C%E6%97%B6%E7%9A%84%E5%88%86%E5%B1%82%E5%AE%9A%E4%BD%8D" aria-label="链接到本节">#</a></h3>
+<p>排查问题时，按第 1 节的分层先确认错误由哪一层返回，通常能很快缩小范围：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>域名无法解析或返回 Cloudflare 1033</td>
+<td>DNS 委派、公网 hostname 路由，或本机 <code>cloudflared</code> 连接器是否在线</td>
+</tr>
+<tr>
+<td>502 Bad Gateway</td>
+<td>Tunnel 路由中的 Service URL 端口是否与 <code>settings.json</code> 中的 <code>port</code> 一致，MCP 服务是否已启动</td>
+</tr>
+<tr>
+<td>访问管理页收到 <code>403</code></td>
+<td>是否误将 Cloudflare Tunnel 指向了管理端口（触发 <code>CF-*</code> 头拒止），或使用了非 <code>127.0.0.1</code> 的 <code>Host</code>/<code>Origin</code></td>
+</tr>
+<tr>
+<td><code>/mcp</code> 返回 <code>401</code></td>
+<td>先确认响应来自 Cloudflare 还是本机源站：<code>Local</code> 模式检查 <code>local-mcp-token</code> 与 Bearer 头；<code>CloudflareAccess</code> 模式检查 OAuth 策略、<code>team</code>、<code>audience</code>、本机时钟及 <code>/cdn-cgi/access/certs</code> 连通性</td>
+</tr>
+<tr>
+<td><code>apply_patch</code> 报配额或终态异常</td>
+<td>在管理台 <code>/recovery</code> 或恢复目录查看对应 <code>changeId</code> 的清单状态（<code>Committed</code>、<code>RolledBack</code>、<code>Incomplete</code> 或停留在 <code>Applying</code>），核对磁盘实际内容后再决定清理或恢复</td>
+</tr>
+<tr>
+<td><code>bash</code> 返回非零退出码或超时</td>
+<td><code>IsError=false</code> 仅代表 MCP 工具调用本身正常返回，命令结果需看 <code>exitCode</code>、<code>timedOut</code> 与 <code>stderr</code>；非交互模式不加载 <code>.bashrc</code>，缺少命令时优先检查 <code>PATH</code></td>
+</tr>
+<tr>
+<td>客户端提示 <code>Unknown tool</code></td>
+<td>客户端缓存了旧的工具列表，刷新连接器或开启新对话</td>
+</tr>
+</tbody>
+</table>
+<h2 id="结语">结语 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD" aria-label="链接到本节">#</a></h2>
+<p>MiniMcp 把三个工具做成可长期运行的本机服务，主要工作集中在协议之外的边界控制：通过本机令牌和边缘 JWT 分别验证两类接入请求，通过受管隧道和白名单解析提供脱敏的网络诊断，通过先备份回读再落盘的事务流程与本机确认界面为批量补丁提供回退保障，通过两段式引导脚本与跨平台进程组机制完成一次性 Bash 清理，并借由独立回环端口上的 Blazor 管理台完成状态观测与配置管理。</p>
+<p>阅读源码时，可以从 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/McpRuntime.cs">McpRuntime.cs</a> 和 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Tools/WorkspaceTools.cs">WorkspaceTools.cs</a> 进入主干，随后依次查阅 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Workspace/ProjectWorkspace.cs">ProjectWorkspace.cs</a> 与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Workspace/LinuxFile.cs">LinuxFile.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Patching/PatchService.cs">PatchService.cs</a> 与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Recovery/RecoveryStore.cs">RecoveryStore.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Processes/BashRunner.cs">BashRunner.cs</a> 与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Processes/ProcessGroup.cs">ProcessGroup.cs</a> / <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Runtime/Services/Processes/ManagedTunnel.cs">ManagedTunnel.cs</a>，最后看 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v1.1.0/src/MiniMcp.Web/RuntimeController.cs">RuntimeController.cs</a> 如何将运行时接入多标签页管理界面。</p>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="../Systems/04-toolchain.html">AI 代理如何衔接命令行与专业工具链</a>
+        </li>
+        <li>
+            <a href="../Systems/01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="../Systems/02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="../Android/8gen2.html" rel="prev"><span>← 上一篇</span><strong>小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU</strong></a>
+    <a href="../Linux/ue.html" rel="next"><span>下一篇 →</span><strong>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#1-%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-%E4%B8%89%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E8%A7%A3%E8%80%A6%E7%9A%84%E8%BF%90%E8%A1%8C%E6%97%B6%E5%AE%BF%E4%B8%BB">1 整体架构：三个工具与解耦的运行时宿主</a>
+    <a class="level-3" href="#1-1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%8F%AF%E4%BF%A1%E6%89%A7%E8%A1%8C%E6%A8%A1%E5%9E%8B">1.1 工具面设计与可信执行模型</a>
+    <a class="level-3" href="#1-2-cli-%E4%B8%8E-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E5%85%B1%E4%BA%AB-mcpruntime">1.2 CLI 与 Blazor 管理台共享 McpRuntime</a>
+    <a class="level-2" href="#2-%E7%BD%91%E7%BB%9C%E5%85%A5%E5%8F%A3-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E5%8F%B0%E9%9A%94%E7%A6%BB">2 网络入口、双模鉴权与本机管理台隔离</a>
+    <a class="level-3" href="#2-1-local-%E4%B8%8E-cloudflareaccess-%E4%B8%A4%E7%A7%8D%E8%AE%A4%E8%AF%81%E6%A8%A1%E5%BC%8F">2.1 Local 与 CloudflareAccess 两种认证模式</a>
+    <a class="level-3" href="#2-2-%E5%8F%97%E7%AE%A1-cloudflare-tunnel-%E4%B8%8E%E7%99%BD%E5%90%8D%E5%8D%95%E6%97%A5%E5%BF%97%E8%84%B1%E6%95%8F">2.2 受管 Cloudflare Tunnel 与白名单日志脱敏</a>
+    <a class="level-3" href="#2-3-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%9A%84%E8%AE%BF%E9%97%AE%E9%9A%94%E7%A6%BB">2.3 本机 Blazor 管理台的访问隔离</a>
+    <a class="level-2" href="#3-mcp-%E5%8D%8F%E8%AE%AE%E5%A4%84%E7%90%86-%E4%BB%8E-streamable-http-%E5%88%B0-c-%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8">3 MCP 协议处理：从 Streamable HTTP 到 C# 方法调用</a>
+    <a class="level-3" href="#3-1-http-json-rpc-%E4%B8%8E-mcp-2026-07-28-%E7%9A%84%E5%88%86%E5%B7%A5">3.1 HTTP、JSON-RPC 与 MCP 2026-07-28 的分工</a>
+    <a class="level-3" href="#3-2-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E6%A8%A1%E5%BC%8F%E4%B8%8E%E7%BB%9F%E4%B8%80%E8%B0%83%E7%94%A8%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4%E5%99%A8">3.2 无状态协议模式与统一调用日志过滤器</a>
+    <a class="level-2" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E6%81%A2%E5%A4%8D">4 文件读取、事务化补丁与本机恢复</a>
+    <a class="level-3" href="#4-1-read-file-%E8%B7%AF%E5%BE%84%E6%A0%A1%E9%AA%8C-%E5%8E%9F%E7%94%9F%E6%89%93%E5%BC%80%E4%B8%8E%E7%BC%96%E7%A0%81%E8%BE%B9%E7%95%8C">4.1 read_file：路径校验、原生打开与编码边界</a>
+    <a class="level-3" href="#4-2-apply-patch-%E7%B2%BE%E7%A1%AE%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E6%8F%90%E4%BA%A4">4.2 apply_patch：精确上下文匹配与先备份后提交</a>
+    <a class="level-3" href="#4-3-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E8%A7%A6%E5%8F%91%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D">4.3 仅限本机管理页触发的显式恢复</a>
+    <a class="level-2" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6">5 一次性 Bash、跨平台进程清理与并发控制</a>
+    <a class="level-3" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%88%86%E5%B8%A7%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC">5.1 两段式 NUL 分帧引导脚本</a>
+    <a class="level-3" href="#5-2-%E5%8F%8C%E6%B5%81%E5%BC%82%E6%AD%A5%E6%8E%92%E7%A9%BA-%E5%AE%9E%E6%97%B6%E6%B4%BB%E5%8A%A8%E7%9B%91%E6%8E%A7%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%86%99%E9%94%81">5.2 双流异步排空、实时活动监控与共享写锁</a>
+    <a class="level-2" href="#6-%E7%AE%A1%E7%90%86%E5%8F%B0%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5-%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86%E4%B8%8E%E5%88%86%E5%B1%82%E9%AA%8C%E8%AF%81">6 管理台状态同步、配置管理与分层验证</a>
+    <a class="level-3" href="#6-1-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%90%8C%E6%AD%A5%E4%B8%8E%E6%98%BE%E5%BC%8F%E9%87%8D%E5%90%AF%E7%94%9F%E6%95%88">6.1 多标签页同步与显式重启生效</a>
+    <a class="level-3" href="#6-2-%E4%B9%9D%E7%BB%84%E5%8D%8F%E8%AE%AE-%E6%95%85%E9%9A%9C%E6%A3%80%E6%9F%A5%E4%B8%8E%E4%BA%94%E5%A5%97%E6%B5%8F%E8%A7%88%E5%99%A8%E9%AA%8C%E6%94%B6">6.2 九组协议/故障检查与五套浏览器验收</a>
+    <a class="level-3" href="#6-3-%E6%8E%92%E9%9A%9C%E6%97%B6%E7%9A%84%E5%88%86%E5%B1%82%E5%AE%9A%E4%BD%8D">6.3 排障时的分层定位</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD">结语</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

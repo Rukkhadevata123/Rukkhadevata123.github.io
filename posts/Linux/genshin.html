@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arch Linux 运行原神 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Linux/genshin.html">
+    <meta property="og:title" content="Arch Linux 运行原神">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Linux/genshin.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html" aria-current="page">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html" aria-current="page">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Arch Linux 运行原神</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-4c696e757820e4bdbfe794a8">Linux 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-10-17">2026-10-17</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 20 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed.html">#Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/f7b39b2d1a2a93b8cf8672886a1fc37e53dc78f3f687b29f059bba628ca85333.html">#Proton</a></li>
+            <li><a class="tag-chip" href="../../tags/d1597c51ed6c8992305a1d61dfeae1bcf8e8d36f015229cf01a1a0d3d1202fde.html">#原神</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E7%9B%AE%E5%BD%95">环境与目录</a>
+    <a class="level-2" href="#%E5%A4%8D%E5%88%B6%E6%B8%B8%E6%88%8F%E5%88%B0-xfs">复制游戏到 XFS</a>
+    <a class="level-2" href="#%E4%B8%8B%E8%BD%BD%E5%B9%B6%E8%A7%A3%E5%8E%8B-dwproton">下载并解压 DWProton</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-mangohud">配置 MangoHud</a>
+    <a class="level-2" href="#%E6%99%AE%E9%80%9A%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC">普通启动脚本</a>
+    <a class="level-3" href="#%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F">启动方式</a>
+    <a class="level-3" href="#%E5%85%B3%E9%94%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">关键环境变量</a>
+    <a class="level-3" href="#%E5%88%87%E6%8D%A2-wayland-xwayland">切换 Wayland / XWayland</a>
+    <a class="level-3" href="#%E5%8F%AF%E9%80%89-hdr">可选 HDR</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-rust-%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E7%8E%AF%E5%A2%83">配置 Rust 交叉编译环境</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E5%B7%A5%E5%85%B7">安装工具</a>
+    <a class="level-3" href="#%E5%87%86%E5%A4%87%E6%BA%90%E7%A0%81">准备源码</a>
+    <a class="level-3" href="#%E5%B9%B2%E5%87%80%E6%9E%84%E5%BB%BA-exe-%E5%92%8C-dll">干净构建 EXE 和 DLL</a>
+    <a class="level-2" href="#%E9%83%A8%E7%BD%B2%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7">部署补充工具</a>
+    <a class="level-3" href="#config-ini">config.ini</a>
+    <a class="level-2" href="#%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC">补充工具启动脚本</a>
+    <a class="level-2" href="#%E6%97%A5%E5%BF%97%E4%B8%8E%E5%90%8E%E7%BB%AD%E7%BB%B4%E6%8A%A4">日志与后续维护</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><p>DWProton 直接通过自身的 <code>proton</code> 脚本启动游戏。普通入口支持游戏和官方启动器；补充工具入口先运行 <code>gi-toolkit-ng.exe</code>，再由它启动游戏并加载 <code>hutao_minhook_ng.dll</code>。两者共用同一个 Wine prefix。</p>
+<aside class="custom-container tip">
+<p class="custom-container-title">参考</p>
+<ul>
+<li><a href="https://github.com/dawn-winery/dwproton-mirror">DWProton 镜像仓库</a></li>
+<li><a href="https://github.com/dawn-winery/dwproton-mirror/releases/tag/dwproton-11.0-14">DWProton 11.0-14 发布页</a></li>
+<li><a href="https://github.com/flightlessmango/MangoHud">MangoHud</a></li>
+<li><a href="https://github.com/rust-cross/cargo-xwin/blob/v0.23.1/README.md">cargo-xwin 0.23.1</a></li>
+<li><a href="https://github.com/Rukkhadevata123/hutao-minhook-ng">hutao-minhook-ng</a></li>
+<li><a href="https://github.com/Rukkhadevata123/gi-toolkit-ng">gi-toolkit-ng</a></li>
+<li><a href="https://github.com/MoYingJi/Hyps">Hyps</a></li>
+</ul>
+</aside>
+<h2 id="环境与目录">环境与目录 <a class="heading-anchor" href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E7%9B%AE%E5%BD%95" aria-label="链接到本节">#</a></h2>
+<p>本文记录时的主要版本：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>本机版本或设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>桌面</td>
+<td>KDE Plasma 6.8，Wayland 会话</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>NVIDIA GeForce RTX 4050 Laptop GPU</td>
+</tr>
+<tr>
+<td>NVIDIA 驱动</td>
+<td><code>615.78.08-1</code></td>
+</tr>
+<tr>
+<td>游戏所在文件系统</td>
+<td>XFS</td>
+</tr>
+<tr>
+<td>DWProton</td>
+<td><code>dwproton-11.0-14</code></td>
+</tr>
+<tr>
+<td>MangoHud</td>
+<td><code>0.8.4-1</code></td>
+</tr>
+<tr>
+<td>Rust / Cargo</td>
+<td>rustup stable，<code>1.99.1</code></td>
+</tr>
+<tr>
+<td>cargo-xwin</td>
+<td>AUR <code>cargo-xwin 0.23.1-1</code>，通过 yay 安装</td>
+</tr>
+<tr>
+<td>Clang / LLVM</td>
+<td><code>23.1.3-2</code></td>
+</tr>
+<tr>
+<td>Windows 编译目标</td>
+<td><code>x86_64-pc-windows-msvc</code></td>
+</tr>
+</tbody>
+</table>
+<p>最终目录布局：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">~/.local/opt/dwproton-11.0-14/          # DWProton 解压目录
+~/.local/bin/genshin-bilibili          # 普通启动脚本
+~/.local/bin/genshin-bilibili-hutao    # 补充工具启动脚本
+~/.config/MangoHud/MangoHud.conf       # MangoHud 配置
+
+~/Games/
+├── genshin-bilibili/
+│   ├── launcher.exe
+│   └── games/Genshin Impact Game/YuanShen.exe
+├── genshin-bilibili-hutao/
+│   ├── gi-toolkit-ng.exe
+│   ├── hutao_minhook_ng.dll
+│   ├── config.ini
+│   └── offset.ini                    # 运行后生成的偏移缓存
+└── compatdata/genshin-bilibili-direct/
+    ├── pfx/                          # 实际的 Wine prefix
+    └── steam-client/                 # 提供给 Proton 的客户端路径
+
+~/hutao-minhook-ng/                   # DLL 源码
+~/gi-toolkit-ng/                      # EXE 源码
+~/.cache/gi-windows-build.XXXXXX/      # 每次独立的构建目录
+</code></pre>
+</div>
+<p>以下默认 NVIDIA 驱动和 Vulkan 已经可用。游戏文件和 prefix 都放在 Linux 文件系统中。</p>
+<h2 id="复制游戏到-xfs">复制游戏到 XFS <a class="heading-anchor" href="#%E5%A4%8D%E5%88%B6%E6%B8%B8%E6%88%8F%E5%88%B0-xfs" aria-label="链接到本节">#</a></h2>
+<p>安装复制、下载、监测工具和 NTSync 自动加载配置。DWProton 的启动脚本还需要 Python：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo pacman -Syu --needed rsync curl python mangohud ntsync-autoload
+
+mkdir -p &quot;$HOME/Games/genshin-bilibili&quot;
+findmnt -T &quot;$HOME/Games&quot; -o TARGET,SOURCE,FSTYPE
+df -h &quot;$HOME/Games&quot;
+</code></pre>
+</div>
+<p><a href="https://archlinux.org/packages/extra/any/ntsync-autoload/"><code>ntsync-autoload</code></a> 用于开机自动加载 <code>ntsync</code> 内核模块，供支持 NTSync 的 Wine / Proton 使用。安装后重启即可；当前会话也可以先执行 <code>sudo modprobe ntsync</code> 加载。</p>
+<p>确认目标文件系统是 XFS，剩余空间足够，然后复制整个 B 服安装目录：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">rsync -rt --partial --info=progress2 \
+  &#x27;/run/media/yoimiya/新加卷/Program Files/Genshin Impact bilibili/&#x27; \
+  &quot;$HOME/Games/genshin-bilibili/&quot;
+</code></pre>
+</div>
+<p>源目录末尾的 <code>/</code> 表示复制目录里面的内容，因此复制完成后 <code>launcher.exe</code> 直接位于 <code>~/Games/genshin-bilibili/</code> 下。</p>
+<p><code>-r</code> 递归复制，<code>-t</code> 保留修改时间，<code>--partial</code> 保留未完成的文件，<code>--info=progress2</code> 显示整体进度。同一条命令可以重跑，大小和修改时间一致的文件会被跳过；目标目录中额外生成的文件会保留。</p>
+<p>检查两个入口：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">ls -l &quot;$HOME/Games/genshin-bilibili/launcher.exe&quot;
+ls -l &quot;$HOME/Games/genshin-bilibili/games/Genshin Impact Game/YuanShen.exe&quot;
+</code></pre>
+</div>
+<h2 id="下载并解压-dwproton">下载并解压 DWProton <a class="heading-anchor" href="#%E4%B8%8B%E8%BD%BD%E5%B9%B6%E8%A7%A3%E5%8E%8B-dwproton" aria-label="链接到本节">#</a></h2>
+<p>这里固定使用本机验证过的 <code>11.0-14</code>，下载官方镜像仓库的 x86_64 压缩包：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/Downloads&quot; &quot;$HOME/.local/opt/dwproton-11.0-14&quot;
+
+curl -fL \
+  &#x27;https://github.com/dawn-winery/dwproton-mirror/releases/download/dwproton-11.0-14/dwproton-11.0-14-x86_64.tar.xz&#x27; \
+  -o &quot;$HOME/Downloads/dwproton-11.0-14-x86_64.tar.xz&quot;
+
+tar -xJf &quot;$HOME/Downloads/dwproton-11.0-14-x86_64.tar.xz&quot; \
+  -C &quot;$HOME/.local/opt/dwproton-11.0-14&quot; \
+  --strip-components=1
+
+test -x &quot;$HOME/.local/opt/dwproton-11.0-14/proton&quot;
+</code></pre>
+</div>
+<p>压缩包本身带有一层 <code>dwproton-11.0-14-x86_64/</code>，所以解压时使用 <code>--strip-components=1</code>。最后的入口应当是 <code>~/.local/opt/dwproton-11.0-14/proton</code>。</p>
+<p>DWProton 包含配套的 Wine、DXVK 和游戏修复。这里调用包内的 <code>proton</code>，由它完成 prefix 初始化和运行环境配置。</p>
+<h2 id="配置-mangohud">配置 MangoHud <a class="heading-anchor" href="#%E9%85%8D%E7%BD%AE-mangohud" aria-label="链接到本节">#</a></h2>
+<p>写入当前使用的配置：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/.config/MangoHud&quot;
+cat &gt; &quot;$HOME/.config/MangoHud/MangoHud.conf&quot; &lt;&lt;&#x27;MANGOHUD_CONF&#x27;
+# Default overlay for games launched with MANGOHUD=1.
+position=top-left
+font_size=22
+background_alpha=0.4
+
+# Frame rate and frame time.
+fps
+frametime
+frame_timing
+
+# CPU/GPU load, temperatures, and GPU power.
+cpu_stats
+cpu_temp
+gpu_stats
+gpu_temp
+gpu_power
+
+# Memory usage and rendering backend.
+vram
+ram
+engine_version
+
+# Right Shift + F12: show/hide. Left Shift + F4: reload config.
+toggle_hud=Shift_R+F12
+reload_cfg=Shift_L+F4
+MANGOHUD_CONF
+</code></pre>
+</div>
+<p>覆盖层显示帧率、帧时间曲线、CPU/GPU 使用率和温度、GPU 功耗、内存与显存占用。快捷键如下：</p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>右 Shift + F12</td>
+<td>显示或隐藏覆盖层</td>
+</tr>
+<tr>
+<td>左 Shift + F4</td>
+<td>重新载入配置</td>
+</tr>
+</tbody>
+</table>
+<p>后面的脚本默认导出 <code>MANGOHUD=1</code>，通过 Vulkan 层启用 MangoHud。需要临时关闭时，在启动命令前设置 <code>MANGOHUD=0</code>。</p>
+<h2 id="普通启动脚本">普通启动脚本 <a class="heading-anchor" href="#%E6%99%AE%E9%80%9A%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC" aria-label="链接到本节">#</a></h2>
+<p>创建 <code>~/.local/bin/genshin-bilibili</code>。这份脚本默认启动游戏，也可以选择官方启动器；显示后端默认为 XWayland，通过 <code>PROTON_ENABLE_WAYLAND=1</code> 可以切换到原生 Wayland。游戏模式另外提供可选 HDR 开关。</p>
+<details class="custom-container details">
+<summary>完整脚本</summary>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/.local/bin&quot;
+cat &gt; &quot;$HOME/.local/bin/genshin-bilibili&quot; &lt;&lt;&#x27;GENSHIN_SCRIPT&#x27;
+#!/usr/bin/env bash
+set -euo pipefail
+
+dwproton_dir=&quot;${DWPROTON_DIR:-$HOME/.local/opt/dwproton-11.0-14}&quot;
+game_exe=&quot;$HOME/Games/genshin-bilibili/games/Genshin Impact Game/YuanShen.exe&quot;
+launcher_exe=&quot;$HOME/Games/genshin-bilibili/launcher.exe&quot;
+enable_wayland=&quot;${PROTON_ENABLE_WAYLAND:-0}&quot;
+# Enable with GENSHIN_HDR=1, or change the default below to 1.
+# This shell-local setting applies only when launching the game directly.
+enable_hdr=&quot;${GENSHIN_HDR:-0}&quot;
+compat_dir=&quot;$HOME/Games/compatdata/genshin-bilibili-direct&quot;
+log_dir=&quot;${XDG_STATE_HOME:-$HOME/.local/state}/dwproton&quot;
+
+launch_exe=&quot;$game_exe&quot;
+launch_mode=game
+case &quot;${1:-}&quot; in
+    --launcher)
+        launch_exe=&quot;$launcher_exe&quot;
+        launch_mode=launcher
+        shift
+        ;;
+    --game)
+        shift
+        ;;
+    -h|--help)
+        printf &#x27;Usage: %s [--game|--launcher] [arguments...]\n&#x27; &quot;${0##*/}&quot;
+        printf &#x27;Defaults to launching YuanShen.exe. Remaining arguments go to the selected executable.\n&#x27;
+        printf &#x27;GENSHIN_HDR=1 enables game HDR and native Wayland in game mode only.\n&#x27;
+        printf &#x27;PROTON_ENABLE_WAYLAND=1 enables native Wayland for game or launcher; defaults to 0 (XWayland).\n&#x27;
+        exit 0
+        ;;
+    --)
+        shift
+        ;;
+esac
+
+if [[ &quot;$launch_mode&quot; == game &amp;&amp; &quot;$enable_hdr&quot; != 0 &amp;&amp; &quot;$enable_hdr&quot; != 1 ]]; then
+    printf &#x27;GENSHIN_HDR must be 0 or 1.\n&#x27; &gt;&amp;2
+    exit 2
+fi
+
+# Resolve the backend once. Game HDR takes precedence over the display switch.
+if [[ &quot;$enable_wayland&quot; != 0 &amp;&amp; &quot;$enable_wayland&quot; != 1 ]]; then
+    printf &#x27;PROTON_ENABLE_WAYLAND must be 0 or 1.\n&#x27; &gt;&amp;2
+    exit 2
+fi
+if [[ &quot;$launch_mode&quot; == game &amp;&amp; &quot;$enable_hdr&quot; == 1 ]]; then
+    enable_wayland=1
+fi
+case &quot;$enable_wayland&quot; in
+    0)
+        graphics_driver=x11
+        ;;
+    1)
+        graphics_driver=wayland
+        if [[ -z &quot;${WAYLAND_DISPLAY:-}&quot; ]]; then
+            printf &#x27;Native Wayland requires WAYLAND_DISPLAY in the current session.\n&#x27; &gt;&amp;2
+            exit 2
+        fi
+        ;;
+esac
+
+if [[ ! -x &quot;$dwproton_dir/proton&quot; ]]; then
+    printf &#x27;DWProton launcher not found: %s\n&#x27; &quot;$dwproton_dir/proton&quot; &gt;&amp;2
+    exit 1
+fi
+if [[ ! -f &quot;$launch_exe&quot; ]]; then
+    printf &#x27;Executable not found: %s\n&#x27; &quot;$launch_exe&quot; &gt;&amp;2
+    exit 1
+fi
+
+mkdir -p &quot;$compat_dir/steam-client&quot; &quot;$log_dir&quot;
+cd &quot;${launch_exe%/*}&quot;
+
+# Proton creates the actual Wine prefix under &quot;$compat_dir/pfx&quot;.
+export STEAM_COMPAT_DATA_PATH=&quot;$compat_dir&quot;
+# Proton expects a client path even when no Steam client is installed.
+export STEAM_COMPAT_CLIENT_INSTALL_PATH=&quot;$compat_dir/steam-client&quot;
+export STEAM_COMPAT_INSTALL_PATH=&quot;${launch_exe%/*}&quot;
+export SteamAppId=0
+export SteamGameId=0
+
+# These select DWProton&#x27;s bundled Genshin fixes and steam.exe compatibility stub.
+# Setting UMU_ID does not invoke or require umu-launcher.
+export UMU_ID=umu-genshin
+export STORE=none
+export UMU_USE_STEAM=1
+
+# Use Wine&#x27;s new WoW64 mode to avoid the traditional 32-bit Unix Wine loader.
+export PROTON_USE_WOW64=1
+# Export one consistent backend and clear the alternate Proton switch.
+export PROTON_ENABLE_WAYLAND=&quot;$enable_wayland&quot;
+unset PROTON_USE_WAYLAND
+export WINE_GRAPHICS_DRIVER=&quot;$graphics_driver&quot;
+# Disable the optional automatic FSR4 DLL download for this game.
+export PROTON_FSR4_UPGRADE=0
+
+# Request NVIDIA PRIME render offload for this game.
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+export MANGOHUD=&quot;${MANGOHUD:-1}&quot;
+export PROTON_LOG=&quot;${PROTON_LOG:-1}&quot;
+export PROTON_LOG_DIR=&quot;$log_dir&quot;
+
+if [[ &quot;$launch_mode&quot; == game ]]; then
+    # Match hutao-minhook-ng/src/hdr.rs in this game&#x27;s prefix. Using `run`
+    # also initializes a fresh prefix before writing the registry value.
+    PROTON_LOG=0 MANGOHUD=0 &quot;$dwproton_dir/proton&quot; run reg.exe add \
+        &#x27;HKCU\Software\miHoYo\原神&#x27; \
+        /v WINDOWS_HDR_ON_h3132281285 /t REG_DWORD /d &quot;$enable_hdr&quot; /f
+
+    if [[ &quot;$enable_hdr&quot; == 1 ]]; then
+        export DXVK_HDR=1
+    fi
+fi
+
+&quot;$dwproton_dir/proton&quot; waitforexitandrun &quot;$launch_exe&quot; &quot;$@&quot; \
+    2&gt;&amp;1 | tee &quot;$log_dir/genshin-direct-launch.log&quot;
+GENSHIN_SCRIPT
+chmod +x &quot;$HOME/.local/bin/genshin-bilibili&quot;
+bash -n &quot;$HOME/.local/bin/genshin-bilibili&quot;
+</code></pre>
+</div>
+</details>
+<p>把下面一行加入 <code>~/.zshrc</code>，并在当前终端执行一次，以便直接使用命令名：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">export PATH=&quot;$HOME/.local/bin:$PATH&quot;
+</code></pre>
+</div>
+<h3 id="启动方式">启动方式 <a class="heading-anchor" href="#%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 默认直接启动 YuanShen.exe
+genshin-bilibili
+
+# 显式启动游戏
+genshin-bilibili --game
+
+# 启动官方 B 服启动器，用于更新等操作
+genshin-bilibili --launcher
+
+# 日常游玩时关闭 Proton 详细日志
+PROTON_LOG=0 genshin-bilibili --game
+
+# 临时关闭 MangoHud
+MANGOHUD=0 genshin-bilibili --game
+</code></pre>
+</div>
+<h3 id="关键环境变量">关键环境变量 <a class="heading-anchor" href="#%E5%85%B3%E9%94%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STEAM_COMPAT_DATA_PATH</code></td>
+<td>指向 compatdata 目录，实际 prefix 位于它下面的 <code>pfx/</code></td>
+</tr>
+<tr>
+<td><code>STEAM_COMPAT_CLIENT_INSTALL_PATH</code></td>
+<td>给 Proton 提供客户端路径；本例使用独立的 <code>steam-client/</code> 目录</td>
+</tr>
+<tr>
+<td><code>SteamAppId=0</code>、<code>SteamGameId=0</code></td>
+<td>为直接启动提供固定标识，Proton 日志相应命名为 <code>steam-0.log</code></td>
+</tr>
+<tr>
+<td><code>UMU_ID=umu-genshin</code></td>
+<td>选择 DWProton 内置的原神修复</td>
+</tr>
+<tr>
+<td><code>UMU_USE_STEAM=1</code></td>
+<td>使用 DWProton 包内的 <code>steam.exe</code> 兼容入口</td>
+</tr>
+<tr>
+<td><code>PROTON_USE_WOW64=1</code></td>
+<td>使用 Wine 新 WoW64 模式，避免依赖传统的 32 位 Unix Wine 加载器</td>
+</tr>
+<tr>
+<td><code>PROTON_ENABLE_WAYLAND=0/1</code></td>
+<td>默认为 <code>0</code>（XWayland），设为 <code>1</code> 时选择原生 Wayland；脚本据此统一设置 <code>WINE_GRAPHICS_DRIVER</code></td>
+</tr>
+<tr>
+<td><code>PROTON_FSR4_UPGRADE=0</code></td>
+<td>关闭这个游戏不需要的 FSR4 DLL 自动下载</td>
+</tr>
+<tr>
+<td><code>__NV_PRIME_RENDER_OFFLOAD=1</code></td>
+<td>请求 NVIDIA PRIME 渲染卸载</td>
+</tr>
+<tr>
+<td><code>__GLX_VENDOR_LIBRARY_NAME=nvidia</code></td>
+<td>为 GLX 选择 NVIDIA 实现</td>
+</tr>
+<tr>
+<td><code>MANGOHUD=1</code></td>
+<td>启用 MangoHud</td>
+</tr>
+<tr>
+<td><code>PROTON_LOG=1</code></td>
+<td>输出 Proton 详细日志，排查完成后可以设为 <code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p>这些 <code>UMU_*</code> 变量用于选择 DWProton 的兼容行为，脚本本身没有调用 <code>umu-run</code>。其中 <code>steam.exe</code> 是 DWProton 提供的兼容程序，启动过程不需要安装 Steam 客户端。</p>
+<h3 id="切换-wayland-xwayland">切换 Wayland / XWayland <a class="heading-anchor" href="#%E5%88%87%E6%8D%A2-wayland-xwayland" aria-label="链接到本节">#</a></h3>
+<p>本机测试中，Wine 原生 Wayland 出现过鼠标光标显示异常，官方启动器也无法正常打开，因此两个脚本默认使用 XWayland。后续关注 Wine / DWProton 的更新时，可以通过同一个环境变量切换后端，分别测试游戏和启动器：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 使用相同的 SDR 设置对比普通游戏入口
+GENSHIN_HDR=0 PROTON_ENABLE_WAYLAND=0 genshin-bilibili --game
+GENSHIN_HDR=0 PROTON_ENABLE_WAYLAND=1 genshin-bilibili --game
+
+# 分别测试官方启动器
+PROTON_ENABLE_WAYLAND=0 genshin-bilibili --launcher
+PROTON_ENABLE_WAYLAND=1 genshin-bilibili --launcher
+</code></pre>
+</div>
+<p><code>PROTON_ENABLE_WAYLAND</code> 接受 <code>0</code> 或 <code>1</code>。脚本先确定最终后端，再一次性导出这个变量和对应的 <code>WINE_GRAPHICS_DRIVER=x11/wayland</code>；继承的 <code>PROTON_USE_WAYLAND</code> 会被清除，避免两个开关互相影响。选择原生 Wayland 时，当前会话需要提供 <code>WAYLAND_DISPLAY</code>，缺少时脚本会直接报错。</p>
+<p>对比时先退出上一轮游戏，保持 DWProton 版本、游戏画面设置和 HDR 状态一致。补充工具入口的切换命令见后文。</p>
+<h3 id="可选-hdr">可选 HDR <a class="heading-anchor" href="#%E5%8F%AF%E9%80%89-hdr" aria-label="链接到本节">#</a></h3>
+<p>需要尝试 HDR 时，先自行在 KDE 显示设置中开启 HDR，再执行：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">GENSHIN_HDR=1 genshin-bilibili --game
+</code></pre>
+</div>
+<p>游戏模式会在同一个 prefix 中设置以下注册表值，并启用 <code>DXVK_HDR=1</code>。<code>GENSHIN_HDR=1</code> 的游戏模式优先选择原生 Wayland，即使同时指定了 <code>PROTON_ENABLE_WAYLAND=0</code>：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">HKCU\Software\miHoYo\原神
+WINDOWS_HDR_ON_h3132281285 = REG_DWORD 1
+</code></pre>
+</div>
+<p>默认游戏模式会把这个注册表值写回 <code>0</code>。<code>--launcher</code> 根据 <code>PROTON_ENABLE_WAYLAND</code> 选择显示后端，并且不执行上述注册表修改；<code>GENSHIN_HDR</code> 对启动器模式不生效。KDE 自身的 HDR 开关由用户管理。</p>
+<p>当前 DWProton 基于的 CachyOS 上游已将旧的 <code>PROTON_ENABLE_HDR</code> 替换为 <code>DXVK_HDR</code>。<a href="https://github.com/CachyOS/proton-cachyos#retired-environment-variables">上游说明</a></p>
+<h2 id="配置-rust-交叉编译环境">配置 Rust 交叉编译环境 <a class="heading-anchor" href="#%E9%85%8D%E7%BD%AE-rust-%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E7%8E%AF%E5%A2%83" aria-label="链接到本节">#</a></h2>
+<p>两个补充项目分别生成：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>产物</th>
+<th>记录时的提交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hutao-minhook-ng</code></td>
+<td><code>hutao_minhook_ng.dll</code></td>
+<td><code>e470ec5</code></td>
+</tr>
+<tr>
+<td><code>gi-toolkit-ng</code></td>
+<td><code>gi-toolkit-ng.exe</code></td>
+<td><code>5aa22ad</code></td>
+</tr>
+</tbody>
+</table>
+<p>DLL 通过 <code>cc</code> crate 编译 <code>src/hutao_seh_stub.c</code>，里面使用 Windows 的 <code>__try / __except</code> 结构化异常处理。两个项目统一使用 <code>x86_64-pc-windows-msvc</code> 目标和 <code>clang-cl</code>。</p>
+<h3 id="安装工具">安装工具 <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85%E5%B7%A5%E5%85%B7" aria-label="链接到本节">#</a></h3>
+<p>使用 pacman 安装 rustup 和 Clang：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo pacman -S --needed rustup clang
+
+rustup set profile minimal
+rustup default stable
+rustup target add x86_64-pc-windows-msvc
+</code></pre>
+</div>
+<p><code>cargo-xwin</code> 则通过 yay 安装 AUR 包，由 pacman 管理 <code>/usr/bin/cargo-xwin</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">yay -S cargo-xwin
+</code></pre>
+</div>
+<p>本机需要的工具分工如下：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rustup</td>
+<td>安装 Rust/Cargo 和匹配的 Windows Rust 标准库</td>
+</tr>
+<tr>
+<td>clang</td>
+<td>提供 <code>clang-cl</code>，编译 DLL 中的 C 代码</td>
+</tr>
+<tr>
+<td>llvm</td>
+<td>提供 <code>llvm-lib</code> 等工具；当前 Arch 的 clang 会自动依赖安装</td>
+</tr>
+<tr>
+<td>Rust 自带的 <code>rust-lld</code></td>
+<td>cargo-xwin 找不到系统 <code>lld-link</code> 时使用的链接器</td>
+</tr>
+<tr>
+<td>cargo-xwin</td>
+<td>下载并缓存微软 SDK/CRT，配置头文件、库路径、C 编译器和链接参数</td>
+</tr>
+</tbody>
+</table>
+<p>Rust 的 Windows 标准库和微软 C 运行库是两套不同组件，分别由 rustup 与 cargo-xwin 准备。<a href="https://github.com/rust-cross/cargo-xwin/blob/v0.23.1/src/compiler/common.rs#L86-L175">cargo-xwin 的工具替代实现</a></p>
+<p>检查环境：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">rustc -V
+cargo -V
+rustup target list --installed
+cargo xwin --version
+command -v clang-cl llvm-lib
+test -x &quot;$(rustc +stable --print target-libdir)/../bin/rust-lld&quot;
+</code></pre>
+</div>
+<h3 id="准备源码">准备源码 <a class="heading-anchor" href="#%E5%87%86%E5%A4%87%E6%BA%90%E7%A0%81" aria-label="链接到本节">#</a></h3>
+<p>本机已经有 <code>~/hutao-minhook-ng</code> 和 <code>~/gi-toolkit-ng</code>。在新机器上可以先克隆：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">git clone https://github.com/Rukkhadevata123/hutao-minhook-ng.git &quot;$HOME/hutao-minhook-ng&quot;
+git clone https://github.com/Rukkhadevata123/gi-toolkit-ng.git &quot;$HOME/gi-toolkit-ng&quot;
+</code></pre>
+</div>
+<p>下面的编译命令保留两个仓库已有的 <code>Cargo.lock</code>，使用 <code>--locked</code> 固定依赖解析结果。</p>
+<h3 id="干净构建-exe-和-dll">干净构建 EXE 和 DLL <a class="heading-anchor" href="#%E5%B9%B2%E5%87%80%E6%9E%84%E5%BB%BA-exe-%E5%92%8C-dll" aria-label="链接到本节">#</a></h3>
+<p>整段可以直接在 zsh 中执行，实际构建在独立 Bash 子进程中进行。每次创建全新的 target 目录，中间产物放在 <code>~/.cache</code>，最终产物集中到本次构建的 <code>dist/</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">bash &lt;&lt;&#x27;BUILD&#x27;
+set -euo pipefail
+
+mkdir -p &quot;$HOME/.cache&quot;
+build_root=&quot;$(mktemp -d &quot;$HOME/.cache/gi-windows-build.XXXXXX&quot;)&quot;
+
+export XWIN_ARCH=x86_64
+export XWIN_CROSS_COMPILER=clang-cl
+export RUSTFLAGS=&quot;-C target-feature=+crt-static&quot;
+
+for project_name in hutao-minhook-ng gi-toolkit-ng; do
+    cargo +stable xwin build \
+        --manifest-path &quot;$HOME/$project_name/Cargo.toml&quot; \
+        --target x86_64-pc-windows-msvc \
+        --target-dir &quot;$build_root/$project_name&quot; \
+        --release --locked
+done
+
+out_dir=&quot;$build_root/dist&quot;
+mkdir -p &quot;$out_dir&quot;
+
+cp &quot;$build_root/hutao-minhook-ng/x86_64-pc-windows-msvc/release/hutao_minhook_ng.dll&quot; &quot;$out_dir/&quot;
+cp &quot;$build_root/gi-toolkit-ng/x86_64-pc-windows-msvc/release/gi-toolkit-ng.exe&quot; &quot;$out_dir/&quot;
+cp &quot;$HOME/hutao-minhook-ng/config.ini&quot; &quot;$out_dir/&quot;
+
+file &quot;$out_dir/gi-toolkit-ng.exe&quot; &quot;$out_dir/hutao_minhook_ng.dll&quot;
+printf &#x27;\n输出目录：%s\n&#x27; &quot;$out_dir&quot;
+BUILD
+</code></pre>
+</div>
+<p><code>XWIN_ARCH=x86_64</code> 让 cargo-xwin 只准备需要的架构。<code>+crt-static</code> 请求静态链接 C 运行库，cargo-xwin 会补充对应的 UCRT 链接参数。首次构建需要联网下载微软 SDK/CRT 和尚未缓存的 Rust 依赖。</p>
+<p>本次成功构建的输出目录是：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">/home/yoimiya/.cache/gi-windows-build.okMtj6/dist
+</code></pre>
+</div>
+<p><code>file</code> 确认两个产物均为 <code>PE32+</code>、<code>x86-64</code>，分别是 GUI EXE 和 DLL。导入表中没有 <code>vcruntime140.dll</code>、<code>msvcp140.dll</code> 或 <code>ucrtbase.dll</code>，符合本次静态 CRT 配置的预期。</p>
+<h2 id="部署补充工具">部署补充工具 <a class="heading-anchor" href="#%E9%83%A8%E7%BD%B2%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7" aria-label="链接到本节">#</a></h2>
+<p>把本次构建打印出的 <code>dist</code> 复制到游戏目录旁边。下面使用本次实际产物路径，重新构建后应替换 <code>source_dir</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">source_dir=&quot;$HOME/.cache/gi-windows-build.okMtj6/dist&quot;
+toolkit_dir=&quot;$HOME/Games/genshin-bilibili-hutao&quot;
+
+mkdir -p &quot;$toolkit_dir&quot;
+cp -a &quot;$source_dir/.&quot; &quot;$toolkit_dir/&quot;
+</code></pre>
+</div>
+<p>这是首次部署的复制方式。后续只更新 EXE/DLL 时，单独复制这两个文件，可以保留已经修改的 <code>config.ini</code> 和运行时生成的 <code>offset.ini</code>。</p>
+<h3 id="config-ini">config.ini <a class="heading-anchor" href="#config-ini" aria-label="链接到本节">#</a></h3>
+<p><code>gi-toolkit-ng.exe</code> 从自身所在目录读取 <code>config.ini</code>，并在同目录查找 <code>hutao_minhook_ng.dll</code>。因此三个文件需要放在一起。</p>
+<p>游戏路径要写成 Wine 能识别的 Windows 路径。本机 prefix 的 <code>dosdevices/z:</code> 指向 <code>/</code>，所以 Linux 中的 <code>/home/yoimiya/...</code> 对应 <code>Z:\home\yoimiya\...</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">readlink &quot;$HOME/Games/compatdata/genshin-bilibili-direct/pfx/dosdevices/z:&quot;
+</code></pre>
+</div>
+<p>当前使用的配置如下。这个代码块会写入补充工具目录中的配置文件：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">cat &gt; &quot;$HOME/Games/genshin-bilibili-hutao/config.ini&quot; &lt;&lt;&#x27;HUTAO_CONF&#x27;
+[Settings]
+GamePath=Z:\home\yoimiya\Games\genshin-bilibili\games\Genshin Impact Game\YuanShen.exe
+
+EnableFPSUnlock=1
+
+TargetFPS=120
+
+EnableFOVModify=1
+
+TargetFOV=60.0
+
+; 1 = set the current user&#x27;s Genshin Impact HDR registry value on each DLL injection.
+EnableHDR=0
+
+UseTouchScreen=0
+
+; 1 = only register enabled features at startup.
+DisableHotReload=0
+
+; 1 = log hook setup and runtime debug events.
+DebugMode=0
+
+; Temporary probe hooks. Requires DebugMode=1.
+ProbeMode=0
+
+[Visuals]
+RemoveFog=0
+
+RemoveBlur=0
+
+RemoveDiveMosaic=0
+
+HideQuestBanner=0
+
+HideUID=0
+
+DisableEventCameraMove=0
+
+DisableShowDamageText=0
+
+[Features]
+RedirectCrafting=1
+
+RemoveTeamAnimation=1
+
+[Hotkeys]
+; HOME
+ToggleKey=36
+
+; Semicolon
+CraftKey=186
+HUTAO_CONF
+</code></pre>
+</div>
+<p>其中 <code>TargetFPS=120</code>、<code>TargetFOV=60.0</code> 是本机当前设置。<code>EnableHDR=0</code> 表示 DLL 不主动写入启用 HDR 的注册表值；补充工具启动脚本也不处理 HDR。按 Home 可以重新载入配置。</p>
+<p><code>offset.ini</code> 是运行时按游戏版本保存的偏移缓存，不需要从构建目录手动提供。</p>
+<h2 id="补充工具启动脚本">补充工具启动脚本 <a class="heading-anchor" href="#%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC" aria-label="链接到本节">#</a></h2>
+<p>创建 <code>~/.local/bin/genshin-bilibili-hutao</code>。它只负责启动 <code>gi-toolkit-ng.exe</code>，显示后端同样通过 <code>PROTON_ENABLE_WAYLAND=0/1</code> 选择，默认使用 XWayland。</p>
+<details class="custom-container details">
+<summary>完整脚本</summary>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/.local/bin&quot;
+cat &gt; &quot;$HOME/.local/bin/genshin-bilibili-hutao&quot; &lt;&lt;&#x27;HUTAO_SCRIPT&#x27;
+#!/usr/bin/env bash
+set -euo pipefail
+
+dwproton_dir=&quot;${DWPROTON_DIR:-$HOME/.local/opt/dwproton-11.0-14}&quot;
+toolkit_dir=&quot;$HOME/Games/genshin-bilibili-hutao&quot;
+toolkit_exe=&quot;$toolkit_dir/gi-toolkit-ng.exe&quot;
+game_dir=&quot;$HOME/Games/genshin-bilibili/games/Genshin Impact Game&quot;
+enable_wayland=&quot;${PROTON_ENABLE_WAYLAND:-0}&quot;
+compat_dir=&quot;$HOME/Games/compatdata/genshin-bilibili-direct&quot;
+log_dir=&quot;${XDG_STATE_HOME:-$HOME/.local/state}/dwproton/hutao&quot;
+
+case &quot;$enable_wayland&quot; in
+    0)
+        graphics_driver=x11
+        ;;
+    1)
+        graphics_driver=wayland
+        if [[ -z &quot;${WAYLAND_DISPLAY:-}&quot; ]]; then
+            printf &#x27;Native Wayland requires WAYLAND_DISPLAY in the current session.\n&#x27; &gt;&amp;2
+            exit 2
+        fi
+        ;;
+    *)
+        printf &#x27;PROTON_ENABLE_WAYLAND must be 0 or 1.\n&#x27; &gt;&amp;2
+        exit 2
+        ;;
+esac
+
+if [[ ! -x &quot;$dwproton_dir/proton&quot; ]]; then
+    printf &#x27;DWProton launcher not found: %s\n&#x27; &quot;$dwproton_dir/proton&quot; &gt;&amp;2
+    exit 1
+fi
+for required_file in &quot;$toolkit_exe&quot; &quot;$toolkit_dir/hutao_minhook_ng.dll&quot; &quot;$toolkit_dir/config.ini&quot;; do
+    if [[ ! -f &quot;$required_file&quot; ]]; then
+        printf &#x27;Required file not found: %s\n&#x27; &quot;$required_file&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+mkdir -p &quot;$compat_dir/steam-client&quot; &quot;$log_dir&quot;
+cd &quot;$toolkit_dir&quot;
+
+# Reuse the existing game&#x27;s Proton prefix.
+export STEAM_COMPAT_DATA_PATH=&quot;$compat_dir&quot;
+export STEAM_COMPAT_CLIENT_INSTALL_PATH=&quot;$compat_dir/steam-client&quot;
+export STEAM_COMPAT_INSTALL_PATH=&quot;$game_dir&quot;
+export SteamAppId=0
+export SteamGameId=0
+
+# Apply DWProton&#x27;s Genshin fixes to the toolkit and its child game process.
+export UMU_ID=umu-genshin
+export STORE=none
+export UMU_USE_STEAM=1
+export PROTON_USE_WOW64=1
+export PROTON_FSR4_UPGRADE=0
+
+# Export one consistent backend and clear the alternate Proton switch.
+export PROTON_ENABLE_WAYLAND=&quot;$enable_wayland&quot;
+unset PROTON_USE_WAYLAND
+export WINE_GRAPHICS_DRIVER=&quot;$graphics_driver&quot;
+
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+export MANGOHUD=&quot;${MANGOHUD:-1}&quot;
+export PROTON_LOG=&quot;${PROTON_LOG:-1}&quot;
+export PROTON_LOG_DIR=&quot;$log_dir&quot;
+
+&quot;$dwproton_dir/proton&quot; waitforexitandrun &quot;$toolkit_exe&quot; &quot;$@&quot; \
+    2&gt;&amp;1 | tee &quot;$log_dir/genshin-hutao-launch.log&quot;
+HUTAO_SCRIPT
+chmod +x &quot;$HOME/.local/bin/genshin-bilibili-hutao&quot;
+bash -n &quot;$HOME/.local/bin/genshin-bilibili-hutao&quot;
+</code></pre>
+</div>
+</details>
+<p>运行方式：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">genshin-bilibili-hutao
+
+# 显式使用 XWayland
+PROTON_ENABLE_WAYLAND=0 genshin-bilibili-hutao
+
+# 使用原生 Wayland，便于对比
+PROTON_ENABLE_WAYLAND=1 genshin-bilibili-hutao
+
+# 关闭 Proton 详细日志
+PROTON_LOG=0 genshin-bilibili-hutao
+</code></pre>
+</div>
+<p><code>gi-toolkit-ng.exe</code> 会读取 <code>GamePath</code>，以挂起状态创建游戏进程，加载同目录 DLL，再恢复游戏。它为游戏设置的工作目录是 <code>YuanShen.exe</code> 所在目录。</p>
+<p>两个入口共用 <code>~/Games/compatdata/genshin-bilibili-direct/pfx</code>。切换入口时先退出上一次启动的游戏。官方启动器需要更新游戏时，使用普通脚本的 <code>--launcher</code>。</p>
+<h2 id="日志与后续维护">日志与后续维护 <a class="heading-anchor" href="#%E6%97%A5%E5%BF%97%E4%B8%8E%E5%90%8E%E7%BB%AD%E7%BB%B4%E6%8A%A4" aria-label="链接到本节">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>默认路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通入口的终端输出</td>
+<td><code>~/.local/state/dwproton/genshin-direct-launch.log</code></td>
+</tr>
+<tr>
+<td>普通入口的 Proton 日志</td>
+<td><code>~/.local/state/dwproton/steam-0.log</code></td>
+</tr>
+<tr>
+<td>补充工具入口的终端输出</td>
+<td><code>~/.local/state/dwproton/hutao/genshin-hutao-launch.log</code></td>
+</tr>
+<tr>
+<td>补充工具入口的 Proton 日志</td>
+<td><code>~/.local/state/dwproton/hutao/steam-0.log</code></td>
+</tr>
+<tr>
+<td>构建中间文件及 dist</td>
+<td><code>~/.cache/gi-windows-build.XXXXXX/</code></td>
+</tr>
+</tbody>
+</table>
+<p>设置 <code>XDG_STATE_HOME</code> 时，日志根目录会相应移动。两个入口分开保存日志，方便对照；同一入口再次运行时会覆盖对应的本次启动日志。</p>
+<p><code>PROTON_LOG=1</code> 会生成较大的详细日志。本机一次启动曾产生约 44 MiB 的 <code>steam-0.log</code>，日常使用可以在命令前加 <code>PROTON_LOG=0</code>，脚本仍通过 <code>tee</code> 保存终端输出。</p>
+<p>DWProton 升级后，可以修改两个脚本的默认版本路径，或者在运行时临时指定：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">DWPROTON_DIR=&quot;$HOME/.local/opt/另一个版本目录&quot; genshin-bilibili --game
+</code></pre>
+</div>
+<p>补充工具已经复制到 <code>~/Games/genshin-bilibili-hutao</code> 后，可以按需清理旧的独立构建目录。游戏文件、prefix、补充工具部署目录分别管理；备份时保留补充工具目录中的配置文件和需要的 prefix 数据。</p>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./godot.html">Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</a>
+        </li>
+        <li>
+            <a href="./ue.html">Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</a>
+        </li>
+        <li>
+            <a href="./wsl.html">Arch Linux WSL 硬件视频加速 + 硬件图形加速</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./ue.html" rel="prev"><span>← 上一篇</span><strong>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</strong></a>
+    <a href="./wsl.html" rel="next"><span>下一篇 →</span><strong>Arch Linux WSL 硬件视频加速 + 硬件图形加速</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E7%9B%AE%E5%BD%95">环境与目录</a>
+    <a class="level-2" href="#%E5%A4%8D%E5%88%B6%E6%B8%B8%E6%88%8F%E5%88%B0-xfs">复制游戏到 XFS</a>
+    <a class="level-2" href="#%E4%B8%8B%E8%BD%BD%E5%B9%B6%E8%A7%A3%E5%8E%8B-dwproton">下载并解压 DWProton</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-mangohud">配置 MangoHud</a>
+    <a class="level-2" href="#%E6%99%AE%E9%80%9A%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC">普通启动脚本</a>
+    <a class="level-3" href="#%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F">启动方式</a>
+    <a class="level-3" href="#%E5%85%B3%E9%94%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">关键环境变量</a>
+    <a class="level-3" href="#%E5%88%87%E6%8D%A2-wayland-xwayland">切换 Wayland / XWayland</a>
+    <a class="level-3" href="#%E5%8F%AF%E9%80%89-hdr">可选 HDR</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-rust-%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E7%8E%AF%E5%A2%83">配置 Rust 交叉编译环境</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E5%B7%A5%E5%85%B7">安装工具</a>
+    <a class="level-3" href="#%E5%87%86%E5%A4%87%E6%BA%90%E7%A0%81">准备源码</a>
+    <a class="level-3" href="#%E5%B9%B2%E5%87%80%E6%9E%84%E5%BB%BA-exe-%E5%92%8C-dll">干净构建 EXE 和 DLL</a>
+    <a class="level-2" href="#%E9%83%A8%E7%BD%B2%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7">部署补充工具</a>
+    <a class="level-3" href="#config-ini">config.ini</a>
+    <a class="level-2" href="#%E8%A1%A5%E5%85%85%E5%B7%A5%E5%85%B7%E5%90%AF%E5%8A%A8%E8%84%9A%E6%9C%AC">补充工具启动脚本</a>
+    <a class="level-2" href="#%E6%97%A5%E5%BF%97%E4%B8%8E%E5%90%8E%E7%BB%AD%E7%BB%B4%E6%8A%A4">日志与后续维护</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

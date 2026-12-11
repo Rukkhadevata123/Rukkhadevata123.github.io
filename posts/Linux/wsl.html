@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arch Linux WSL 硬件视频加速 + 硬件图形加速 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Linux/wsl.html">
+    <meta property="og:title" content="Arch Linux WSL 硬件视频加速 + 硬件图形加速">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Linux/wsl.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html" aria-current="page">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html" aria-current="page">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Arch Linux WSL 硬件视频加速 + 硬件图形加速</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-4c696e757820e4bdbfe794a8">Linux 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-08-01">2026-08-01</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 6 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed.html">#Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/f9f9595e5abb085e851339c947d04ebc39a9b924600e1b5a42b1fee16b30427f.html">#WSL</a></li>
+            <li><a class="tag-chip" href="../../tags/ea49523d744c40bc900b4462c43132d1c8a8de5216fa8436cc0e8b3e89dddbe3.html">#GPU</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C">准备工作</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E5%8C%85">安装软件包</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-mesa">配置 Mesa</a>
+    <a class="level-2" href="#%E5%87%86%E5%A4%87-drm-%E8%AE%BE%E5%A4%87%E8%8A%82%E7%82%B9">准备 DRM 设备节点</a>
+    <a class="level-2" href="#%E9%AA%8C%E8%AF%81">验证</a>
+    <a class="level-2" href="#%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90">原理分析</a>
+    <a class="level-3" href="#gpu-%E6%89%A7%E8%A1%8C-gpu-pv-%E4%B8%8E-d3d12">GPU 执行：GPU-PV 与 D3D12</a>
+    <a class="level-3" href="#%E7%AA%97%E5%8F%A3%E6%98%BE%E7%A4%BA-wslg-%E4%B8%8E-vail">窗口显示：WSLg 与 VAIL</a>
+    <a class="level-3" href="#%E6%80%A7%E8%83%BD%E5%BC%80%E9%94%80">性能开销</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><aside class="custom-container tip">
+<p class="custom-container-title">参考</p>
+<ul>
+<li><a href="https://wiki.archlinux.org/title/Install_Arch_Linux_on_WSL">Arch Wiki: WSL</a></li>
+<li><a href="https://wiki.gentoo.org/wiki/Gentoo_in_WSL">Gentoo Wiki: WSL</a></li>
+<li><a href="https://devblogs.microsoft.com/commandline/d3d12-gpu-video-acceleration-in-the-windows-subsystem-for-linux-now-available/">D3D12 GPU Video acceleration in the Windows Subsystem for Linux now available!</a></li>
+<li><a href="https://devblogs.microsoft.com/directx/directx-heart-linux/">DirectX ❤ Linux</a></li>
+<li><a href="https://www.microsoft.com/en-us/windows-server/blog/2015/05/06/microsoft-loves-linux/">Microsoft ❤ Linux</a></li>
+<li><a href="https://docs.mesa3d.org/drivers/d3d12.html">Mesa D3D12 driver</a></li>
+<li><a href="https://github.com/microsoft/wslg">GitHub: WSLg</a></li>
+<li><a href="https://github.com/microsoft/wsl">GitHub: WSL</a></li>
+</ul>
+</aside>
+<p>WSL2 通过 WDDM GPU 半虚拟化（GPU-PV）共享由 Windows 管理的物理 GPU。Linux 程序从 <code>/dev/dxg</code> 进入这条链路，OpenGL、Vulkan 和 VA-API 再由 Mesa 翻译到 D3D12。</p>
+<p>WSLg 把 Linux 窗口集成到 Windows 桌面。GPU-PV 提供 GPU 执行通路，WSLg 负责窗口显示，两条通路在应用运行时配合工作。</p>
+<h2 id="准备工作">准备工作 <a class="heading-anchor" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" aria-label="链接到本节">#</a></h2>
+<p>先在 Windows 终端更新 WSL，并安装最新的显卡驱动：</p>
+<div class="code-block" data-language="powershell">
+<div class="code-toolbar"><span class="code-language">powershell</span></div>
+<pre><code class="language-powershell">wsl --update
+wsl --shutdown
+wsl --list --verbose
+</code></pre>
+</div>
+<p>目标发行版应运行在 WSL2。重新进入 Arch 后，确认 WSL 已投影 GPU 设备和 D3D12 库：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">ls -l /dev/dxg
+ls -l /usr/lib/wsl/lib/libd3d12.so /usr/lib/wsl/lib/libdxcore.so
+</code></pre>
+</div>
+<p><code>/dev/dxg</code> 由 WSL 和 Windows 显卡驱动提供。缺少该设备时，应先更新 WSL 和支持 WSL 的 Windows 显卡驱动。</p>
+<h2 id="安装软件包">安装软件包 <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E5%8C%85" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo pacman -Syu ffmpeg glmark2 libva-utils mesa mesa-utils mpv vulkan-dzn vulkan-tools
+</code></pre>
+</div>
+<p>Arch 的 <code>mesa</code> 包含 D3D12 Gallium 与 VA-API 驱动，<code>vulkan-dzn</code> 则提供 Vulkan-on-D3D12 ICD。</p>
+<h2 id="配置-mesa">配置 Mesa <a class="heading-anchor" href="#%E9%85%8D%E7%BD%AE-mesa" aria-label="链接到本节">#</a></h2>
+<p>下面两个变量分别让 OpenGL 和 VA-API 使用 D3D12 后端：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">printf &#x27;%s\n&#x27; \
+  &#x27;export GALLIUM_DRIVER=d3d12&#x27; \
+  &#x27;export LIBVA_DRIVER_NAME=d3d12&#x27; \
+  | sudo tee /etc/profile.d/wsl-gpu.sh
+
+source /etc/profile.d/wsl-gpu.sh
+</code></pre>
+</div>
+<p>多显卡机器可以指定适配器。这个值是显卡名称的子串，匹配时不区分大小写，应按本机情况修改：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">echo &#x27;export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA&#x27; \
+  | sudo tee -a /etc/profile.d/wsl-gpu.sh
+</code></pre>
+</div>
+<h2 id="准备-drm-设备节点">准备 DRM 设备节点 <a class="heading-anchor" href="#%E5%87%86%E5%A4%87-drm-%E8%AE%BE%E5%A4%87%E8%8A%82%E7%82%B9" aria-label="链接到本节">#</a></h2>
+<p>先检查设备节点：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">ls -l /dev/dri
+</code></pre>
+</div>
+<p>如果 <code>/dev/dri/card0</code> 或 <code>/dev/dri/renderD128</code> 不存在，可加载 WSL 内核提供的 <code>vgem</code> 模块；确认有效后再设置开机加载：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo modprobe vgem
+echo vgem | sudo tee /etc/modules-load.d/vgem.conf
+</code></pre>
+</div>
+<p><code>vgem</code> 创建的 <code>/dev/dri</code> 节点为 Mesa、EGL 和 VA-API 提供兼容的 DRM 接口，GPU 命令仍通过 <code>/dev/dxg</code> 进入 GPU-PV。若当前用户没有设备访问权限，可将其加入 <code>video</code>、<code>render</code> 组，然后重新登录：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo usermod -aG video,render &quot;$USER&quot;
+</code></pre>
+</div>
+<h2 id="验证">验证 <a class="heading-anchor" href="#%E9%AA%8C%E8%AF%81" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">eglinfo -B | grep -i renderer
+vulkaninfo --summary
+vainfo --display drm --device /dev/dri/renderD128
+</code></pre>
+</div>
+<p>OpenGL 输出应包含 <code>D3D12</code> 和实际显卡名称，<code>llvmpipe</code> 表示仍在使用软件渲染。Vulkan 应列出 <code>dzn</code> 对应的 D3D12 设备。<code>vainfo</code> 显示当前显卡与 Windows 驱动支持的编解码 Profile，不同机器的结果可能不同。</p>
+<p>接着测试渲染、播放与转码：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">glmark2
+vkcube
+mpv --hwdec=vaapi-copy input.mp4
+ffmpeg -vaapi_device /dev/dri/renderD128 \
+  -hwaccel vaapi -hwaccel_output_format vaapi \
+  -i input.mp4 -c:v h264_vaapi output.mp4
+taskmgr.exe
+</code></pre>
+</div>
+<p>运行测试时可在 Windows 任务管理器中观察相应的 GPU 引擎。FFmpeg 命令要求 <code>vainfo</code> 同时列出输入格式的解码能力与 H.264 编码入口；硬件不支持时需要更换编解码器或改用软件编码。</p>
+<p><img src="../../assets/images/wsl/1.png" alt="WSL GPU 运行测试（1.png）" /></p>
+<p><img src="../../assets/images/wsl/2.png" alt="WSL GPU 运行测试（2.png）" /></p>
+<h2 id="原理分析">原理分析 <a class="heading-anchor" href="#%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90" aria-label="链接到本节">#</a></h2>
+<h3 id="gpu-执行-gpu-pv-与-d3d12">GPU 执行：GPU-PV 与 D3D12 <a class="heading-anchor" href="#gpu-%E6%89%A7%E8%A1%8C-gpu-pv-%E4%B8%8E-d3d12" aria-label="链接到本节">#</a></h3>
+<p>WSL2 的 GPU 支持建立在 WDDM GPU 半虚拟化（GPU-PV）之上。微软为 WSL2 内核实现了 <code>dxgkrnl</code>，并通过 <code>/dev/dxg</code> 暴露接近 WDDM D3DKMT 服务层的接口。Linux 侧的 <code>dxgkrnl</code> 经由 VM Bus 与 Windows 宿主的 <code>dxgkrnl</code> 通信，物理设备最终仍由 Windows 显卡驱动的内核模式驱动（KMD）控制。</p>
+<p>微软还把与 Windows <code>d3d12.dll</code> 同源的 D3D12 用户态组件编译为 Linux 库，投影到 <code>/usr/lib/wsl/lib</code>；显卡厂商提供的 Linux 目标 D3D12 用户态驱动则位于 <code>/usr/lib/wsl/drivers</code>。对本文涉及的三类 API，调用链可以简化为：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">OpenGL  ─&gt; Mesa Gallium d3d12 ─┐
+Vulkan  ─&gt; Mesa dzn ───────────┼─&gt; D3D12 用户态栈 ─&gt; /dev/dxg
+VA-API  ─&gt; Mesa D3D12 Video ───┘        │
+                                        └─&gt; VM Bus ─&gt; Windows dxgkrnl
+                                                      ─&gt; GPU KMD ─&gt; GPU
+</code></pre>
+</div>
+<ul>
+<li><code>GALLIUM_DRIVER=d3d12</code> 选择 OpenGL 的 D3D12 Gallium 后端。</li>
+<li><code>vulkan-dzn</code> 把 Vulkan 调用翻译为 D3D12。</li>
+<li><code>LIBVA_DRIVER_NAME=d3d12</code> 让 VA-API 通过 D3D12 Video 使用显卡的解码、编码和视频处理单元。</li>
+</ul>
+<p>WSL2 中的多种 GPU API 共用 WDDM GPU-PV 基础设施。Mesa 和 D3D12 承接 OpenGL、Vulkan 与 VA-API；CUDA 等计算栈则使用独立的用户态驱动连接 WDDM 抽象层。</p>
+<h3 id="窗口显示-wslg-与-vail">窗口显示：WSLg 与 VAIL <a class="heading-anchor" href="#%E7%AA%97%E5%8F%A3%E6%98%BE%E7%A4%BA-wslg-%E4%B8%8E-vail" aria-label="链接到本节">#</a></h3>
+<p>WSLg 运行在只读的 system distro 中；当前 system distro 基于 Azure Linux 3.0，与用户发行版共享 WSL 虚拟机和内核，但用户态相互隔离。WSLGd 启动并监控 Weston、XWayland 和 PulseAudio，还会在宿主机静默启动 <code>mstsc.exe</code> 建立 RDP 连接。</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">Linux GUI 应用
+  ─&gt; Wayland / X11（经 XWayland）
+  ─&gt; Weston + FreeRDP
+  ─&gt; VAIL 共享内存
+  ─&gt; Windows mstsc.exe
+  ─&gt; DWM / Windows 桌面
+</code></pre>
+</div>
+<p>RAIL 按远程连接设计，在 RDP 传输中复制像素。WSLg 使用 VAIL，通过 <code>virtio-fs</code> 在宿主机与客户机之间共享内存，并按窗口传递画面。Windows 随后将这些窗口接入任务栏、Alt-Tab、剪贴板和多显示器体系。</p>
+<p>GPU 执行路径生成画面，WSLg 显示路径将窗口呈现到 Windows 桌面。纯 CUDA 任务只使用 GPU 执行路径，可以在关闭 WSLg 后运行。</p>
+<h3 id="性能开销">性能开销 <a class="heading-anchor" href="#%E6%80%A7%E8%83%BD%E5%BC%80%E9%94%80" aria-label="链接到本节">#</a></h3>
+<p>这套图形栈的开销来自 API 与着色器翻译、跨虚拟机的命令提交和同步、显存与系统内存之间的数据移动，以及 Weston 和 Windows DWM 的两级合成。具体瓶颈取决于应用的 API、数据传输量和呈现频率。</p>
+<p>检测结果中的 <code>D3D12</code> 表明应用已使用 GPU 加速。它与原生 Linux 的性能差异需要按具体负载测试。依赖 Linux 原生显卡驱动，或需要降低虚拟化开销的任务，更适合原生 Linux；硬件和平台允许时，也可以使用支持设备直通的独立虚拟机。</p>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./ovmf.html">KVM显卡/固态盘直通</a>
+        </li>
+        <li>
+            <a href="./godot.html">Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</a>
+        </li>
+        <li>
+            <a href="./ue.html">Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./genshin.html" rel="prev"><span>← 上一篇</span><strong>Arch Linux 运行原神</strong></a>
+    <a href="./arch.html" rel="next"><span>下一篇 →</span><strong>Arch Linux 配置记录：shim + systemd-boot + UKI + MOK</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C">准备工作</a>
+    <a class="level-2" href="#%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E5%8C%85">安装软件包</a>
+    <a class="level-2" href="#%E9%85%8D%E7%BD%AE-mesa">配置 Mesa</a>
+    <a class="level-2" href="#%E5%87%86%E5%A4%87-drm-%E8%AE%BE%E5%A4%87%E8%8A%82%E7%82%B9">准备 DRM 设备节点</a>
+    <a class="level-2" href="#%E9%AA%8C%E8%AF%81">验证</a>
+    <a class="level-2" href="#%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90">原理分析</a>
+    <a class="level-3" href="#gpu-%E6%89%A7%E8%A1%8C-gpu-pv-%E4%B8%8E-d3d12">GPU 执行：GPU-PV 与 D3D12</a>
+    <a class="level-3" href="#%E7%AA%97%E5%8F%A3%E6%98%BE%E7%A4%BA-wslg-%E4%B8%8E-vail">窗口显示：WSLg 与 VAIL</a>
+    <a class="level-3" href="#%E6%80%A7%E8%83%BD%E5%BC%80%E9%94%80">性能开销</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

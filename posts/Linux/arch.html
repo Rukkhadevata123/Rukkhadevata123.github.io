@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arch Linux 配置记录：shim + systemd-boot + UKI + MOK — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Linux/arch.html">
+    <meta property="og:title" content="Arch Linux 配置记录：shim + systemd-boot + UKI + MOK">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Linux/arch.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html" aria-current="page">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="./podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="./ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="./genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="./wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="./arch.html" aria-current="page">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="./sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="./ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="./ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Arch Linux 配置记录：shim + systemd-boot + UKI + MOK</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-4c696e757820e4bdbfe794a8">Linux 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-06-19">2026-06-19</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 21 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed.html">#Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/2b4d152cc0f431eb7463c8103d4b540e6526814496e537cabeb748b47834ce67.html">#Arch Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/208b86c7637b82ee891d0c3edbc15a778a4db94c2f7ea6a27f8397d56b6e0cb1.html">#Secure Boot</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#tl-dr">TL;DR</a>
+    <a class="level-2" href="#%E4%B8%80-%E5%90%AF%E5%8A%A8%E9%93%BE">一、启动链</a>
+    <a class="level-2" href="#%E4%BA%8C-%E5%88%86%E5%8C%BA%E5%B8%83%E5%B1%80%E4%B8%8E-btrfs-%E5%AD%90%E5%8D%B7">二、分区布局与 BTRFS 子卷</a>
+    <a class="level-3" href="#2-1-%E5%88%86%E5%8C%BA%E6%96%B9%E6%A1%88">2.1 分区方案</a>
+    <a class="level-3" href="#2-2-%E5%88%9B%E5%BB%BA-btrfs-%E5%AD%90%E5%8D%B7">2.2 创建 BTRFS 子卷</a>
+    <a class="level-3" href="#2-3-%E6%8C%82%E8%BD%BD">2.3 挂载</a>
+    <a class="level-2" href="#%E4%B8%89-%E5%AE%89%E8%A3%85%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F">三、安装基础系统</a>
+    <a class="level-3" href="#3-1-pacstrap">3.1 pacstrap</a>
+    <a class="level-3" href="#3-2-%E7%94%9F%E6%88%90-fstab">3.2 生成 fstab</a>
+    <a class="level-2" href="#%E5%9B%9B-%E5%9F%BA%E7%A1%80%E9%85%8D%E7%BD%AE-chroot">四、基础配置 (chroot)</a>
+    <a class="level-3" href="#4-1-%E6%97%B6%E5%8C%BA-%E6%9C%AC%E5%9C%B0%E5%8C%96-%E4%B8%BB%E6%9C%BA%E5%90%8D">4.1 时区、本地化、主机名</a>
+    <a class="level-3" href="#4-2-%E7%94%A8%E6%88%B7%E4%B8%8E%E6%9D%83%E9%99%90">4.2 用户与权限</a>
+    <a class="level-3" href="#4-3-%E5%9F%BA%E7%A1%80%E6%9C%8D%E5%8A%A1">4.3 基础服务</a>
+    <a class="level-2" href="#%E4%BA%94-%E9%85%8D%E7%BD%AE-uki-%E7%BB%9F%E4%B8%80%E5%86%85%E6%A0%B8%E9%95%9C%E5%83%8F">五、配置 UKI（统一内核镜像）</a>
+    <a class="level-3" href="#5-1-%E5%86%85%E6%A0%B8%E5%91%BD%E4%BB%A4%E8%A1%8C">5.1 内核命令行</a>
+    <a class="level-3" href="#5-2-mkinitcpio-%E9%85%8D%E7%BD%AE">5.2 mkinitcpio 配置</a>
+    <a class="level-3" href="#5-3-%E5%AE%9A%E5%88%B6-preset-%E7%94%9F%E6%88%90-uki">5.3 定制 preset 生成 UKI</a>
+    <a class="level-2" href="#%E5%85%AD-%E6%90%AD%E5%BB%BA-systemd-boot">六、搭建 systemd-boot</a>
+    <a class="level-3" href="#6-1-%E5%AE%89%E8%A3%85">6.1 安装</a>
+    <a class="level-3" href="#6-2-loader-%E9%85%8D%E7%BD%AE">6.2 loader 配置</a>
+    <a class="level-3" href="#6-3-%E9%80%80%E5%87%BA-chroot-%E9%87%8D%E5%90%AF%E8%BF%9B%E6%A1%8C%E9%9D%A2">6.3 退出 chroot、重启进桌面</a>
+    <a class="level-2" href="#%E4%B8%83-%E8%BF%9B%E6%A1%8C%E9%9D%A2%E5%90%8E-secure-boot-%E9%85%8D%E7%BD%AE">七、进桌面后：Secure Boot 配置</a>
+    <a class="level-3" href="#7-1-%E5%AE%89%E8%A3%85-shim-signed-aur">7.1 安装 shim-signed (AUR)</a>
+    <a class="level-3" href="#7-2-%E4%BF%A1%E4%BB%BB%E9%93%BE%E6%A6%82%E8%A7%88">7.2 信任链概览</a>
+    <a class="level-3" href="#7-3-%E7%94%9F%E6%88%90-mok-%E5%AF%86%E9%92%A5%E5%AF%B9">7.3 生成 MOK 密钥对</a>
+    <a class="level-3" href="#7-4-%E6%91%86%E6%94%BE-shim-%E7%AD%BE%E5%90%8D-%E5%88%9B%E5%BB%BA-efi-%E5%90%AF%E5%8A%A8%E9%A1%B9">7.4 摆放 shim、签名、创建 EFI 启动项</a>
+    <a class="level-3" href="#7-5-%E5%AF%BC%E5%85%A5-mok-%E8%AF%81%E4%B9%A6">7.5 导入 MOK 证书</a>
+    <a class="level-3" href="#7-6-%E6%B8%85%E7%90%86%E6%97%A7%E7%9A%84-systemd-boot-%E9%83%A8%E7%BD%B2">7.6 清理旧的 systemd-boot 部署</a>
+    <a class="level-2" href="#%E5%85%AB-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%AD%BE%E5%90%8D">八、自动化签名</a>
+    <a class="level-3" href="#8-1-pacman-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-systemd-boot">8.1 pacman hook：自动签名 systemd-boot</a>
+    <a class="level-3" href="#8-2-mkinitcpio-post-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-uki">8.2 mkinitcpio post hook：自动签名 UKI</a>
+    <a class="level-3" href="#8-3-%E9%AA%8C%E8%AF%81%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D">8.3 验证自动签名</a>
+    <a class="level-2" href="#%E4%B9%9D-%E6%9C%80%E7%BB%88-esp-%E5%B8%83%E5%B1%80">九、最终 ESP 布局</a>
+    <a class="level-2" href="#%E5%8D%81-%E9%AA%8C%E8%AF%81%E4%B8%8E%E6%8E%92%E9%94%99">十、验证与排错</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%80-%E6%97%A5%E5%B8%B8%E7%BB%B4%E6%8A%A4%E9%80%9F%E6%9F%A5">十一、日常维护速查</a>
+    <a class="level-2" href="#%E5%8D%81%E4%BA%8C-btrfs-%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A-proof-of-concept">十二、BTRFS 快照回滚 (Proof of Concept)</a>
+    <a class="level-3" href="#12-1-%E7%A1%AE%E8%AE%A4%E5%AD%90%E5%8D%B7%E5%B8%83%E5%B1%80">12.1 确认子卷布局</a>
+    <a class="level-3" href="#12-2-%E6%8B%8D%E5%BF%AB%E7%85%A7">12.2 拍快照</a>
+    <a class="level-3" href="#12-3-%E4%BB%8E%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A">12.3 从快照回滚</a>
+    <a class="level-3" href="#12-4-%E6%B8%85%E7%90%86">12.4 清理</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%89-%E4%B8%8E-gentoo-shim-grub-%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94">十三、与 Gentoo shim + GRUB 方案对比</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><aside class="custom-container tip">
+<p class="custom-container-title">参考</p>
+<ul>
+<li><a href="https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Set_up_shim">Arch Wiki: Secure Boot (shim)</a></li>
+<li><a href="https://wiki.archlinux.org/title/Unified_kernel_image">Arch Wiki: Unified Kernel Image</a></li>
+<li><a href="https://wiki.archlinux.org/title/Systemd-boot">Arch Wiki: systemd-boot</a></li>
+<li><a href="https://wiki.cachyos.org/installation/filesystem/">CachyOS Wiki: BTRFS</a></li>
+</ul>
+</aside>
+<aside class="custom-container warning">
+<p class="custom-container-title">关键流程</p>
+<p><code>shim-signed</code> 在 AUR，安装阶段<strong>必须关闭 Secure Boot</strong>。进入系统装好 AUR 包、签名、导入 MOK 后，再进固件开启。</p>
+</aside>
+<p>本文使用：</p>
+<ul>
+<li>shim（AUR <code>shim-signed</code>，微软签名的引导垫片）</li>
+<li>systemd-boot（EFI 启动管理器）</li>
+<li>UKI（Unified Kernel Image，统一内核镜像）</li>
+<li>MOK（Machine Owner Key，机器所有者密钥）</li>
+<li>BTRFS（带子卷布局的快照能力）</li>
+</ul>
+<p>没有使用：sbctl、GRUB、传统 <code>vmlinuz</code> + <code>initramfs</code> 分离式启动。</p>
+<h2 id="tl-dr">TL;DR <a class="heading-anchor" href="#tl-dr" aria-label="链接到本节">#</a></h2>
+<ol>
+<li><strong>SB 关</strong> → 安装系统（BTRFS 子卷 + UKI + systemd-boot）→ 重启进桌面</li>
+<li>装 AUR 的 <code>shim-signed</code> → 生成 MOK key → 签名 systemd-boot 和 UKI</li>
+<li><code>mokutil --import</code> → 重启 → MokManager 确认 → 进固件<strong>开 SB</strong> → 完成</li>
+<li>pacman hook 签名并部署 systemd-boot 的主启动和 fallback 副本，mkinitcpio post hook 签名 UKI</li>
+<li>BTRFS 快照用于根子卷回滚；涉及内核升级时，还需保留与快照匹配的 UKI</li>
+</ol>
+<h2 id="一-启动链">一、启动链 <a class="heading-anchor" href="#%E4%B8%80-%E5%90%AF%E5%8A%A8%E9%93%BE" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="">
+<div class="code-toolbar"><span class="code-language">纯文本</span></div>
+<pre><code>UEFI Secure Boot
+  → shim (EFI/Arch/shimx64.efi，微软签名)
+  → systemd-boot (EFI/Arch/grubx64.efi，MOK 签名)
+  → UKI (EFI/Linux/arch-linux.efi，MOK 签名)
+</code></pre>
+</div>
+<p>UEFI 固件通过 <code>db</code> 中受信任的 Microsoft UEFI CA 验证 shim，shim 使用 MOK 验证 systemd-boot，随后 systemd-boot 通过 shim 提供的验证机制加载 UKI。固件需要信任签署该 shim 的第三方 UEFI CA。<a href="https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Using_a_signed_boot_loader">ArchWiki：使用已签名的引导器</a></p>
+<p>shim 默认加载同目录下的 <code>grubx64.efi</code>，因此把 systemd-boot 的 EFI 二进制以这个名字放在 shim 旁边即可。这里的文件名沿用 shim 的约定，实际运行的是 systemd-boot。<a href="https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Set_up_shim">ArchWiki：设置 shim</a></p>
+<p>主启动链放在 ESP 的 <code>/EFI/Arch/</code> 中，fallback 副本放在 <code>/EFI/BOOT/</code> 中。<code>bootctl</code> 只用于初次安装；切换到 shim 后，签名和部署由自定义脚本维护，避免更新机制相互覆盖（见 7.6 节和 8.1 节）。</p>
+<blockquote>
+<p>shim 的镜像验证还涉及 EFI 加载接口以及 systemd-boot、systemd-stub 的实现，不能全部概括为 <code>shim_lock</code> 协议。<a href="https://github.com/systemd/systemd/blob/main/src/boot/boot.c">systemd-boot 源码</a>、<a href="https://github.com/systemd/systemd/blob/main/src/boot/stub.c">systemd-stub 源码</a></p>
+</blockquote>
+<h2 id="二-分区布局与-btrfs-子卷">二、分区布局与 BTRFS 子卷 <a class="heading-anchor" href="#%E4%BA%8C-%E5%88%86%E5%8C%BA%E5%B8%83%E5%B1%80%E4%B8%8E-btrfs-%E5%AD%90%E5%8D%B7" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-分区方案">2.1 分区方案 <a class="heading-anchor" href="#2-1-%E5%88%86%E5%8C%BA%E6%96%B9%E6%A1%88" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>分区</th>
+<th>大小</th>
+<th>类型</th>
+<th>挂载点</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/sdX1</code></td>
+<td>1G</td>
+<td>EFI System (vfat)</td>
+<td><code>/efi</code></td>
+<td>ESP</td>
+</tr>
+<tr>
+<td><code>/dev/sdX2</code></td>
+<td>剩余</td>
+<td>BTRFS</td>
+<td><code>/</code></td>
+<td>系统 + 数据</td>
+</tr>
+<tr>
+<td><code>/dev/sdX3</code></td>
+<td>16G+</td>
+<td>swap</td>
+<td>—</td>
+<td>交换空间</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>本文命令中的设备路径请替换为你实际的磁盘。</p>
+</blockquote>
+<h3 id="2-2-创建-btrfs-子卷">2.2 创建 BTRFS 子卷 <a class="heading-anchor" href="#2-2-%E5%88%9B%E5%BB%BA-btrfs-%E5%AD%90%E5%8D%B7" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkfs.btrfs -L arch /dev/sdX2
+mount /dev/sdX2 /mnt
+
+btrfs subvolume create /mnt/@
+btrfs subvolume create /mnt/@home
+btrfs subvolume create /mnt/@snapshots
+
+umount /mnt
+</code></pre>
+</div>
+<p>子卷职责：</p>
+<ul>
+<li><code>@</code> — 根文件系统 <code>/</code></li>
+<li><code>@home</code> — 用户数据 <code>/home</code>，独立于系统快照</li>
+<li><code>@snapshots</code> — 只读快照存放位置，挂载到 <code>/.snapshots</code></li>
+</ul>
+<aside class="custom-container tip">
+<p class="custom-container-title">CachyOS 的完整子卷布局参考</p>
+<table>
+<thead>
+<tr>
+<th>子卷</th>
+<th>挂载点</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@</code></td>
+<td><code>/</code></td>
+<td>根文件系统</td>
+</tr>
+<tr>
+<td><code>@home</code></td>
+<td><code>/home</code></td>
+<td>用户数据</td>
+</tr>
+<tr>
+<td><code>@root</code></td>
+<td><code>/root</code></td>
+<td>root 用户家目录</td>
+</tr>
+<tr>
+<td><code>@srv</code></td>
+<td><code>/srv</code></td>
+<td>服务数据</td>
+</tr>
+<tr>
+<td><code>@cache</code></td>
+<td><code>/var/cache</code></td>
+<td>包缓存等可变缓存数据</td>
+</tr>
+<tr>
+<td><code>@tmp</code></td>
+<td><code>/var/tmp</code></td>
+<td>临时文件</td>
+</tr>
+<tr>
+<td><code>@log</code></td>
+<td><code>/var/log</code></td>
+<td>日志（隔离防止日志写满根分区）</td>
+</tr>
+</tbody>
+</table>
+</aside>
+<h3 id="2-3-挂载">2.3 挂载 <a class="heading-anchor" href="#2-3-%E6%8C%82%E8%BD%BD" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 根子卷
+mount -o subvol=/@ /dev/sdX2 /mnt
+
+mkdir -p /mnt/{home,.snapshots,efi,boot}
+
+# 用户数据
+mount -o subvol=/@home /dev/sdX2 /mnt/home
+
+# 快照目录
+mount -o subvol=/@snapshots /dev/sdX2 /mnt/.snapshots
+
+# ESP
+mkfs.fat -F32 /dev/sdX1
+mount /dev/sdX1 /mnt/efi
+</code></pre>
+</div>
+<h2 id="三-安装基础系统">三、安装基础系统 <a class="heading-anchor" href="#%E4%B8%89-%E5%AE%89%E8%A3%85%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-pacstrap">3.1 pacstrap <a class="heading-anchor" href="#3-1-pacstrap" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">pacstrap -K /mnt base base-devel linux linux-firmware \
+  btrfs-progs intel-ucode \
+  networkmanager sudo vim zsh \
+  efibootmgr sbsigntools mokutil
+</code></pre>
+</div>
+<blockquote>
+<p>注意：<code>shim-signed</code> 在 AUR，不进 pacstrap。完整包列表见文末附录。</p>
+</blockquote>
+<h3 id="3-2-生成-fstab">3.2 生成 fstab <a class="heading-anchor" href="#3-2-%E7%94%9F%E6%88%90-fstab" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">genfstab -U /mnt &gt;&gt; /mnt/etc/fstab
+</code></pre>
+</div>
+<p>最终 fstab 示例：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># /dev/sdf2 LABEL=arch
+UUID=c236f1be-cb6e-4555-884d-885e959130d3       /               btrfs           rw,noatime,compress=zstd:3,discard=async,space_cache=v2,subvol=/@      0 0
+
+# /dev/sdf2 LABEL=arch
+UUID=c236f1be-cb6e-4555-884d-885e959130d3       /home           btrfs           rw,noatime,compress=zstd:3,discard=async,space_cache=v2,subvol=/@home  0 0
+
+# /dev/sdf2 LABEL=arch
+UUID=c236f1be-cb6e-4555-884d-885e959130d3       /.snapshots     btrfs           rw,noatime,compress=zstd:3,discard=async,space_cache=v2,subvol=/@snapshots     0 0
+
+# /dev/sdf1
+UUID=FB11-EED2          /efi            vfat            rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro        0 2
+
+# /dev/sdf3
+UUID=c40265f9-4bae-4619-a31f-59976d605b43       none            swap            defaults        0 0
+</code></pre>
+</div>
+<p>挂载参数说明：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noatime</code></td>
+<td>禁止访问时间戳更新，减少写入</td>
+</tr>
+<tr>
+<td><code>compress=zstd:3</code></td>
+<td>透明压缩，zstd level 3 兼顾速度与压缩比</td>
+</tr>
+<tr>
+<td><code>discard=async</code></td>
+<td>异步 TRIM，对 SSD 友好</td>
+</tr>
+<tr>
+<td><code>space_cache=v2</code></td>
+<td>BTRFS 第二版空间缓存，提升性能</td>
+</tr>
+<tr>
+<td><code>subvol=/@</code></td>
+<td>指定挂载的子卷</td>
+</tr>
+</tbody>
+</table>
+<h2 id="四-基础配置-chroot">四、基础配置 (chroot) <a class="heading-anchor" href="#%E5%9B%9B-%E5%9F%BA%E7%A1%80%E9%85%8D%E7%BD%AE-chroot" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">arch-chroot /mnt
+</code></pre>
+</div>
+<h3 id="4-1-时区-本地化-主机名">4.1 时区、本地化、主机名 <a class="heading-anchor" href="#4-1-%E6%97%B6%E5%8C%BA-%E6%9C%AC%E5%9C%B0%E5%8C%96-%E4%B8%BB%E6%9C%BA%E5%90%8D" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+hwclock --systohc
+
+# 编辑 /etc/locale.gen，取消 en_US.UTF-8 UTF-8 和 zh_CN.UTF-8 UTF-8 的注释
+locale-gen
+echo &quot;LANG=en_US.UTF-8&quot; &gt; /etc/locale.conf
+
+echo &quot;archbox&quot; &gt; /etc/hostname
+</code></pre>
+</div>
+<h3 id="4-2-用户与权限">4.2 用户与权限 <a class="heading-anchor" href="#4-2-%E7%94%A8%E6%88%B7%E4%B8%8E%E6%9D%83%E9%99%90" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">passwd                      # 设置 root 密码
+useradd -m -G wheel -s /bin/zsh yoimiya
+passwd yoimiya               # 设置用户密码
+EDITOR=vim visudo            # 取消 %wheel ALL=(ALL:ALL) ALL 的注释
+</code></pre>
+</div>
+<h3 id="4-3-基础服务">4.3 基础服务 <a class="heading-anchor" href="#4-3-%E5%9F%BA%E7%A1%80%E6%9C%8D%E5%8A%A1" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">systemctl enable NetworkManager bluetooth
+</code></pre>
+</div>
+<h2 id="五-配置-uki-统一内核镜像">五、配置 UKI（统一内核镜像） <a class="heading-anchor" href="#%E4%BA%94-%E9%85%8D%E7%BD%AE-uki-%E7%BB%9F%E4%B8%80%E5%86%85%E6%A0%B8%E9%95%9C%E5%83%8F" aria-label="链接到本节">#</a></h2>
+<h3 id="5-1-内核命令行">5.1 内核命令行 <a class="heading-anchor" href="#5-1-%E5%86%85%E6%A0%B8%E5%91%BD%E4%BB%A4%E8%A1%8C" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p /etc/cmdline.d
+cat &gt; /etc/cmdline.d/root.conf &lt;&lt;&#x27;EOF&#x27;
+rootdelay=5 root=UUID=c236f1be-cb6e-4555-884d-885e959130d3 rootflags=subvol=@ rw
+EOF
+</code></pre>
+</div>
+<p><code>mkinitcpio</code> 可读取 <code>/etc/cmdline.d/*.conf</code>，把参数嵌入 UKI。其默认查找顺序中，<code>/etc/kernel/cmdline</code> 和 <code>/usr/lib/kernel/cmdline</code> 优先于该目录；已有这些文件时，需要确认其中的参数与本节一致。示例 UUID 应替换为实际根分区的 UUID。<a href="https://man.archlinux.org/man/mkinitcpio.8.en#OPTIONS_FOR_UNIFIED_KERNEL_IMAGE">mkinitcpio(8)：UKI 选项</a></p>
+<ul>
+<li><code>rootdelay=5</code>：给 BTRFS 设备 5 秒就绪等待，因为这个示例是移动硬盘</li>
+<li><code>rootflags=subvol=@</code>：指定根子卷</li>
+<li>如果需要 <code>quiet</code> 或 <code>splash</code>，可以追加</li>
+</ul>
+<h3 id="5-2-mkinitcpio-配置">5.2 mkinitcpio 配置 <a class="heading-anchor" href="#5-2-mkinitcpio-%E9%85%8D%E7%BD%AE" aria-label="链接到本节">#</a></h3>
+<p>确认 <code>/etc/mkinitcpio.conf</code> 中 HOOKS：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck)
+</code></pre>
+</div>
+<blockquote>
+<p><code>systemd</code> hook 用于 systemd-based initramfs；<code>filesystems</code> 自动处理 BTRFS 多设备挂载等场景。</p>
+</blockquote>
+<h3 id="5-3-定制-preset-生成-uki">5.3 定制 preset 生成 UKI <a class="heading-anchor" href="#5-3-%E5%AE%9A%E5%88%B6-preset-%E7%94%9F%E6%88%90-uki" aria-label="链接到本节">#</a></h3>
+<p>编辑 <code>/etc/mkinitcpio.d/linux.preset</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># linux.preset
+ALL_kver=&quot;/boot/vmlinuz-linux&quot;
+
+PRESETS=(&#x27;default&#x27;)
+
+default_uki=&quot;/efi/EFI/Linux/arch-linux.efi&quot;
+default_options=&quot;--splash /usr/share/systemd/bootctl/splash-arch.bmp&quot;
+</code></pre>
+</div>
+<blockquote>
+<p><code>default_uki</code> 指定 UKI 输出路径。systemd-boot 会自动扫描 <code>EFI/Linux/</code> 目录下的 EFI 文件作为启动项，无需手动写 loader entries。</p>
+</blockquote>
+<p>生成 UKI（此时未签名）：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkinitcpio -p linux
+</code></pre>
+</div>
+<h2 id="六-搭建-systemd-boot">六、搭建 systemd-boot <a class="heading-anchor" href="#%E5%85%AD-%E6%90%AD%E5%BB%BA-systemd-boot" aria-label="链接到本节">#</a></h2>
+<h3 id="6-1-安装">6.1 安装 <a class="heading-anchor" href="#6-1-%E5%AE%89%E8%A3%85" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">bootctl install
+</code></pre>
+</div>
+<p>这会把 systemd-boot 安装到 <code>/efi/EFI/systemd/systemd-bootx64.efi</code> 和 <code>/efi/EFI/BOOT/BOOTx64.EFI</code>（fallback）。</p>
+<h3 id="6-2-loader-配置">6.2 loader 配置 <a class="heading-anchor" href="#6-2-loader-%E9%85%8D%E7%BD%AE" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mkdir -p /efi/loader
+cat &gt; /efi/loader/loader.conf &lt;&lt;&#x27;EOF&#x27;
+default @saved
+timeout 3
+console-mode keep
+editor no
+EOF
+</code></pre>
+</div>
+<ul>
+<li><code>default @saved</code>：记住上次启动的选项</li>
+<li><code>timeout 3</code>：3 秒选择超时</li>
+<li><code>editor no</code>：禁止启动时编辑内核参数（安全考量）</li>
+</ul>
+<p>UKI 放在 <code>EFI/Linux/</code> 下 systemd-boot 自动发现，不需要手写 <code>/efi/loader/entries/*.conf</code>。</p>
+<p>初次安装使用 6.1 节的 <code>bootctl install</code>，在 Secure Boot 关闭时完成首次启动。切换到独立的 shim 启动链后，实际引导文件按 8.1 节更新。</p>
+<h3 id="6-3-退出-chroot-重启进桌面">6.3 退出 chroot、重启进桌面 <a class="heading-anchor" href="#6-3-%E9%80%80%E5%87%BA-chroot-%E9%87%8D%E5%90%AF%E8%BF%9B%E6%A1%8C%E9%9D%A2" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">exit
+umount -R /mnt
+reboot    # SB 保持关闭，先进桌面
+</code></pre>
+</div>
+<h2 id="七-进桌面后-secure-boot-配置">七、进桌面后：Secure Boot 配置 <a class="heading-anchor" href="#%E4%B8%83-%E8%BF%9B%E6%A1%8C%E9%9D%A2%E5%90%8E-secure-boot-%E9%85%8D%E7%BD%AE" aria-label="链接到本节">#</a></h2>
+<blockquote>
+<p><strong>此时 Secure Boot 仍然是关闭的。</strong></p>
+</blockquote>
+<h3 id="7-1-安装-shim-signed-aur">7.1 安装 shim-signed (AUR) <a class="heading-anchor" href="#7-1-%E5%AE%89%E8%A3%85-shim-signed-aur" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">paru -S shim-signed
+</code></pre>
+</div>
+<h3 id="7-2-信任链概览">7.2 信任链概览 <a class="heading-anchor" href="#7-2-%E4%BF%A1%E4%BB%BB%E9%93%BE%E6%A6%82%E8%A7%88" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>ESP 路径</th>
+<th>签名者</th>
+<th>信任来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shim</td>
+<td><code>EFI/Arch/shimx64.efi</code></td>
+<td>Microsoft</td>
+<td>UEFI 固件的 <code>db</code></td>
+</tr>
+<tr>
+<td>systemd-boot</td>
+<td><code>EFI/Arch/grubx64.efi</code></td>
+<td>MOK</td>
+<td>shim</td>
+</tr>
+<tr>
+<td>UKI</td>
+<td><code>EFI/Linux/arch-linux.efi</code></td>
+<td>MOK</td>
+<td>shim 提供的验证机制</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-3-生成-mok-密钥对">7.3 生成 MOK 密钥对 <a class="heading-anchor" href="#7-3-%E7%94%9F%E6%88%90-mok-%E5%AF%86%E9%92%A5%E5%AF%B9" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">cd ~
+openssl req -newkey rsa:4096 -nodes -keyout MOK.key \
+  -new -x509 -sha256 -days 3650 \
+  -subj &quot;/CN=my Machine Owner Key/&quot; \
+  -out MOK.crt
+
+# Export the DER certificate for MokManager.
+openssl x509 -outform DER -in MOK.crt -out MOK.cer
+</code></pre>
+</div>
+<p>保护私钥：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo mkdir -p /etc/ssl/private/secure_boot
+sudo cp MOK.key MOK.crt /etc/ssl/private/secure_boot/
+sudo chown root:root /etc/ssl/private/secure_boot/*
+sudo chmod 400 /etc/ssl/private/secure_boot/MOK.key
+</code></pre>
+</div>
+<blockquote>
+<p>妥善离线备份私钥和证书。自动签名使用的私钥应仅允许 root 读取；生成时留在用户家目录中的私钥也需要保护，完成备份和部署后移除不必要的副本。私钥不可复制到 ESP 或提交到 Git 仓库。丢失私钥后，将无法继续用这套密钥签署新的 UKI。</p>
+</blockquote>
+<h3 id="7-4-摆放-shim-签名-创建-efi-启动项">7.4 摆放 shim、签名、创建 EFI 启动项 <a class="heading-anchor" href="#7-4-%E6%91%86%E6%94%BE-shim-%E7%AD%BE%E5%90%8D-%E5%88%9B%E5%BB%BA-efi-%E5%90%AF%E5%8A%A8%E9%A1%B9" aria-label="链接到本节">#</a></h3>
+<p>安装 <code>shim-signed</code> 并生成 MOK 密钥后，把主启动链部署到 <code>/EFI/Arch/</code>，同时在 <code>/EFI/BOOT/</code> 保留可移动磁盘的 fallback 入口。执行前确认 ESP 已挂载到 <code>/efi</code>；挂载检查失败时，先处理挂载问题。</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">mountpoint /efi
+
+KEY=/etc/ssl/private/secure_boot/MOK.key
+CRT=/etc/ssl/private/secure_boot/MOK.crt
+
+# 1. Create the main and fallback directories.
+sudo mkdir -p /efi/EFI/Arch /efi/EFI/BOOT
+
+# 2. Deploy shim and MokManager.
+sudo install -m 0644 \
+  /usr/share/shim-signed/shimx64.efi \
+  /efi/EFI/Arch/shimx64.efi
+
+sudo install -m 0644 \
+  /usr/share/shim-signed/mmx64.efi \
+  /efi/EFI/Arch/mmx64.efi
+
+# 3. Sign and verify systemd-boot.
+sudo sbsign --key &quot;$KEY&quot; --cert &quot;$CRT&quot; \
+  --output /efi/EFI/Arch/grubx64.efi \
+  /usr/lib/systemd/boot/efi/systemd-bootx64.efi
+
+sudo sbverify --cert &quot;$CRT&quot; /efi/EFI/Arch/grubx64.efi
+
+# 4. Deploy the same chain to the fallback directory.
+sudo install -m 0644 \
+  /efi/EFI/Arch/shimx64.efi \
+  /efi/EFI/BOOT/BOOTx64.EFI
+
+sudo install -m 0644 \
+  /efi/EFI/Arch/mmx64.efi \
+  /efi/EFI/BOOT/mmx64.efi
+
+sudo install -m 0644 \
+  /efi/EFI/Arch/grubx64.efi \
+  /efi/EFI/BOOT/grubx64.efi
+
+# 5. Sign the UKI, verify it, then replace the unsigned image.
+UKI=/efi/EFI/Linux/arch-linux.efi
+
+sudo sbsign --key &quot;$KEY&quot; --cert &quot;$CRT&quot; \
+  --output &quot;${UKI}.signed&quot; &quot;$UKI&quot; &amp;&amp;
+  sudo sbverify --cert &quot;$CRT&quot; &quot;${UKI}.signed&quot; &amp;&amp;
+  sudo mv -f &quot;${UKI}.signed&quot; &quot;$UKI&quot;
+
+# 6. Inspect the SBAT metadata of the second-stage loader.
+objdump -j .sbat -s /efi/EFI/Arch/grubx64.efi
+
+# 7. Create the main NVRAM boot entry.
+sudo efibootmgr --create --disk /dev/sdX --part 1 \
+  --loader &#x27;\EFI\Arch\shimx64.efi&#x27; \
+  --label &#x27;Arch Linux (shim)&#x27; --unicode
+</code></pre>
+</div>
+<p><code>--disk</code> 和 <code>--part</code> 应替换为实际 ESP 所在磁盘及分区编号。</p>
+<p>shim 15.3 及之后的版本要求它加载的第二阶段 EFI 程序包含有效的 SBAT 元数据。上面的 <code>objdump</code> 命令用于查看 <code>.sbat</code>；检查失败时应先解决兼容性问题。<a href="https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#shim">ArchWiki：shim</a></p>
+<p>fallback 入口可在 NVRAM 启动项丢失或外置硬盘接到另一台电脑时使用默认 EFI 路径。MOK 登记属于当前机器的固件配置，更换机器后仍需确认它信任 shim，并登记相应的 MOK。</p>
+<h3 id="7-5-导入-mok-证书">7.5 导入 MOK 证书 <a class="heading-anchor" href="#7-5-%E5%AF%BC%E5%85%A5-mok-%E8%AF%81%E4%B9%A6" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># Submit the DER certificate and set a one-time password.
+sudo mokutil --import &quot;$HOME/MOK.cer&quot;
+reboot
+</code></pre>
+</div>
+<p>重启时选择 <code>Arch Linux (shim)</code>，确保进入 shim 启动链。MokManager 出现后，选择 <code>Enroll MOK</code>，确认待登记证书，输入临时密码，完成登记并重启。这是在确认已提交的登记请求，区别于 <code>Enroll key from disk</code> 手动从磁盘选择证书的流程。</p>
+<p>进入系统后检查登记结果：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo mokutil --test-key &quot;$HOME/MOK.cer&quot;
+sudo mokutil --list-enrolled
+</code></pre>
+</div>
+<p>确认登记成功后，再进固件启用 Secure Boot。启用后分别测试 NVRAM 主启动项和固件提供的可移动磁盘 fallback 启动路径，并按 8.3 节检查状态。</p>
+<h3 id="7-6-清理旧的-systemd-boot-部署">7.6 清理旧的 systemd-boot 部署 <a class="heading-anchor" href="#7-6-%E6%B8%85%E7%90%86%E6%97%A7%E7%9A%84-systemd-boot-%E9%83%A8%E7%BD%B2" aria-label="链接到本节">#</a></h3>
+<p>通过 shim 成功启动 Arch、确认 Secure Boot 正常，并验证主启动和 fallback 路径后，再清理初次 <code>bootctl install</code> 留下的标准副本。删除前确认该副本没有被其他系统或启动项使用。</p>
+<p>Arch 从 systemd 261.2-1 起，在升级时检测到已安装的 systemd-boot 后，会通过 <code>systemd-boot-update.service</code> 执行 <code>bootctl</code> 更新。本文由自定义脚本维护 shim 启动链，因此需移除标准部署，避免自动更新机制继续管理这些启动文件。<a href="https://wiki.archlinux.org/title/Systemd-boot#Automatic_update">ArchWiki：自动更新</a></p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># Check the current loader and NVRAM entries.
+bootctl status
+sudo efibootmgr -v
+
+# Confirm that both shim chains are deployed.
+ls -l /efi/EFI/Arch/
+ls -l /efi/EFI/BOOT/
+
+# Remove the unused standard systemd-boot deployment.
+sudo rm -f /efi/EFI/systemd/systemd-bootx64.efi
+</code></pre>
+</div>
+<p>此前若创建过指向 <code>\EFI\systemd\systemd-bootx64.efi</code> 的旧 NVRAM 启动项，可在确认新启动项正常后，通过 <code>efibootmgr</code> 按实际编号删除。</p>
+<p>后续使用 8.1 节的部署脚本维护实际启动文件，不再运行 <code>bootctl install</code> 或 <code>bootctl update</code>。<code>bootctl status</code>、<code>bootctl list</code> 仍可用于查看状态和启动项。</p>
+<h2 id="八-自动化签名">八、自动化签名 <a class="heading-anchor" href="#%E5%85%AB-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%AD%BE%E5%90%8D" aria-label="链接到本节">#</a></h2>
+<p>pacman hook 负责更新 systemd-boot 的两个部署副本，mkinitcpio post hook 负责签名新生成的 UKI。</p>
+<h3 id="8-1-pacman-hook-自动签名-systemd-boot">8.1 pacman hook：自动签名 systemd-boot <a class="heading-anchor" href="#8-1-pacman-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-systemd-boot" aria-label="链接到本节">#</a></h3>
+<p>systemd 包更新 <code>/usr/lib/systemd/boot/efi/systemd-bootx64.efi</code> 后，由脚本完成签名、验证，并直接部署到主启动和 fallback 目录。</p>
+<p>创建 <code>/usr/local/sbin/update-shim-loader</code>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo mkdir -p /usr/local/sbin
+sudoedit /usr/local/sbin/update-shim-loader
+</code></pre>
+</div>
+<p>脚本内容：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+src=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
+key=/etc/ssl/private/secure_boot/MOK.key
+cert=/etc/ssl/private/secure_boot/MOK.crt
+main_dir=/efi/EFI/Arch
+fallback_dir=/efi/EFI/BOOT
+
+# Check the ESP before writing any files.
+if ! mountpoint -q /efi; then
+    echo &quot;ESP is not mounted at /efi&quot; &gt;&amp;2
+    exit 1
+fi
+
+# Require the signing inputs and both shim chains.
+for required in &quot;$src&quot; &quot;$key&quot; &quot;$cert&quot; \
+    &quot;$main_dir/shimx64.efi&quot; &quot;$main_dir/mmx64.efi&quot; \
+    &quot;$fallback_dir/BOOTx64.EFI&quot; &quot;$fallback_dir/mmx64.efi&quot;; do
+    if [[ ! -f &quot;$required&quot; ]]; then
+        echo &quot;Missing required file: $required&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+# Register cleanup before creating the second temporary file.
+tmp_main=$(mktemp &quot;$main_dir/.grubx64.XXXXXXXX&quot;)
+tmp_fallback=
+trap &#x27;rm -f -- &quot;$tmp_main&quot; &quot;$tmp_fallback&quot;&#x27; EXIT
+tmp_fallback=$(mktemp &quot;$fallback_dir/.grubx64.XXXXXXXX&quot;)
+
+# Sign the new loader and verify it before deployment.
+sbsign \
+    --key &quot;$key&quot; \
+    --cert &quot;$cert&quot; \
+    --output &quot;$tmp_main&quot; \
+    &quot;$src&quot;
+
+sbverify --cert &quot;$cert&quot; &quot;$tmp_main&quot;
+cp &quot;$tmp_main&quot; &quot;$tmp_fallback&quot;
+
+# Replace each loader using a temporary file in the same directory.
+mv -f &quot;$tmp_main&quot; &quot;$main_dir/grubx64.efi&quot;
+mv -f &quot;$tmp_fallback&quot; &quot;$fallback_dir/grubx64.efi&quot;
+
+echo &quot;Signed systemd-boot deployed successfully.&quot;
+</code></pre>
+</div>
+<p>设置执行权限，并先手动运行一次：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo chmod 755 /usr/local/sbin/update-shim-loader
+sudo /usr/local/sbin/update-shim-loader
+</code></pre>
+</div>
+<p>脚本成功后，创建 pacman hook：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo mkdir -p /etc/pacman.d/hooks
+sudoedit /etc/pacman.d/hooks/99-shim-loader.hook
+</code></pre>
+</div>
+<p>文件内容：</p>
+<div class="code-block" data-language="ini">
+<div class="code-toolbar"><span class="code-language">ini</span></div>
+<pre><code class="language-ini">[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = systemd
+
+[Action]
+Description = Signing and deploying systemd-boot for shim
+When = PostTransaction
+Exec = /usr/local/sbin/update-shim-loader
+</code></pre>
+</div>
+<p>如果已按旧配置创建 <code>/etc/pacman.d/hooks/80-secureboot.hook</code>，移除它，避免保留两套签名机制：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo rm -f /etc/pacman.d/hooks/80-secureboot.hook
+</code></pre>
+</div>
+<p>systemd 更新后，<code>99-shim-loader.hook</code> 调用脚本，将同一份已验证的 systemd-boot 部署到 <code>EFI/Arch/grubx64.efi</code> 和 <code>EFI/BOOT/grubx64.efi</code>。</p>
+<h3 id="8-2-mkinitcpio-post-hook-自动签名-uki">8.2 mkinitcpio post hook：自动签名 UKI <a class="heading-anchor" href="#8-2-mkinitcpio-post-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-uki" aria-label="链接到本节">#</a></h3>
+<p>mkinitcpio 成功生成镜像后会执行 post hook，并通过第三个参数提供 UKI 路径。此脚本不依赖具体内核版本，可用于 <code>linux</code>、<code>linux-lts</code> 等内核的 UKI preset。<a href="https://man.archlinux.org/man/mkinitcpio.8.en#ABOUT_POST_HOOKS">mkinitcpio(8)：post hooks</a></p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo mkdir -p /etc/initcpio/post
+sudoedit /etc/initcpio/post/uki-sbsign
+</code></pre>
+</div>
+<p>脚本内容：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+uki=&quot;${3:-}&quot;
+[[ -n &quot;$uki&quot; ]] || exit 0
+
+key=/etc/ssl/private/secure_boot/MOK.key
+cert=/etc/ssl/private/secure_boot/MOK.crt
+
+# Check the ESP and signing inputs.
+if ! mountpoint -q /efi; then
+    echo &quot;ESP is not mounted at /efi&quot; &gt;&amp;2
+    exit 1
+fi
+
+for required in &quot;$uki&quot; &quot;$key&quot; &quot;$cert&quot;; do
+    if [[ ! -f &quot;$required&quot; ]]; then
+        echo &quot;Missing required file: $required&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+# Skip images already signed with this certificate.
+if sbverify --cert &quot;$cert&quot; &quot;$uki&quot; &gt;/dev/null 2&gt;&amp;1; then
+    exit 0
+fi
+
+# Verify the signed copy before replacing the generated UKI.
+tmp=$(mktemp &quot;$(dirname &quot;$uki&quot;)/.uki-sbsign.XXXXXXXX&quot;)
+trap &#x27;rm -f -- &quot;$tmp&quot;&#x27; EXIT
+
+sbsign \
+    --key &quot;$key&quot; \
+    --cert &quot;$cert&quot; \
+    --output &quot;$tmp&quot; \
+    &quot;$uki&quot;
+
+sbverify --cert &quot;$cert&quot; &quot;$tmp&quot;
+mv -f &quot;$tmp&quot; &quot;$uki&quot;
+</code></pre>
+</div>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo chmod 755 /etc/initcpio/post/uki-sbsign
+</code></pre>
+</div>
+<h3 id="8-3-验证自动签名">8.3 验证自动签名 <a class="heading-anchor" href="#8-3-%E9%AA%8C%E8%AF%81%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># Rebuild the UKI and run its signing hook.
+sudo mkinitcpio -p linux
+
+# Verify the UKI with the expected certificate.
+sudo sbverify \
+  --cert /etc/ssl/private/secure_boot/MOK.crt \
+  /efi/EFI/Linux/arch-linux.efi
+
+# Verify both deployed systemd-boot copies.
+sudo sbverify \
+  --cert /etc/ssl/private/secure_boot/MOK.crt \
+  /efi/EFI/Arch/grubx64.efi
+
+sudo sbverify \
+  --cert /etc/ssl/private/secure_boot/MOK.crt \
+  /efi/EFI/BOOT/grubx64.efi
+
+# Check the current boot chain and Secure Boot state.
+bootctl status
+mokutil --sb-state
+sudo efibootmgr -v
+</code></pre>
+</div>
+<p><code>sbverify --list</code> 只列出签名信息，<code>sbverify --cert</code> 用指定证书验证镜像。<a href="https://man.archlinux.org/man/sbverify.1.en">sbverify(1)</a></p>
+<h2 id="九-最终-esp-布局">九、最终 ESP 布局 <a class="heading-anchor" href="#%E4%B9%9D-%E6%9C%80%E7%BB%88-esp-%E5%B8%83%E5%B1%80" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="">
+<div class="code-toolbar"><span class="code-language">纯文本</span></div>
+<pre><code>/efi/
+├── EFI/
+│   ├── Arch/
+│   │   ├── shimx64.efi       # shim (Microsoft-signed)
+│   │   ├── grubx64.efi       # systemd-boot (MOK-signed)
+│   │   └── mmx64.efi         # MokManager
+│   ├── BOOT/
+│   │   ├── BOOTx64.EFI       # shim (fallback)
+│   │   ├── grubx64.efi       # systemd-boot (MOK-signed)
+│   │   └── mmx64.efi         # MokManager
+│   └── Linux/
+│       └── arch-linux.efi    # UKI (MOK-signed)
+└── loader/
+    ├── loader.conf
+    ├── entries/
+    └── random-seed
+</code></pre>
+</div>
+<p>这些路径均相对于 ESP：<code>/EFI/Arch/</code> 用于 NVRAM 主启动项，<code>/EFI/BOOT/</code> 用于 fallback，<code>/EFI/Linux/</code> 存放自动发现的 UKI，<code>/loader/</code> 存放 systemd-boot 的共享配置。</p>
+<h2 id="十-验证与排错">十、验证与排错 <a class="heading-anchor" href="#%E5%8D%81-%E9%AA%8C%E8%AF%81%E4%B8%8E%E6%8E%92%E9%94%99" aria-label="链接到本节">#</a></h2>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># List enrolled MOK certificates.
+sudo mokutil --list-enrolled
+
+# Verify the UKI and both second-stage loaders.
+CRT=/etc/ssl/private/secure_boot/MOK.crt
+sudo sbverify --cert &quot;$CRT&quot; /efi/EFI/Linux/arch-linux.efi
+sudo sbverify --cert &quot;$CRT&quot; /efi/EFI/Arch/grubx64.efi
+sudo sbverify --cert &quot;$CRT&quot; /efi/EFI/BOOT/grubx64.efi
+
+# Inspect the current loader and NVRAM boot entries.
+bootctl status
+sudo efibootmgr -v
+
+# Check firmware state and kernel messages after booting.
+mokutil --sb-state
+sudo dmesg | grep -i secure
+# Expected kernel message: Secure boot enabled
+</code></pre>
+</div>
+<p>若启动时报 <code>prohibited by secure boot policy</code>：</p>
+<ul>
+<li>检查 MOK 证书是否已在 MokManager 中确认导入</li>
+<li>用 <code>sbverify --cert</code> 逐一验证 UKI 和两个 systemd-boot 副本</li>
+<li>确认实际启动项指向 shim，并检查 fallback 入口是否仍是 shim</li>
+<li>检查固件是否信任该 shim 的签名，以及第二阶段 EFI 文件的 SBAT 元数据是否兼容</li>
+</ul>
+<h2 id="十一-日常维护速查">十一、日常维护速查 <a class="heading-anchor" href="#%E5%8D%81%E4%B8%80-%E6%97%A5%E5%B8%B8%E7%BB%B4%E6%8A%A4%E9%80%9F%E6%9F%A5" aria-label="链接到本节">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>更新 <code>linux</code></td>
+<td>mkinitcpio 自动构建 UKI，post hook 自动签名；确认成功后重启</td>
+</tr>
+<tr>
+<td>更新 <code>systemd</code></td>
+<td>pacman hook 签名并部署两个 systemd-boot 副本；确认成功后重启</td>
+</tr>
+<tr>
+<td>手动重建 UKI</td>
+<td><code>sudo mkinitcpio -p linux</code>，post hook 自动签名</td>
+</tr>
+<tr>
+<td>手动重新部署 systemd-boot</td>
+<td><code>sudo /usr/local/sbin/update-shim-loader</code></td>
+</tr>
+<tr>
+<td>更新 <code>shim-signed</code></td>
+<td>检查新 shim、SBAT 和 MokManager 的兼容性，手动更新主启动和 fallback 中的 shim、MokManager 副本</td>
+</tr>
+<tr>
+<td>新增 <code>linux-lts</code></td>
+<td>配置独立的 UKI preset，复用已有 mkinitcpio 签名 hook，验证后重启</td>
+</tr>
+<tr>
+<td>更换 MOK</td>
+<td>生成并导入新证书，完成 MokManager 登记，重新签名原先由 MOK 签名的 EFI 文件；验证启动成功后再删除旧 MOK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="十二-btrfs-快照回滚-proof-of-concept">十二、BTRFS 快照回滚 (Proof of Concept) <a class="heading-anchor" href="#%E5%8D%81%E4%BA%8C-btrfs-%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A-proof-of-concept" aria-label="链接到本节">#</a></h2>
+<p>BTRFS 子卷布局的核心好处是快照与回滚。</p>
+<h3 id="12-1-确认子卷布局">12.1 确认子卷布局 <a class="heading-anchor" href="#12-1-%E7%A1%AE%E8%AE%A4%E5%AD%90%E5%8D%B7%E5%B8%83%E5%B1%80" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">sudo btrfs subvolume list / | grep -E &#x27;@$|@home|@snapshots&#x27;
+mount | grep btrfs
+</code></pre>
+</div>
+<h3 id="12-2-拍快照">12.2 拍快照 <a class="heading-anchor" href="#12-2-%E6%8B%8D%E5%BF%AB%E7%85%A7" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 安装前创建只读快照
+sudo btrfs subvolume snapshot -r / /.snapshots/pre-neovim_$(date +%Y%m%d_%H%M%S)
+
+# 安装软件
+sudo pacman -S neovim
+which nvim &amp;&amp; echo &quot;nvim installed&quot;
+
+# 查看快照
+sudo btrfs subvolume list -s / | grep pre-neovim
+</code></pre>
+</div>
+<h3 id="12-3-从快照回滚">12.3 从快照回滚 <a class="heading-anchor" href="#12-3-%E4%BB%8E%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A" aria-label="链接到本节">#</a></h3>
+<p>模拟需要回滚的场景：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 从 livecd 或另一个系统操作：
+# 挂载 BTRFS 顶层（subvolid=5）
+sudo mkdir -p /mnt/btrfs
+sudo mount -o subvolid=5 /dev/sdX2 /mnt/btrfs
+
+# 挂载 ESP
+sudo mkdir -p /mnt/btrfs/efi
+sudo mount /dev/sdX1 /mnt/btrfs/efi
+
+# 备份当前的 @
+sudo mv /mnt/btrfs/@ /mnt/btrfs/@_broken
+
+# 从快照恢复
+sudo btrfs subvolume snapshot /mnt/btrfs/@snapshots/pre-neovim_20260618_143022 /mnt/btrfs/@
+
+reboot
+</code></pre>
+</div>
+<p>重启后系统回到快照时的状态，Neovim 消失。</p>
+<blockquote>
+<p>BTRFS 根子卷快照不包含独立的 ESP，因此无法单独完成内核升级后的完整系统回滚。升级后的 UKI 留在 ESP 上，而根子卷回滚可能恢复旧版 <code>/usr/lib/modules/</code>，造成运行内核与模块版本不匹配。<a href="https://wiki.archlinux.org/title/System_backup#Snapshots_and_/boot_partition">ArchWiki：快照与启动分区</a></p>
+</blockquote>
+<h3 id="12-4-清理">12.4 清理 <a class="heading-anchor" href="#12-4-%E6%B8%85%E7%90%86" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 挂载顶层
+sudo mount -o subvolid=5 /dev/sdX2 /mnt/btrfs
+
+# 删除已废弃的备份子卷
+sudo btrfs subvolume delete /mnt/btrfs/@_broken
+
+# 清理快照
+sudo btrfs subvolume delete /mnt/btrfs/@snapshots/pre-neovim_20260618_143022
+</code></pre>
+</div>
+<blockquote>
+<p>删除子卷前注意是否有嵌套子卷。用 <code>sudo btrfs subvolume list /mnt/btrfs</code> 检查 <code>top level</code> 字段，先删除嵌套子卷再删父子卷。</p>
+</blockquote>
+<h2 id="十三-与-gentoo-shim-grub-方案对比">十三、与 Gentoo shim + GRUB 方案对比 <a class="heading-anchor" href="#%E5%8D%81%E4%B8%89-%E4%B8%8E-gentoo-shim-grub-%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94" aria-label="链接到本节">#</a></h2>
+<p>另一个用 Gentoo + GRUB 做过的 Secure Boot 配置，两者的关键差异：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Arch 方案（本文）</th>
+<th>Gentoo 方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引导器</td>
+<td>systemd-boot</td>
+<td>GRUB</td>
+</tr>
+<tr>
+<td>内核格式</td>
+<td>UKI（单文件）</td>
+<td><code>vmlinuz</code> + <code>initramfs</code>（分离）</td>
+</tr>
+<tr>
+<td>UKI / 镜像签名</td>
+<td>mkinitcpio post hook 自动 <code>sbsign</code></td>
+<td>手动或通过自定义构建流程签名</td>
+</tr>
+<tr>
+<td>bootloader 签名</td>
+<td>pacman hook 调用 <code>sbsign</code>，直接部署主启动和 fallback 副本</td>
+<td>Portage 签名机制或手动签名</td>
+</tr>
+<tr>
+<td>模块签名</td>
+<td>无需单独处理（Arch 内核包自带机制）</td>
+<td>Portage <code>MODULES_SIGN_*</code> 自动</td>
+</tr>
+<tr>
+<td>自动化程度</td>
+<td>内核与 systemd-boot 由 hook 维护，shim 手动更新</td>
+<td>模块自动签，镜像由手动或自定义流程维护</td>
+</tr>
+<tr>
+<td>快照</td>
+<td>BTRFS 子卷快照</td>
+<td>无内置（需外部工具）</td>
+</tr>
+</tbody>
+</table>
+<p>两者共同的信任根：shim + MOK，通过 MokManager 一次性确认。</p>
+<hr />
+<details class="custom-container details">
+<summary>附录：完整包列表 (<code>pacman -Qqe</code>)</summary>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">7zip
+adw-gimp3-git
+archlinuxcn-keyring
+baobab
+base
+bluez-utils
+chromium
+chrony
+clash-party-bin
+cockpit
+code
+dconf-editor
+direnv
+efibootmgr
+extension-manager
+eza
+fastfetch
+fd
+fzf
+gdm
+gnome-backgrounds
+gnome-characters
+gnome-logs
+gnome-shell-extension-appindicator
+gnome-shell-extension-dash-to-dock
+gnome-shell-extension-gsconnect
+gnome-shell-extension-vitals
+gnome-text-editor
+gnome-tweaks
+gradia
+htop
+ibus-rime
+intel-ucode
+kvantum
+kvantum-manjaro
+libgda6
+libva-nvidia-driver
+linux
+linux-firmware
+linuxqq
+loupe
+mokutil
+nano
+noto-fonts-cjk
+noto-fonts-emoji
+nvidia-open
+nvtop
+pacman-contrib
+papers
+papirus-icon-theme
+paru
+pkgfile
+pnpm
+ptyxis
+qt6-5compat
+qt6ct
+refine
+resources
+ripgrep
+sbsigntools
+shim-signed
+showtime
+starship
+telegram-desktop
+tree
+ttf-cascadia-mono-nerd
+vim
+vkmark
+wechat-bin
+wget
+wimlib
+xorg-xwininfo
+zoxide
+zsh-autosuggestions
+
+</code></pre>
+</div>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">7zip
+ark
+aspnet-runtime
+aspnet-targeting-pack
+base
+base-devel
+bash-completion
+bat
+bind
+cargo-xwin
+chromium
+chrony
+clang
+cloudflared
+dolphin
+dotnet-sdk
+efibootmgr
+eza
+fastfetch
+fcitx5-chinese-addons
+fcitx5-configtool
+fd
+filelight
+furmark
+fwupd
+git
+grub
+gwenview
+htop
+intel-media-driver
+intel-ucode
+kate
+kdiskmark
+konsole
+lact
+less
+linux-firmware
+linuxqq
+mangohud
+mihomo-party-bin
+mission-center
+nodejs
+noto-fonts-cjk
+ntfsprogs-plus
+nvidia-open
+openai-codex
+openssh
+pacman-contrib
+pkgfile
+plasma-meta
+pnpm
+power-profiles-daemon
+rsync
+rustup
+s-tui
+starship
+stress-ng
+tela-circle-icon-theme-all
+tree
+ttf-cascadia-code-nerd
+ttf-harmonyos-sans
+ttf-inconsolata-nerd
+turbostat
+vim
+visual-studio-code-bin
+vkmark
+vulkan-intel
+wget
+xfsprogs
+xorg-xwininfo
+yay
+zoxide
+zsh-autosuggestions
+zsh-history-substring-search
+zsh-syntax-highlighting
+
+</code></pre>
+</div>
+</details>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./sb.html">Gentoo Secure Boot 配置记录：shim + GRUB + MOK</a>
+        </li>
+        <li>
+            <a href="./godot.html">Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider</a>
+        </li>
+        <li>
+            <a href="./ue.html">Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./wsl.html" rel="prev"><span>← 上一篇</span><strong>Arch Linux WSL 硬件视频加速 + 硬件图形加速</strong></a>
+    <a href="./deb.html" rel="next"><span>下一篇 →</span><strong>Debian 打包完整流程参考</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#tl-dr">TL;DR</a>
+    <a class="level-2" href="#%E4%B8%80-%E5%90%AF%E5%8A%A8%E9%93%BE">一、启动链</a>
+    <a class="level-2" href="#%E4%BA%8C-%E5%88%86%E5%8C%BA%E5%B8%83%E5%B1%80%E4%B8%8E-btrfs-%E5%AD%90%E5%8D%B7">二、分区布局与 BTRFS 子卷</a>
+    <a class="level-3" href="#2-1-%E5%88%86%E5%8C%BA%E6%96%B9%E6%A1%88">2.1 分区方案</a>
+    <a class="level-3" href="#2-2-%E5%88%9B%E5%BB%BA-btrfs-%E5%AD%90%E5%8D%B7">2.2 创建 BTRFS 子卷</a>
+    <a class="level-3" href="#2-3-%E6%8C%82%E8%BD%BD">2.3 挂载</a>
+    <a class="level-2" href="#%E4%B8%89-%E5%AE%89%E8%A3%85%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F">三、安装基础系统</a>
+    <a class="level-3" href="#3-1-pacstrap">3.1 pacstrap</a>
+    <a class="level-3" href="#3-2-%E7%94%9F%E6%88%90-fstab">3.2 生成 fstab</a>
+    <a class="level-2" href="#%E5%9B%9B-%E5%9F%BA%E7%A1%80%E9%85%8D%E7%BD%AE-chroot">四、基础配置 (chroot)</a>
+    <a class="level-3" href="#4-1-%E6%97%B6%E5%8C%BA-%E6%9C%AC%E5%9C%B0%E5%8C%96-%E4%B8%BB%E6%9C%BA%E5%90%8D">4.1 时区、本地化、主机名</a>
+    <a class="level-3" href="#4-2-%E7%94%A8%E6%88%B7%E4%B8%8E%E6%9D%83%E9%99%90">4.2 用户与权限</a>
+    <a class="level-3" href="#4-3-%E5%9F%BA%E7%A1%80%E6%9C%8D%E5%8A%A1">4.3 基础服务</a>
+    <a class="level-2" href="#%E4%BA%94-%E9%85%8D%E7%BD%AE-uki-%E7%BB%9F%E4%B8%80%E5%86%85%E6%A0%B8%E9%95%9C%E5%83%8F">五、配置 UKI（统一内核镜像）</a>
+    <a class="level-3" href="#5-1-%E5%86%85%E6%A0%B8%E5%91%BD%E4%BB%A4%E8%A1%8C">5.1 内核命令行</a>
+    <a class="level-3" href="#5-2-mkinitcpio-%E9%85%8D%E7%BD%AE">5.2 mkinitcpio 配置</a>
+    <a class="level-3" href="#5-3-%E5%AE%9A%E5%88%B6-preset-%E7%94%9F%E6%88%90-uki">5.3 定制 preset 生成 UKI</a>
+    <a class="level-2" href="#%E5%85%AD-%E6%90%AD%E5%BB%BA-systemd-boot">六、搭建 systemd-boot</a>
+    <a class="level-3" href="#6-1-%E5%AE%89%E8%A3%85">6.1 安装</a>
+    <a class="level-3" href="#6-2-loader-%E9%85%8D%E7%BD%AE">6.2 loader 配置</a>
+    <a class="level-3" href="#6-3-%E9%80%80%E5%87%BA-chroot-%E9%87%8D%E5%90%AF%E8%BF%9B%E6%A1%8C%E9%9D%A2">6.3 退出 chroot、重启进桌面</a>
+    <a class="level-2" href="#%E4%B8%83-%E8%BF%9B%E6%A1%8C%E9%9D%A2%E5%90%8E-secure-boot-%E9%85%8D%E7%BD%AE">七、进桌面后：Secure Boot 配置</a>
+    <a class="level-3" href="#7-1-%E5%AE%89%E8%A3%85-shim-signed-aur">7.1 安装 shim-signed (AUR)</a>
+    <a class="level-3" href="#7-2-%E4%BF%A1%E4%BB%BB%E9%93%BE%E6%A6%82%E8%A7%88">7.2 信任链概览</a>
+    <a class="level-3" href="#7-3-%E7%94%9F%E6%88%90-mok-%E5%AF%86%E9%92%A5%E5%AF%B9">7.3 生成 MOK 密钥对</a>
+    <a class="level-3" href="#7-4-%E6%91%86%E6%94%BE-shim-%E7%AD%BE%E5%90%8D-%E5%88%9B%E5%BB%BA-efi-%E5%90%AF%E5%8A%A8%E9%A1%B9">7.4 摆放 shim、签名、创建 EFI 启动项</a>
+    <a class="level-3" href="#7-5-%E5%AF%BC%E5%85%A5-mok-%E8%AF%81%E4%B9%A6">7.5 导入 MOK 证书</a>
+    <a class="level-3" href="#7-6-%E6%B8%85%E7%90%86%E6%97%A7%E7%9A%84-systemd-boot-%E9%83%A8%E7%BD%B2">7.6 清理旧的 systemd-boot 部署</a>
+    <a class="level-2" href="#%E5%85%AB-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%AD%BE%E5%90%8D">八、自动化签名</a>
+    <a class="level-3" href="#8-1-pacman-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-systemd-boot">8.1 pacman hook：自动签名 systemd-boot</a>
+    <a class="level-3" href="#8-2-mkinitcpio-post-hook-%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D-uki">8.2 mkinitcpio post hook：自动签名 UKI</a>
+    <a class="level-3" href="#8-3-%E9%AA%8C%E8%AF%81%E8%87%AA%E5%8A%A8%E7%AD%BE%E5%90%8D">8.3 验证自动签名</a>
+    <a class="level-2" href="#%E4%B9%9D-%E6%9C%80%E7%BB%88-esp-%E5%B8%83%E5%B1%80">九、最终 ESP 布局</a>
+    <a class="level-2" href="#%E5%8D%81-%E9%AA%8C%E8%AF%81%E4%B8%8E%E6%8E%92%E9%94%99">十、验证与排错</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%80-%E6%97%A5%E5%B8%B8%E7%BB%B4%E6%8A%A4%E9%80%9F%E6%9F%A5">十一、日常维护速查</a>
+    <a class="level-2" href="#%E5%8D%81%E4%BA%8C-btrfs-%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A-proof-of-concept">十二、BTRFS 快照回滚 (Proof of Concept)</a>
+    <a class="level-3" href="#12-1-%E7%A1%AE%E8%AE%A4%E5%AD%90%E5%8D%B7%E5%B8%83%E5%B1%80">12.1 确认子卷布局</a>
+    <a class="level-3" href="#12-2-%E6%8B%8D%E5%BF%AB%E7%85%A7">12.2 拍快照</a>
+    <a class="level-3" href="#12-3-%E4%BB%8E%E5%BF%AB%E7%85%A7%E5%9B%9E%E6%BB%9A">12.3 从快照回滚</a>
+    <a class="level-3" href="#12-4-%E6%B8%85%E7%90%86">12.4 清理</a>
+    <a class="level-2" href="#%E5%8D%81%E4%B8%89-%E4%B8%8E-gentoo-shim-grub-%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94">十三、与 Gentoo shim + GRUB 方案对比</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

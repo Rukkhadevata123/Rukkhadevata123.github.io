@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Windows11 开发环境配置 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Windows/dev.html">
+    <meta property="og:title" content="Windows11 开发环境配置">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Windows/dev.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="All Sword and No Play Makes March a Dull Girl.">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="./oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="./tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html" aria-current="page">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="./msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="./oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="./tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="./dev.html" aria-current="page">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>Windows11 开发环境配置</h1>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-57696e646f777320e4bdbfe794a8">Windows 使用</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2024-08-22">2024-08-22</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-11-14">2026-11-14</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 5 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10.html">#Windows</a></li>
+            <li><a class="tag-chip" href="../../tags/07e832d52d87e14bc1a29249dfa09acc39fe5cd52ba799b7601a617fb61ba9f1.html">#开发环境</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%90%8E%E5%AE%89%E8%A3%85%E5%8F%82%E8%80%83">后安装参考</a>
+    <a class="level-3" href="#%E4%BF%9D%E6%8C%81%E7%B3%BB%E7%BB%9F%E6%9B%B4%E6%96%B0">保持系统更新</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E9%A2%9D%E5%A4%96%E7%9A%84%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F">安装额外的驱动程序</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E7%81%AB%E7%BB%92-%E5%8F%AF%E9%80%89">安装火绒（可选）</a>
+    <a class="level-3" href="#%E6%BF%80%E6%B4%BB%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F">激活操作系统</a>
+    <a class="level-3" href="#ltsc-%E6%81%A2%E5%A4%8D%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97">LTSC 恢复应用商店</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8smart-screen">禁用Smart Screen</a>
+    <a class="level-3" href="#%E6%B7%BB%E5%8A%A0%E8%8B%B1%E6%96%87%E8%BE%93%E5%85%A5%E6%B3%95">添加英文输入法</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8%E8%BF%9C%E7%A8%8B%E4%BF%AE%E6%94%B9%E6%B3%A8%E5%86%8C%E8%A1%A8">禁用远程修改注册表</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8-net3-5%E4%BB%A5%E5%8F%8Asmb1">启用.NET3.5以及SMB1</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8%E6%9D%A5%E5%AE%BE%E8%B4%A6%E6%88%B7-%E5%8F%AF%E9%80%89">启用来宾账户（可选）</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E8%AE%BE%E5%A4%87%E8%87%AA%E5%8A%A8%E6%92%AD%E6%94%BE">禁止设备自动播放</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E5%90%84%E7%A7%8D%E9%9A%90%E7%A7%81%E6%94%B6%E9%9B%86">禁止各种隐私收集</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E9%87%8D%E5%90%AF%E8%87%AA%E5%8A%A8%E6%89%93%E5%BC%80%E5%BA%94%E7%94%A8">禁止重启自动打开应用</a>
+    <a class="level-3" href="#%E7%BD%91%E7%BB%9C%E8%BF%9E%E6%8E%A5%E8%AE%BE%E7%BD%AE%E6%8C%89%E6%B5%81%E9%87%8F%E8%AE%A1%E8%B4%B9-%E5%85%B3%E9%97%AD%E4%BC%A0%E9%80%92%E4%BC%98%E5%8C%96">网络连接设置按流量计费、关闭传递优化</a>
+    <a class="level-3" href="#%E5%85%B3%E9%97%AD%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E8%AE%A1%E5%88%92%E5%92%8C%E9%94%99%E8%AF%AF%E6%8A%A5%E5%91%8A">关闭用户体验计划和错误报告</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8bitlocker">禁用BitLocker</a>
+    <a class="level-3" href="#%E7%94%B5%E6%BA%90%E9%80%89%E9%A1%B9%E5%A4%84%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8">电源选项处关闭快速启动</a>
+    <a class="level-3" href="#%E4%BB%BB%E5%8A%A1%E6%A0%8F%E6%97%B6%E9%92%9F%E7%B2%BE%E7%A1%AE%E5%88%B0%E7%A7%92-%E5%8F%AF%E9%80%89">任务栏时钟精确到秒（可选）</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87">显示桌面图标</a>
+    <a class="level-3" href="#%E5%BC%80%E5%90%AF%E5%A4%9C%E9%97%B4%E6%A8%A1%E5%BC%8F">开启夜间模式</a>
+    <a class="level-3" href="#%E6%8F%90%E9%AB%98%E5%A3%81%E7%BA%B8%E8%B4%A8%E9%87%8F">提高壁纸质量</a>
+    <a class="level-3" href="#%E6%9B%B4%E6%94%B9%E6%96%B0%E5%86%85%E5%AE%B9%E7%9A%84%E4%BF%9D%E5%AD%98%E4%BD%8D%E7%BD%AE-%E8%BD%AC%E7%A7%BB%E7%94%A8%E6%88%B7%E8%B5%84%E6%96%99%E5%88%B0d-users">更改新内容的保存位置、转移用户资料到D:/Users</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E6%96%87%E4%BB%B6%E6%8B%93%E5%B1%95%E5%90%8D-%E6%89%93%E5%BC%80%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E6%98%BE%E7%A4%BA%E6%AD%A4%E7%94%B5%E8%84%91-%E5%88%86%E7%A6%BB%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E8%BF%9B%E7%A8%8B-%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E8%AE%BF%E9%97%AE%E6%98%BE%E7%A4%BA%E9%9A%90%E7%A7%81%E9%80%89%E9%A1%B9">显示文件拓展名，打开资源管理器显示此电脑，分离资源管理器进程、关闭快速访问显示隐私选项</a>
+    <a class="level-3" href="#%E5%BC%80%E5%90%AFgpu%E7%A1%AC%E4%BB%B6%E5%8A%A0%E9%80%9F">开启GPU硬件加速</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%8E%86%E5%8F%B2%E8%AE%B0%E5%BD%95">启用剪贴板历史记录</a>
+    <a class="level-3" href="#%E6%B7%BB%E5%8A%A0%E5%8F%B3%E9%94%AE%E8%8E%B7%E5%8F%96%E7%AE%A1%E7%90%86%E5%91%98%E6%9D%83%E9%99%90-%E5%8F%AF%E9%80%89">添加右键获取管理员权限（可选）</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8%E7%B2%98%E6%BB%9E%E9%94%AE">禁用粘滞键</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E7%A1%AE%E8%AE%A4%E5%88%A0%E9%99%A4%E5%AF%B9%E8%AF%9D%E6%A1%86">显示确认删除对话框</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E5%BC%80%E6%9C%BA%E7%A3%81%E7%9B%98%E6%A3%80%E6%B5%8B-%E4%B8%8D%E6%8E%A8%E8%8D%90">禁止开机磁盘检测(不推荐)</a>
+    <a class="level-2" href="#%E5%AE%9E%E7%94%A8%E8%BD%AF%E4%BB%B6%E5%8F%8A%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83">实用软件及开发环境</a>
+    <a class="level-3" href="#%E5%AE%98%E6%96%B9%E9%85%8D%E7%BD%AE">官方配置</a>
+    <a class="level-3" href="#win-r%E8%BF%90%E8%A1%8C%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">win+R运行常用命令</a>
+    <a class="level-3" href="#%E4%BD%BF%E7%94%A8winget%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85">使用WinGet管理软件包</a>
+    <a class="level-3" href="#%E4%BD%BF%E7%94%A8chocolatey%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85">使用Chocolatey管理软件包</a>
+    <a class="level-3" href="#winget-list-reference">WinGet List Reference</a>
+    <a class="level-3" href="#chocolatey-list-reference">Chocolatey List Reference</a>
+    <a class="level-3" href="#portable-software-list">Portable Software List</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><h2 id="后安装参考">后安装参考 <a class="heading-anchor" href="#%E5%90%8E%E5%AE%89%E8%A3%85%E5%8F%82%E8%80%83" aria-label="链接到本节">#</a></h2>
+<h3 id="保持系统更新">保持系统更新 <a class="heading-anchor" href="#%E4%BF%9D%E6%8C%81%E7%B3%BB%E7%BB%9F%E6%9B%B4%E6%96%B0" aria-label="链接到本节">#</a></h3>
+<p>反复检查Windows更新，安装安全补丁和必要驱动程序。一般情况下，Windows更新可以安装大部分驱动程序。按需更新Edge浏览器</p>
+<h3 id="安装额外的驱动程序">安装额外的驱动程序 <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85%E9%A2%9D%E5%A4%96%E7%9A%84%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F" aria-label="链接到本节">#</a></h3>
+<ul>
+<li>手动安装方式：进入硬件厂商网站寻找驱动程序手动下载安装</li>
+<li>使用第三方软件安装：可选<a href="https://www.iobit.com/en/driver-booster.php">这个软件</a>安装额外的驱动程序。安装完成，重启后，按下<code>win+X</code>打开<code>设备管理器</code>，查看是否有黄色感叹号。一般情况下经过更新和软件安装驱动后基本可以补完驱动</li>
+</ul>
+<h3 id="安装火绒-可选">安装火绒（可选） <a class="heading-anchor" href="#%E5%AE%89%E8%A3%85%E7%81%AB%E7%BB%92-%E5%8F%AF%E9%80%89" aria-label="链接到本节">#</a></h3>
+<p>目的是屏蔽Windows Defender，以及方便管理开机启动应用程序</p>
+<blockquote>
+<p>需要真正的杀毒功能也可以选更智能的卡巴斯基</p>
+</blockquote>
+<h3 id="激活操作系统">激活操作系统 <a class="heading-anchor" href="#%E6%BF%80%E6%B4%BB%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F" aria-label="链接到本节">#</a></h3>
+<h3 id="ltsc-恢复应用商店">LTSC 恢复应用商店 <a class="heading-anchor" href="#ltsc-%E6%81%A2%E5%A4%8D%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97" aria-label="链接到本节">#</a></h3>
+<p>管理员终端输入</p>
+<div class="code-block" data-language="PowerShell">
+<div class="code-toolbar"><span class="code-language">PowerShell</span></div>
+<pre><code class="language-PowerShell">wsreset.exe -i
+</code></pre>
+</div>
+<h3 id="禁用smart-screen">禁用Smart Screen <a class="heading-anchor" href="#%E7%A6%81%E7%94%A8smart-screen" aria-label="链接到本节">#</a></h3>
+<p>从Windows安全中心处禁用</p>
+<h3 id="添加英文输入法">添加英文输入法 <a class="heading-anchor" href="#%E6%B7%BB%E5%8A%A0%E8%8B%B1%E6%96%87%E8%BE%93%E5%85%A5%E6%B3%95" aria-label="链接到本节">#</a></h3>
+<p>从<code>语言和区域设置</code>处添加</p>
+<h3 id="禁用远程修改注册表">禁用远程修改注册表 <a class="heading-anchor" href="#%E7%A6%81%E7%94%A8%E8%BF%9C%E7%A8%8B%E4%BF%AE%E6%94%B9%E6%B3%A8%E5%86%8C%E8%A1%A8" aria-label="链接到本节">#</a></h3>
+<p><a href="https://www.xitongzhijia.net/xtjc/20210706/217372.html">参考链接</a></p>
+<h3 id="启用-net3-5以及smb1">启用.NET3.5以及SMB1 <a class="heading-anchor" href="#%E5%90%AF%E7%94%A8-net3-5%E4%BB%A5%E5%8F%8Asmb1" aria-label="链接到本节">#</a></h3>
+<p>从<code>程序和功能</code>处启用</p>
+<h3 id="启用来宾账户-可选">启用来宾账户（可选） <a class="heading-anchor" href="#%E5%90%AF%E7%94%A8%E6%9D%A5%E5%AE%BE%E8%B4%A6%E6%88%B7-%E5%8F%AF%E9%80%89" aria-label="链接到本节">#</a></h3>
+<h3 id="禁止设备自动播放">禁止设备自动播放 <a class="heading-anchor" href="#%E7%A6%81%E6%AD%A2%E8%AE%BE%E5%A4%87%E8%87%AA%E5%8A%A8%E6%92%AD%E6%94%BE" aria-label="链接到本节">#</a></h3>
+<p>从<code>设置</code>的<code>设备</code>处禁用</p>
+<h3 id="禁止各种隐私收集">禁止各种隐私收集 <a class="heading-anchor" href="#%E7%A6%81%E6%AD%A2%E5%90%84%E7%A7%8D%E9%9A%90%E7%A7%81%E6%94%B6%E9%9B%86" aria-label="链接到本节">#</a></h3>
+<p>自行浏览<code>隐私设置</code></p>
+<h3 id="禁止重启自动打开应用">禁止重启自动打开应用 <a class="heading-anchor" href="#%E7%A6%81%E6%AD%A2%E9%87%8D%E5%90%AF%E8%87%AA%E5%8A%A8%E6%89%93%E5%BC%80%E5%BA%94%E7%94%A8" aria-label="链接到本节">#</a></h3>
+<p><code>账户</code>设置的<code>登录选项</code></p>
+<h3 id="网络连接设置按流量计费-关闭传递优化">网络连接设置按流量计费、关闭传递优化 <a class="heading-anchor" href="#%E7%BD%91%E7%BB%9C%E8%BF%9E%E6%8E%A5%E8%AE%BE%E7%BD%AE%E6%8C%89%E6%B5%81%E9%87%8F%E8%AE%A1%E8%B4%B9-%E5%85%B3%E9%97%AD%E4%BC%A0%E9%80%92%E4%BC%98%E5%8C%96" aria-label="链接到本节">#</a></h3>
+<p>在windows更新的<code>高级选项</code>处</p>
+<h3 id="关闭用户体验计划和错误报告">关闭用户体验计划和错误报告 <a class="heading-anchor" href="#%E5%85%B3%E9%97%AD%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E8%AE%A1%E5%88%92%E5%92%8C%E9%94%99%E8%AF%AF%E6%8A%A5%E5%91%8A" aria-label="链接到本节">#</a></h3>
+<p><a href="https://www.sysgeek.cn/disable-windows-11-telemetry/">参考链接</a></p>
+<h3 id="禁用bitlocker">禁用BitLocker <a class="heading-anchor" href="#%E7%A6%81%E7%94%A8bitlocker" aria-label="链接到本节">#</a></h3>
+<h3 id="电源选项处关闭快速启动">电源选项处关闭<code>快速启动</code> <a class="heading-anchor" href="#%E7%94%B5%E6%BA%90%E9%80%89%E9%A1%B9%E5%A4%84%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8" aria-label="链接到本节">#</a></h3>
+<h3 id="任务栏时钟精确到秒-可选">任务栏时钟精确到秒（可选） <a class="heading-anchor" href="#%E4%BB%BB%E5%8A%A1%E6%A0%8F%E6%97%B6%E9%92%9F%E7%B2%BE%E7%A1%AE%E5%88%B0%E7%A7%92-%E5%8F%AF%E9%80%89" aria-label="链接到本节">#</a></h3>
+<p>注册表导航到<code>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced</code>
+在此项下新建一个名为 <code>ShowSecondsInSystemClock</code> 的 <code>DWORD(32位)</code>值，并将其值设置为<code>1</code>即可</p>
+<h3 id="显示桌面图标">显示桌面图标 <a class="heading-anchor" href="#%E6%98%BE%E7%A4%BA%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87" aria-label="链接到本节">#</a></h3>
+<p>个性化设置</p>
+<h3 id="开启夜间模式">开启夜间模式 <a class="heading-anchor" href="#%E5%BC%80%E5%90%AF%E5%A4%9C%E9%97%B4%E6%A8%A1%E5%BC%8F" aria-label="链接到本节">#</a></h3>
+<p>过滤蓝光</p>
+<h3 id="提高壁纸质量">提高壁纸质量 <a class="heading-anchor" href="#%E6%8F%90%E9%AB%98%E5%A3%81%E7%BA%B8%E8%B4%A8%E9%87%8F" aria-label="链接到本节">#</a></h3>
+<p>导航到注册表路径<code>HKEY_CURRENT_USER\Control Panel\Desktop</code>
+新建一个名为 <code>JPEGImportQuality</code>的<code>DWORD(32位)</code>值，并将其值设置为<code>100</code>即可。
+注册表调整完后重启系统即可生效。</p>
+<h3 id="更改新内容的保存位置-转移用户资料到d-users">更改新内容的保存位置、转移用户资料到D:/Users <a class="heading-anchor" href="#%E6%9B%B4%E6%94%B9%E6%96%B0%E5%86%85%E5%AE%B9%E7%9A%84%E4%BF%9D%E5%AD%98%E4%BD%8D%E7%BD%AE-%E8%BD%AC%E7%A7%BB%E7%94%A8%E6%88%B7%E8%B5%84%E6%96%99%E5%88%B0d-users" aria-label="链接到本节">#</a></h3>
+<p>前者在设置处更改，后者在资源管理器处更改</p>
+<h3 id="显示文件拓展名-打开资源管理器显示此电脑-分离资源管理器进程-关闭快速访问显示隐私选项">显示文件拓展名，打开资源管理器显示此电脑，分离资源管理器进程、关闭快速访问显示隐私选项 <a class="heading-anchor" href="#%E6%98%BE%E7%A4%BA%E6%96%87%E4%BB%B6%E6%8B%93%E5%B1%95%E5%90%8D-%E6%89%93%E5%BC%80%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E6%98%BE%E7%A4%BA%E6%AD%A4%E7%94%B5%E8%84%91-%E5%88%86%E7%A6%BB%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E8%BF%9B%E7%A8%8B-%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E8%AE%BF%E9%97%AE%E6%98%BE%E7%A4%BA%E9%9A%90%E7%A7%81%E9%80%89%E9%A1%B9" aria-label="链接到本节">#</a></h3>
+<p>在<code>文件夹选项</code>处操作</p>
+<h3 id="开启gpu硬件加速">开启GPU硬件加速 <a class="heading-anchor" href="#%E5%BC%80%E5%90%AFgpu%E7%A1%AC%E4%BB%B6%E5%8A%A0%E9%80%9F" aria-label="链接到本节">#</a></h3>
+<p>设置-&gt;系统-&gt;屏幕-&gt;显示卡-&gt;高级系统设置</p>
+<h3 id="启用剪贴板历史记录">启用剪贴板历史记录 <a class="heading-anchor" href="#%E5%90%AF%E7%94%A8%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%8E%86%E5%8F%B2%E8%AE%B0%E5%BD%95" aria-label="链接到本节">#</a></h3>
+<p>按一下<code>win+V</code></p>
+<h3 id="添加右键获取管理员权限-可选">添加右键获取管理员权限（可选） <a class="heading-anchor" href="#%E6%B7%BB%E5%8A%A0%E5%8F%B3%E9%94%AE%E8%8E%B7%E5%8F%96%E7%AE%A1%E7%90%86%E5%91%98%E6%9D%83%E9%99%90-%E5%8F%AF%E9%80%89" aria-label="链接到本节">#</a></h3>
+<h3 id="禁用粘滞键">禁用粘滞键 <a class="heading-anchor" href="#%E7%A6%81%E7%94%A8%E7%B2%98%E6%BB%9E%E9%94%AE" aria-label="链接到本节">#</a></h3>
+<p>辅助功能-&gt;键盘-&gt;粘滞键</p>
+<h3 id="显示确认删除对话框">显示确认删除对话框 <a class="heading-anchor" href="#%E6%98%BE%E7%A4%BA%E7%A1%AE%E8%AE%A4%E5%88%A0%E9%99%A4%E5%AF%B9%E8%AF%9D%E6%A1%86" aria-label="链接到本节">#</a></h3>
+<p>右键<code>回收站</code>，选择<code>属性</code></p>
+<h3 id="禁止开机磁盘检测-不推荐">禁止开机磁盘检测(不推荐) <a class="heading-anchor" href="#%E7%A6%81%E6%AD%A2%E5%BC%80%E6%9C%BA%E7%A3%81%E7%9B%98%E6%A3%80%E6%B5%8B-%E4%B8%8D%E6%8E%A8%E8%8D%90" aria-label="链接到本节">#</a></h3>
+<p>注册表导航到<code>\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager</code>
+找到<code>BootExecute</code>，把打开的键值内容删掉</p>
+<h2 id="实用软件及开发环境">实用软件及开发环境 <a class="heading-anchor" href="#%E5%AE%9E%E7%94%A8%E8%BD%AF%E4%BB%B6%E5%8F%8A%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83" aria-label="链接到本节">#</a></h2>
+<aside class="custom-container tip">
+<p class="custom-container-title">提示</p>
+<p><a href="https://github.com/microsoft/WindowsDeveloperConfig">Windows开发配置</a>
+<a href="https://learn.microsoft.com/zh-cn/windows/dev-environment/">Windows开发环境</a>
+<a href="https://learn.microsoft.com/zh-cn/windows/package-manager/">WinGet文档</a>
+<a href="https://learn.microsoft.com/zh-cn/powershell/">PowerShell文档</a>
+<a href="https://docs.chocolatey.org/en-us/getting-started/">Chocolatey文档</a>
+<a href="https://github.com/microsoft/winget-pkgs">WinGet存储库</a></p>
+</aside>
+<h3 id="官方配置">官方配置 <a class="heading-anchor" href="#%E5%AE%98%E6%96%B9%E9%85%8D%E7%BD%AE" aria-label="链接到本节">#</a></h3>
+<p>开发环境参考<a href="https://github.com/microsoft/WindowsDeveloperConfig">Windows开发配置</a></p>
+<h3 id="win-r运行常用命令">win+R运行常用命令 <a class="heading-anchor" href="#win-r%E8%BF%90%E8%A1%8C%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><code>msconfig</code>：系统配置</li>
+<li><code>Gpedit.msc</code>: 本地组策略</li>
+<li><code>regedit</code>: 注册表</li>
+<li><code>services.msc</code>: 服务</li>
+<li><code>msinfo32</code>: 系统信息</li>
+<li><code>winver</code>: Windows版本</li>
+<li><code>dxdiag</code>: DirectX诊断工具</li>
+<li><code>cleanmgr</code>: 磁盘清理</li>
+<li><code>diskmgmt.msc</code>: 磁盘管理</li>
+<li><code>devmgmt.msc</code>: 设备管理器</li>
+<li><code>control</code>: 控制面板</li>
+<li><code>taskmgr</code>: 任务管理器</li>
+<li><code>%USERPROFILE%\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt</code>: PowerShell历史记录</li>
+</ul>
+<h3 id="使用winget管理软件包">使用WinGet管理软件包 <a class="heading-anchor" href="#%E4%BD%BF%E7%94%A8winget%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><code>winget search &lt;package_name&gt;</code>: 搜索软件</li>
+<li><code>winget install &lt;package_name/id&gt; -l &lt;path&gt;</code>: 安装软件</li>
+<li><code>winget uninstall &lt;package_name/id&gt;</code>: 卸载软件</li>
+<li><code>winget upgrade &lt;package_name/id&gt;/--all</code>: 更新软件</li>
+<li><code>winget list | Select-String -Pattern &lt;package_name&gt;</code>: 查看已安装软件</li>
+<li><code>Get-Command &lt;package_alias&gt; | Select-Object -ExpandProperty Source</code>: 查看软件安装路径</li>
+</ul>
+<h3 id="使用chocolatey管理软件包">使用Chocolatey管理软件包 <a class="heading-anchor" href="#%E4%BD%BF%E7%94%A8chocolatey%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><code>winget install Chocolatey.Chocolatey</code>: 安装Chocolatey</li>
+<li><code>choco upgrade all</code>: 更新所有软件</li>
+<li>其他命令同WinGet</li>
+</ul>
+<h3 id="winget-list-reference">WinGet List Reference <a class="heading-anchor" href="#winget-list-reference" aria-label="链接到本节">#</a></h3>
+<blockquote>
+<p>所有软件均以<code>Id</code>形式列出, 不分先后安装顺序
+下面的<code>vcredist</code>可以多搜索几个进行安装</p>
+</blockquote>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">9NBLGGH1ZBKW # 动态主题
+AntibodySoftware.WizTree
+DevToys-app.DevToys
+EpicGames.EpicGamesLauncher
+farion1231.CC-Switch
+Fastfetch-cli.Fastfetch
+Git.Git
+GitHub.Copilot
+JanDeDobbeleer.OhMyPosh
+kangfenmao.CherryStudio
+KhronosGroup.VulkanSDK
+M2Team.NanaZip
+Microsoft.AppInstaller
+Microsoft.Coreutils
+Microsoft.DotNet.UninstallTool
+Microsoft.DSC
+Microsoft.Edit
+Microsoft.PowerShell
+Microsoft.PowerToys
+Microsoft.VisualStudio.Community
+Microsoft.WinAppCli
+Microsoft.WSL
+Mozilla.Firefox.zh-CN
+MPC-BE.MPC-BE
+OpenJS.NodeJS
+pnpm.pnpm
+PrismLauncher.PrismLauncher
+Rizonesoft.Notepad3
+Rustlang.Rustup
+Tencent.QQ.NT
+Tencent.QQMusic
+Tencent.TencentMeeting
+Tencent.WeChat.Universal
+Valve.Steam
+voidtools.Everything.Alpha
+x64dbg.x64dbg
+# TODO
+</code></pre>
+</div>
+<h3 id="chocolatey-list-reference">Chocolatey List Reference <a class="heading-anchor" href="#chocolatey-list-reference" aria-label="链接到本节">#</a></h3>
+<div class="code-block" data-language="PowerShell">
+<div class="code-toolbar"><span class="code-language">PowerShell</span></div>
+<pre><code class="language-PowerShell">ffmpeg # 视频处理
+filezilla # FTP客户端
+mpv # 视频播放器
+visualstudio-installer # VS安装器
+vim # Vim编辑器
+yt-dlp # 视频下载器
+# TODO
+</code></pre>
+</div>
+<h3 id="portable-software-list">Portable Software List <a class="heading-anchor" href="#portable-software-list" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><a href="https://www.aichunjing.com/soft/1122.html">DriverBooster</a> # 驱动程序更新</li>
+<li><a href="https://www.aichunjing.com/soft/1197.html">GlaryUtilities</a> # 系统优化</li>
+<li><a href="https://www.aichunjing.com/soft/2018-09-03/307.html">WiseCare365</a> # 系统优化</li>
+<li><a href="https://www.aichunjing.com/soft/1222.html">WiseRegistryCleaner</a> # 注册表清理</li>
+<li><a href="https://www.aichunjing.com/soft/1143.html">AdvancedSystemCare</a> # 系统优化</li>
+</ul>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./msvc.html">Windows配置MSVC环境</a>
+        </li>
+        <li>
+            <a href="./tips.html">小技巧合集</a>
+        </li>
+        <li>
+            <a href="./clang-cl-vcpkg.html">用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./tips.html" rel="prev"><span>← 上一篇</span><strong>小技巧合集</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%90%8E%E5%AE%89%E8%A3%85%E5%8F%82%E8%80%83">后安装参考</a>
+    <a class="level-3" href="#%E4%BF%9D%E6%8C%81%E7%B3%BB%E7%BB%9F%E6%9B%B4%E6%96%B0">保持系统更新</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E9%A2%9D%E5%A4%96%E7%9A%84%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F">安装额外的驱动程序</a>
+    <a class="level-3" href="#%E5%AE%89%E8%A3%85%E7%81%AB%E7%BB%92-%E5%8F%AF%E9%80%89">安装火绒（可选）</a>
+    <a class="level-3" href="#%E6%BF%80%E6%B4%BB%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F">激活操作系统</a>
+    <a class="level-3" href="#ltsc-%E6%81%A2%E5%A4%8D%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97">LTSC 恢复应用商店</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8smart-screen">禁用Smart Screen</a>
+    <a class="level-3" href="#%E6%B7%BB%E5%8A%A0%E8%8B%B1%E6%96%87%E8%BE%93%E5%85%A5%E6%B3%95">添加英文输入法</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8%E8%BF%9C%E7%A8%8B%E4%BF%AE%E6%94%B9%E6%B3%A8%E5%86%8C%E8%A1%A8">禁用远程修改注册表</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8-net3-5%E4%BB%A5%E5%8F%8Asmb1">启用.NET3.5以及SMB1</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8%E6%9D%A5%E5%AE%BE%E8%B4%A6%E6%88%B7-%E5%8F%AF%E9%80%89">启用来宾账户（可选）</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E8%AE%BE%E5%A4%87%E8%87%AA%E5%8A%A8%E6%92%AD%E6%94%BE">禁止设备自动播放</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E5%90%84%E7%A7%8D%E9%9A%90%E7%A7%81%E6%94%B6%E9%9B%86">禁止各种隐私收集</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E9%87%8D%E5%90%AF%E8%87%AA%E5%8A%A8%E6%89%93%E5%BC%80%E5%BA%94%E7%94%A8">禁止重启自动打开应用</a>
+    <a class="level-3" href="#%E7%BD%91%E7%BB%9C%E8%BF%9E%E6%8E%A5%E8%AE%BE%E7%BD%AE%E6%8C%89%E6%B5%81%E9%87%8F%E8%AE%A1%E8%B4%B9-%E5%85%B3%E9%97%AD%E4%BC%A0%E9%80%92%E4%BC%98%E5%8C%96">网络连接设置按流量计费、关闭传递优化</a>
+    <a class="level-3" href="#%E5%85%B3%E9%97%AD%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E8%AE%A1%E5%88%92%E5%92%8C%E9%94%99%E8%AF%AF%E6%8A%A5%E5%91%8A">关闭用户体验计划和错误报告</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8bitlocker">禁用BitLocker</a>
+    <a class="level-3" href="#%E7%94%B5%E6%BA%90%E9%80%89%E9%A1%B9%E5%A4%84%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8">电源选项处关闭快速启动</a>
+    <a class="level-3" href="#%E4%BB%BB%E5%8A%A1%E6%A0%8F%E6%97%B6%E9%92%9F%E7%B2%BE%E7%A1%AE%E5%88%B0%E7%A7%92-%E5%8F%AF%E9%80%89">任务栏时钟精确到秒（可选）</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87">显示桌面图标</a>
+    <a class="level-3" href="#%E5%BC%80%E5%90%AF%E5%A4%9C%E9%97%B4%E6%A8%A1%E5%BC%8F">开启夜间模式</a>
+    <a class="level-3" href="#%E6%8F%90%E9%AB%98%E5%A3%81%E7%BA%B8%E8%B4%A8%E9%87%8F">提高壁纸质量</a>
+    <a class="level-3" href="#%E6%9B%B4%E6%94%B9%E6%96%B0%E5%86%85%E5%AE%B9%E7%9A%84%E4%BF%9D%E5%AD%98%E4%BD%8D%E7%BD%AE-%E8%BD%AC%E7%A7%BB%E7%94%A8%E6%88%B7%E8%B5%84%E6%96%99%E5%88%B0d-users">更改新内容的保存位置、转移用户资料到D:/Users</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E6%96%87%E4%BB%B6%E6%8B%93%E5%B1%95%E5%90%8D-%E6%89%93%E5%BC%80%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E6%98%BE%E7%A4%BA%E6%AD%A4%E7%94%B5%E8%84%91-%E5%88%86%E7%A6%BB%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E8%BF%9B%E7%A8%8B-%E5%85%B3%E9%97%AD%E5%BF%AB%E9%80%9F%E8%AE%BF%E9%97%AE%E6%98%BE%E7%A4%BA%E9%9A%90%E7%A7%81%E9%80%89%E9%A1%B9">显示文件拓展名，打开资源管理器显示此电脑，分离资源管理器进程、关闭快速访问显示隐私选项</a>
+    <a class="level-3" href="#%E5%BC%80%E5%90%AFgpu%E7%A1%AC%E4%BB%B6%E5%8A%A0%E9%80%9F">开启GPU硬件加速</a>
+    <a class="level-3" href="#%E5%90%AF%E7%94%A8%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%8E%86%E5%8F%B2%E8%AE%B0%E5%BD%95">启用剪贴板历史记录</a>
+    <a class="level-3" href="#%E6%B7%BB%E5%8A%A0%E5%8F%B3%E9%94%AE%E8%8E%B7%E5%8F%96%E7%AE%A1%E7%90%86%E5%91%98%E6%9D%83%E9%99%90-%E5%8F%AF%E9%80%89">添加右键获取管理员权限（可选）</a>
+    <a class="level-3" href="#%E7%A6%81%E7%94%A8%E7%B2%98%E6%BB%9E%E9%94%AE">禁用粘滞键</a>
+    <a class="level-3" href="#%E6%98%BE%E7%A4%BA%E7%A1%AE%E8%AE%A4%E5%88%A0%E9%99%A4%E5%AF%B9%E8%AF%9D%E6%A1%86">显示确认删除对话框</a>
+    <a class="level-3" href="#%E7%A6%81%E6%AD%A2%E5%BC%80%E6%9C%BA%E7%A3%81%E7%9B%98%E6%A3%80%E6%B5%8B-%E4%B8%8D%E6%8E%A8%E8%8D%90">禁止开机磁盘检测(不推荐)</a>
+    <a class="level-2" href="#%E5%AE%9E%E7%94%A8%E8%BD%AF%E4%BB%B6%E5%8F%8A%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83">实用软件及开发环境</a>
+    <a class="level-3" href="#%E5%AE%98%E6%96%B9%E9%85%8D%E7%BD%AE">官方配置</a>
+    <a class="level-3" href="#win-r%E8%BF%90%E8%A1%8C%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">win+R运行常用命令</a>
+    <a class="level-3" href="#%E4%BD%BF%E7%94%A8winget%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85">使用WinGet管理软件包</a>
+    <a class="level-3" href="#%E4%BD%BF%E7%94%A8chocolatey%E7%AE%A1%E7%90%86%E8%BD%AF%E4%BB%B6%E5%8C%85">使用Chocolatey管理软件包</a>
+    <a class="level-3" href="#winget-list-reference">WinGet List Reference</a>
+    <a class="level-3" href="#chocolatey-list-reference">Chocolatey List Reference</a>
+    <a class="level-3" href="#portable-software-list">Portable Software List</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

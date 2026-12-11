@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-CN" data-seed="atri">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>当工具选型变成身份认同，AI 正在怎样改写技术讨论 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="从两份开发者调查的剪刀差出发，拆解事实、约束、权重与身份认同，剖析跨阵营对称的部落主义、多平台用户的心理悖论、可见性偏差，以及 AI 时代技术争论的三大新变化。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/06-discourse.html">
+    <meta property="og:title" content="当工具选型变成身份认同，AI 正在怎样改写技术讨论">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/06-discourse.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="从两份开发者调查的剪刀差出发，拆解事实、约束、权重与身份认同，剖析跨阵营对称的部落主义、多平台用户的心理悖论、可见性偏差，以及 AI 时代技术争论的三大新变化。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <link rel="stylesheet" href="../../assets/razorfolio.eb317ccf8c566182.css">
+    <link rel="stylesheet" href="../../assets/code.695a3519c9142b9b.css">
+    <link rel="stylesheet" href="../../assets/search.e2f441c99951f025.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4fcf02b6b837620b.css">
+    <link rel="stylesheet" href="../../assets/math.ac0050d80543f002.css">
+    <link rel="stylesheet" href="../../assets/images.c14c4bc337e1507b.css">
+    <link rel="stylesheet" href="../../assets/print.150afbb31ce04aaa.css">
+    <script>
+        try {
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed === "atri" || seed === "yoimiya" || seed === "forest" || seed === "gentoo") document.documentElement.dataset.seed = seed;
+        } catch { }
+    </script>
+    <script src="../../assets/theme.064428cf8a510724.js" defer></script>
+    <script src="../../assets/search.dbd3502f0970cc05.js" defer></script>
+    <script src="../../assets/pagination.8170f8417682a123.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../assets/icon/hutao.jpg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-controls="rf-search" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker hidden>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="true" data-seed-option="atri">
+                            <span class="swatch" style="background:#5472E4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch" style="background:#E05D3E"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch" style="background:#2E8B67"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>森林松绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch" style="background:#8E5CE6"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>紫罗兰</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" hidden>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.4d49542b8de5f74f.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔的关键词需同时匹配；↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html" aria-current="page">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 实现记录：三个工具、补丁恢复、受管隧道与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI 代理如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html" aria-current="page">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article>
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>当工具选型变成身份认同，AI 正在怎样改写技术讨论</h1>
+        <p class="article-lead">从两份开发者调查的剪刀差出发，拆解事实、约束、权重与身份认同，剖析跨阵营对称的部落主义、多平台用户的心理悖论、可见性偏差，以及 AI 时代技术争论的三大新变化。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 40 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/13aa342fd50c7fbe0686ec6121b231c7d417f8265d6b639804e929f52ede39ce.html">#技术社区</a></li>
+            <li><a class="tag-chip" href="../../tags/fc0cc94ee84e433a840e4ea9b228d75b286b383c7731db31908e35eae6c48532.html">#认识论</a></li>
+            <li><a class="tag-chip" href="../../tags/df65b6769aa4a8392af6dae274053204ae99b64592cc48b16410e600de87aaf8.html">#部落主义</a></li>
+            <li><a class="tag-chip" href="../../tags/360480034cc3e9d32da9e262f001b129f80ddea134733a2e8b6268032aa139ab.html">#操作系统</a></li>
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%A4%E4%BB%BD%E5%BC%80%E5%8F%91%E8%80%85%E8%B0%83%E6%9F%A5%E7%9A%84%E5%89%AA%E5%88%80%E5%B7%AE">导读：两份开发者调查的剪刀差</a>
+    <a class="level-2" href="#1-%E6%8A%8A%E5%90%B5%E6%88%90%E4%B8%80%E5%9B%A2%E7%9A%84%E4%BA%89%E8%AE%BA-%E6%8B%86%E5%9B%9E%E5%9B%9B%E4%B8%AA%E5%8F%AF%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98">1 把吵成一团的争论，拆回四个可回答的问题</a>
+    <a class="level-3" href="#1-1-%E6%A0%B8%E5%AF%B9%E5%AE%A2%E8%A7%82%E4%BA%8B%E5%AE%9E-%E8%BF%98%E6%98%AF%E5%90%84%E8%87%AA%E6%8C%89%E7%BA%A6%E6%9D%9F%E4%B8%8E%E6%9D%83%E9%87%8D%E9%80%89%E5%9E%8B">1.1 核对客观事实，还是各自按约束与权重选型？</a>
+    <a class="level-3" href="#1-2-%E4%B8%AA%E4%BA%BA%E6%95%85%E9%9A%9C%E4%BD%93%E9%AA%8C%E5%BF%85%E9%A1%BB%E9%99%84%E5%B8%A6%E7%8E%AF%E5%A2%83%E6%9D%A1%E4%BB%B6-%E6%96%B0%E8%AF%81%E6%8D%AE%E4%B9%9F%E4%B8%8D%E5%BF%85%E5%BC%BA%E6%B1%82%E6%94%B9%E9%80%89">1.2 个人故障体验必须附带环境条件，新证据也不必强求改选</a>
+    <a class="level-3" href="#1-3-%E8%AF%86%E5%88%AB%E5%9B%9B%E7%A7%8D%E9%80%BB%E8%BE%91%E6%BB%91%E5%9D%A1-%E5%8C%BA%E5%88%86%E6%8A%80%E6%9C%AF%E7%83%AD%E6%83%85%E4%B8%8E%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89">1.3 识别四种逻辑滑坡，区分技术热情与部落主义</a>
+    <a class="level-3" href="#1-4-%E5%8F%AF%E8%AF%81%E4%BC%AA%E6%80%A7%E9%80%80%E5%87%BA%E5%88%A4%E6%8D%AE-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%BA%94%E8%AF%A5%E6%9E%9C%E6%96%AD%E6%AD%A2%E6%8D%9F">1.4 可证伪性退出判据：什么时候应该果断止损</a>
+    <a class="level-2" href="#2-%E8%B7%A8%E9%98%B5%E8%90%A5%E5%AF%B9%E7%A7%B0%E7%9A%84%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89-%E4%B8%8E%E5%A4%9A%E5%B9%B3%E5%8F%B0%E7%94%A8%E6%88%B7%E7%9A%84%E6%82%96%E8%AE%BA">2 跨阵营对称的部落主义，与多平台用户的悖论</a>
+    <a class="level-3" href="#2-1-%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89%E4%B8%8D%E6%98%AF%E4%BB%BB%E4%BD%95%E5%8D%95%E4%B8%80%E7%94%9F%E6%80%81%E7%9A%84%E4%B8%93%E5%88%A9">2.1 部落主义不是任何单一生态的专利</a>
+    <a class="level-3" href="#2-2-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%87%A0%E4%B8%AA%E7%B3%BB%E7%BB%9F%E9%83%BD%E7%94%A8-%E7%9A%84%E4%BA%BA-%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%AE%B9%E6%98%93%E9%99%B7%E5%85%A5%E4%BA%89%E8%AE%BA">2.2 为什么“几个系统都用”的人，反而更容易陷入争论？</a>
+    <a class="level-2" href="#3-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%81%8F%E5%B7%AE-%E4%BB%A5%E5%8F%8A-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E5%8F%98%E5%BC%82">3 可见性偏差，以及 AI 时代技术争论的三大变异</a>
+    <a class="level-3" href="#3-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AF%84%E8%AE%BA%E5%8C%BA%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%9C%9F%E5%AE%9E%E7%BE%A4%E4%BD%93">3.1 为什么评论区不等于真实群体</a>
+    <a class="level-3" href="#3-2-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E6%96%B0%E5%8F%98%E5%8C%96">3.2 AI 时代技术争论的三大新变化</a>
+    <a class="level-2" href="#4-%E9%80%80%E5%87%BA%E6%88%98%E4%BA%89-%E4%B8%8D%E9%9C%80%E8%A6%81%E8%B5%A2%E4%B8%8B%E6%9C%80%E5%90%8E%E4%B8%80%E5%9C%BA%E8%BE%A9%E8%AE%BA">4 退出战争，不需要赢下最后一场辩论</a>
+    <a class="level-3" href="#4-1-%E6%8C%89%E7%94%A8%E9%80%94%E9%80%89%E4%BF%A1%E6%81%AF%E6%BA%90-%E6%8A%8A%E5%85%AC%E5%85%B1%E8%AE%A8%E8%AE%BA%E7%95%99%E7%BB%99%E5%8F%AF%E6%A0%B8%E6%9F%A5%E7%9A%84%E8%AE%B0%E5%BD%95">4.1 按用途选信息源，把公共讨论留给可核查的记录</a>
+    <a class="level-3" href="#4-2-%E4%BF%9D%E6%8C%81%E6%8A%80%E6%9C%AF%E5%81%8F%E5%A5%BD-%E4%BD%86%E4%B8%8D%E4%BA%A7%E7%94%9F%E6%8A%80%E6%9C%AF%E5%BF%A0%E8%AF%9A">4.2 保持技术偏好，但不产生技术忠诚</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0%E5%85%B7%E4%BD%93%E9%97%AE%E9%A2%98-%E5%9B%9E%E5%88%B0%E6%89%8B%E5%A4%B4%E7%9A%84%E5%B7%A5%E4%BD%9C">结语：回到具体问题，回到手头的工作</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E5%BD%A2%E5%BC%8F%E5%8C%96%E8%AE%A4%E7%9F%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%AF%B9%E7%A7%B0%E6%80%A7%E8%87%AA%E6%9F%A5%E5%B7%A5%E5%85%B7">附录 A：形式化认知模型与对称性自查工具</a>
+    <a class="level-3" href="#a-1-%E7%AC%A6%E5%8F%B7%E7%B4%A2%E5%BC%95%E4%B8%8E%E6%95%88%E7%94%A8%E5%88%86%E8%A7%A3%E6%A8%A1%E5%9E%8B">A.1 符号索引与效用分解模型</a>
+    <a class="level-3" href="#a-2-%E4%B8%80%E6%AC%A1%E6%95%85%E9%9A%9C%E8%A7%82%E5%AF%9F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%A6%82%E7%8E%87">A.2 一次故障观察与条件概率</a>
+    <a class="level-3" href="#a-3-%E8%AF%81%E6%8D%AE%E6%9B%B4%E6%96%B0%E4%B8%8E%E6%8E%92%E5%BA%8F%E5%8F%8D%E8%BD%AC%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6">A.3 证据更新与排序反转的充要条件</a>
+    <a class="level-3" href="#a-4-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%86%E5%B8%83-%E4%BA%92%E4%BF%A1%E6%81%AF%E4%B8%8E%E6%95%B4%E4%BD%93%E4%BC%A0%E5%AF%BC%E8%B7%AF%E5%BE%84">A.4 可见性分布、互信息与整体传导路径</a>
+    <a class="level-3" href="#a-5-%E5%AF%B9%E7%A7%B0%E6%80%A7%E4%B8%BE%E8%AF%81%E8%87%AA%E6%9F%A5%E6%B8%85%E5%8D%95">A.5 对称性举证自查清单</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB%E4%B8%8E%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88">附录 B：实证论文边界精读与跨生态社区原声档案</a>
+    <a class="level-3" href="#b-1-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E6%A0%B7%E6%9C%AC%E4%B8%8E%E7%BB%93%E8%AE%BA%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB">B.1 实证论文样本与结论边界精读</a>
+    <a class="level-3" href="#b-2-%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88-%E4%BF%A1%E6%81%AF%E5%8F%AF%E9%9D%A0%E5%BA%A6%E7%AD%89%E7%BA%A7-c">B.2 跨生态社区原声档案（信息可靠度等级 C）</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body"><h2 id="导读-两份开发者调查的剪刀差">导读：两份开发者调查的剪刀差 <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%A4%E4%BB%BD%E5%BC%80%E5%8F%91%E8%80%85%E8%B0%83%E6%9F%A5%E7%9A%84%E5%89%AA%E5%88%80%E5%B7%AE" aria-label="链接到本节">#</a></h2>
+<p>2025 年 Stack Overflow 开发者调查中，有 31,569 位受访者回答了专业开发使用的操作系统（<strong>允许多选</strong>）：Windows 以 <strong>49.5%</strong> 居首，macOS 占 <strong>32.9%</strong>，Ubuntu 占 <strong>27.7%</strong>，WSL 占 <strong>16.8%</strong>，其他非 WSL Linux 占 <strong>16.7%</strong><a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。一年多后的 2026 年 9 月，技术专栏 <em>The Pragmatic Engineer</em> 作者 Gergely Orosz 在 X 平台面向约 4,000 名工程师发起同类投票（<strong>单选</strong>），结果却几乎倒转：<strong>macOS 高达 61.6%</strong>，Linux 占 <strong>24.2%</strong>，Windows 仅剩 <strong>12.8%</strong>；同期在 LinkedIn 收集的约 6,000 票单选结果也呈现出接近比例（macOS 约 66%、Linux 约 20%、Windows 约 12%）<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。</p>
+<p>两份数据都没有作假，但直接并排对比前，最先需要拆开的是<strong>题型差异</strong>：Stack Overflow 允许多选（各选项百分比之和远超 100%），一位日常同时使用 Windows 与 Ubuntu/WSL 的开发者可以在两处同时勾选；而 Orosz 在 X 和 LinkedIn 发起的是单选投票，同一个人被迫只能填报一个主力系统。在此之外，受众群体与业务场景的抽样边界也可能是重要因素（Stack Overflow 面向全球跨行业、.NET、游戏与传统企业开发群体，Orosz 也在后续说明中将自己的读者群界定为偏向初创公司与大型科技企业的特定圈层），仅凭公开汇总百分比并不能拆分出题型与受众各自解释了多少差距。连“大多数开发者究竟在用什么系统”都高度依赖测量方式与抽样边界，更不用说在公共论坛里争论“哪套系统客观上最好”。</p>
+<p>前面五篇依次拆解了软件分发解耦、开源维护可持续性、人机与智机界面、Shell 与专业工具链，以及 NT、Linux、XNU 三种内核的权衡。每一项技术分歧落回具体场景，都可以被还原成可核查的事实与不同的代价取舍。但现实中的技术社区依然反复因为操作系统、编程语言乃至如今的 AI 模型陷入情绪化攻防。</p>
+<p>作为本系列的收官篇，本文试图回答三个问题：</p>
+<ol>
+<li>当一场技术讨论吵成一团时，如何把它拆回事实、硬性约束、个人权重与身份认同四个可处理的问题？</li>
+<li>为什么跨平台的部落主义高度对称，而同时深度使用多个系统的开发者反而更容易被卷进争论？</li>
+<li>在可见性偏差的基础上，AI 时代的“模型阵营”、大语言模型对话迎合（sycophancy）以及用户逃离论坛改问 AI，正在如何改写技术舆论生态？</li>
+</ol>
+<p>正文采用直觉框架与案例推进；涉及效用分解、条件概率、证据更新反转、可见性分布与互信息的完整形式化模型，集中保留在附录 A 中供延伸核查。</p>
+<!-- more -->
+<hr />
+<h2 id="1-把吵成一团的争论-拆回四个可回答的问题">1 把吵成一团的争论，拆回四个可回答的问题 <a class="heading-anchor" href="#1-%E6%8A%8A%E5%90%B5%E6%88%90%E4%B8%80%E5%9B%A2%E7%9A%84%E4%BA%89%E8%AE%BA-%E6%8B%86%E5%9B%9E%E5%9B%9B%E4%B8%AA%E5%8F%AF%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-核对客观事实-还是各自按约束与权重选型">1.1 核对客观事实，还是各自按约束与权重选型？ <a class="heading-anchor" href="#1-1-%E6%A0%B8%E5%AF%B9%E5%AE%A2%E8%A7%82%E4%BA%8B%E5%AE%9E-%E8%BF%98%E6%98%AF%E5%90%84%E8%87%AA%E6%8C%89%E7%BA%A6%E6%9D%9F%E4%B8%8E%E6%9D%83%E9%87%8D%E9%80%89%E5%9E%8B" aria-label="链接到本节">#</a></h3>
+<p>假设有人批评 Snap 是闭源软件。你指出客户端 <code>snapd</code> 按 GPLv3 开源，真正闭源的是 Canonical 运营的 Snap Store 服务端。如果对方回应：“我说得不够准确，我真正反感的是闭源商店。”那么尽管他依然排斥 Snap，双方至少把分歧对齐到了真实对象上，接下来可以务实地讨论商店治理和退出成本。但如果对方回应：“你不过是在替 Canonical 说话。”一旦你顺着去自证清白，两个人争上几十回合，原问题也就彻底消失了。</p>
+<p>要防止讨论跑偏，第一步是先分清双方是在<strong>核对客观技术事实</strong>，还是在<strong>做个人选型排序</strong>。“macOS 与 Windows 的 HDR 色彩管理链路有哪些实现差异”是事实问题，需要用文档、源码和实测数据回答；“我该用哪套系统做主力开发”则是选型问题，还必须算上必备软件、维护时间与习惯成本。</p>
+<p>两位工程师即使完全同意每一条技术事实，依然可能合理地选出相反的系统，原因往往落在以下五类分歧之一：</p>
+<table>
+<thead>
+<tr>
+<th>分歧来源</th>
+<th>典型表述</th>
+<th>需要确认什么</th>
+<th>合理处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬性约束</td>
+<td>必须跑某商业软件、必须离线或无 root</td>
+<td>各自的可行方案集合是否一致</td>
+<td>先摆明一票否决条件，必要时按场景分开讨论</td>
+</tr>
+<tr>
+<td>客观属性估计</td>
+<td>这套方案启动慢约 300 ms；维护工作量大</td>
+<td>测量口径、版本与事实依据是否可靠</td>
+<td>核对官方文档、源码实现与可复现数据</td>
+</tr>
+<tr>
+<td>对未来的预测</td>
+<td>某图形协议三年后能否覆盖全部专业场景</td>
+<td>判断标准、时间窗口与前提假设是什么</td>
+<td>写明不确定性，约定后续复核节点</td>
+</tr>
+<tr>
+<td>个人权重取舍</td>
+<td>我更看重软件极新，愿意花时间手动维护</td>
+<td>事实对齐后，各自最在意哪些维度</td>
+<td>坦诚交代权重与代价，允许得出不同排序</td>
+</tr>
+<tr>
+<td>成本归属与谁买单</td>
+<td>上游省了多分支维护，但用户多了一套命令</td>
+<td>收益与新增负担分别落在哪一方身上</td>
+<td>厘清权责边界，而非假装存在无代价的统一总成本</td>
+</tr>
+</tbody>
+</table>
+<p>硬性约束直接决定方案能不能进入候选池；事实估计出错必须用客观证据纠偏；而当事实对齐、硬性约束都满足之后，重视系统长期不动的人选 Debian Stable，重视极新软件包并愿意自己跟进公告的人选 Arch，两种排序在各自前提下都完全自洽。同时，“X 不好”常常是在表达“我不愿承担转移到我头上的那部分成本”。听出这层意思，讨论就能落回具体的权责分配。</p>
+<h3 id="1-2-个人故障体验必须附带环境条件-新证据也不必强求改选">1.2 个人故障体验必须附带环境条件，新证据也不必强求改选 <a class="heading-anchor" href="#1-2-%E4%B8%AA%E4%BA%BA%E6%95%85%E9%9A%9C%E4%BD%93%E9%AA%8C%E5%BF%85%E9%A1%BB%E9%99%84%E5%B8%A6%E7%8E%AF%E5%A2%83%E6%9D%A1%E4%BB%B6-%E6%96%B0%E8%AF%81%E6%8D%AE%E4%B9%9F%E4%B8%8D%E5%BF%85%E5%BC%BA%E6%B1%82%E6%94%B9%E9%80%89" aria-label="链接到本节">#</a></h3>
+<p>日常争论里另一类高频碰撞是体验对撞：我的笔记本升级后无法睡眠唤醒，你照同样步骤试了一次却完全正常。两份报告其实都有价值，但离开具体发生条件就无法横向比较。一条可比对的经验样本，至少要附带发行版或系统版本、内核与驱动版本、硬件型号、固件状态与复现步骤。</p>
+<p>从推论边界看，只要有一条经过核实的故障记录，就足以推翻“在这些条件下绝对不会出错”的全称断言；但如果要进一步宣称“这套系统故障率高”，就必须交代分母（总测试人数或次数）、抽样方式和环境一致性。遇到故障的人会专门发帖求助，一切正常的用户大多默默关掉页面继续干活，单凭故障帖子堆积无法直接算出总体故障率（条件概率表达见附录 A.2）。</p>
+<p>还有两种常被忽略的正常情形：一是<strong>证据覆盖维度不同</strong>，比如甲用 Flatpak 实测桌面 GUI 集成，乙用 Flatpak 实测 CLI 与 IDE 调用宿主机工具链，两边证据都扎实，回答的却不是同一个维度；二是<strong>接受了新证据，最终选择依然不变</strong>。假设新的基准测试证明某款软件的冷启动速度已大幅改善，两位原本都认为它启动慢的工程师都会修正对启动速度的认知，但主要受制于软件兼容性或商店治理的那位，综合排序仍可能维持原判（证据更新触发排序反转的数学条件见附录 A.3）。因此，对方没有改选，不能直接推导出对方拒绝承认事实；而把同一条旧论据换十种语气重复转述，也不会带来新的信息增益。</p>
+<h3 id="1-3-识别四种逻辑滑坡-区分技术热情与部落主义">1.3 识别四种逻辑滑坡，区分技术热情与部落主义 <a class="heading-anchor" href="#1-3-%E8%AF%86%E5%88%AB%E5%9B%9B%E7%A7%8D%E9%80%BB%E8%BE%91%E6%BB%91%E5%9D%A1-%E5%8C%BA%E5%88%86%E6%8A%80%E6%9C%AF%E7%83%AD%E6%83%85%E4%B8%8E%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89" aria-label="链接到本节">#</a></h3>
+<p>技术讨论里常把五类性质不同的句子混在同一段话里：<strong>客观事实</strong>（<code>snapd</code> 按 GPLv3 发布）、<strong>经验样本</strong>（这台机器休眠失败）、<strong>工程评价</strong>（某设计维护成本高，在当前场景不划算）、<strong>个人偏好</strong>（更习惯 KDE 布局）和<strong>身份判断</strong>（真正懂系统的人都用 X）。</p>
+<p>一旦边界模糊，就会频繁滑向四种逻辑跳跃：</p>
+<ol>
+<li><strong>由样本推总体</strong>：拿自己踩过的一次坑，直接概括整套系统的普遍表现；</li>
+<li><strong>由偏好推义务</strong>：自己享受折腾和调优的过程，便要求所有普通用户都应该承担同等维护成本；</li>
+<li><strong>由评价推身份</strong>：面对“这个交互或分发策略有缺陷”的批评，不去核查问题，转而给发言者贴阵营标签；</li>
+<li><strong>由解释推立场</strong>：仅仅因为有人客观说明了某项架构背后的工程约束，就被认定是在替对应厂商辩护。</li>
+</ol>
+<p>长期在某套系统上投入几百小时学习配置、帮人排错，自然会产生熟练度与社群归属感。当这份归属感与自我评价深度捆绑，旁人对工具的批评就容易被大脑感知为对个人能力和品味的质疑。</p>
+<p>Paul Graham 在 2009 年的经典短文《Keep Your Identity Small》中指出，许多争论之所以变成寸步不让的宗教战争，并非问题本身无解，而是参与者把它划进了个人身份认同；他专门以编程语言战争为例，说明摆脱身份束缚不是认为所有语言一样好，恰恰相反，只有放下身份防卫，才能诚实地比较技术优劣<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>。Adam Hacks 在 2026 年 9 月的《Tech Tribalism Is Stupid》中也作出了精准区分：<strong>技术热情与技术部落主义的分界线，在于你能不能坦然承认自己热爱的工具并不适合所有人、所有场景</strong><a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>。</p>
+<h3 id="1-4-可证伪性退出判据-什么时候应该果断止损">1.4 可证伪性退出判据：什么时候应该果断止损 <a class="heading-anchor" href="#1-4-%E5%8F%AF%E8%AF%81%E4%BC%AA%E6%80%A7%E9%80%80%E5%87%BA%E5%88%A4%E6%8D%AE-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%BA%94%E8%AF%A5%E6%9E%9C%E6%96%AD%E6%AD%A2%E6%8D%9F" aria-label="链接到本节">#</a></h3>
+<p>如果一场交流里，对方语气很冲、但贴出了可复现的日志或指出了你的版本盲区，这段对话依然有核查价值；反过来，如果对方措辞看似礼貌，却不断绕开事实材料，执着于追问你的阵营立场或使用资格，讨论就已经失去了推进基础。</p>
+<p>身份标签最棘手的地方在于它往往自带封闭的自证逻辑：一旦把你归类为“某厂商拥护者”，举证就成了“急着洗地”，沉默就成了“理亏心虚”，承认错误就成了“被迫退让”，语气平和也能被说成“老练伪装”。遇到这种僵局，可以用一条可证伪性判据快速验收对话值不值得继续：</p>
+<blockquote>
+<p><strong>什么可观察的客观结果，会让提出者愿意修改或撤回这个判断？</strong></p>
+</blockquote>
+<p>如果任何事实材料都会被套回同一个身份标签，继续消耗时间补充证据就无法检验这项指控。实际交流中，可以顺着下面这张八步排查表快速定位卡点，在滑向资格审查时果断止损：</p>
+<table>
+<thead>
+<tr>
+<th>排查维度</th>
+<th>可以追问的具体问题</th>
+<th>下一步动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>当前问题</td>
+<td>我们在核对客观事实，还是在比较选型？</td>
+<td>先对齐各自试图回答的问题边界</td>
+</tr>
+<tr>
+<td>硬性约束</td>
+<td>必需软件、权限或离线合规条件是否不同？</td>
+<td>列出硬性前提，按不同场景分别讨论</td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td>两份体验报告的软硬件配置和步骤是否可比？</td>
+<td>对照版本、驱动、硬件与完整日志</td>
+</tr>
+<tr>
+<td>证据覆盖</td>
+<td>双方实际测的是同一组属性吗？</td>
+<td>补齐遗漏维度，不拿甲维度否定乙维度</td>
+</tr>
+<tr>
+<td>事实依据</td>
+<td>对同一属性的表现估计为何不同？</td>
+<td>回到官方文档、源码与可复现实验</td>
+</tr>
+<tr>
+<td>未来预测</td>
+<td>推演基于什么假设，何时可以复核？</td>
+<td>注明不确定性与观察时间窗口</td>
+</tr>
+<tr>
+<td>权重取舍</td>
+<td>事实对齐后，各自最看重哪一项代价？</td>
+<td>坦诚交代偏好，允许合理分歧并存</td>
+</tr>
+<tr>
+<td>对话焦点</td>
+<td>回应还在检验论据，还是已转向审查人的资格？</td>
+<td>尝试拉回原命题；拒绝任何反证时立即离场</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-跨阵营对称的部落主义-与多平台用户的悖论">2 跨阵营对称的部落主义，与多平台用户的悖论 <a class="heading-anchor" href="#2-%E8%B7%A8%E9%98%B5%E8%90%A5%E5%AF%B9%E7%A7%B0%E7%9A%84%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89-%E4%B8%8E%E5%A4%9A%E5%B9%B3%E5%8F%B0%E7%94%A8%E6%88%B7%E7%9A%84%E6%82%96%E8%AE%BA" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-部落主义不是任何单一生态的专利">2.1 部落主义不是任何单一生态的专利 <a class="heading-anchor" href="#2-1-%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89%E4%B8%8D%E6%98%AF%E4%BB%BB%E4%BD%95%E5%8D%95%E4%B8%80%E7%94%9F%E6%80%81%E7%9A%84%E4%B8%93%E5%88%A9" aria-label="链接到本节">#</a></h3>
+<p>在谈论技术社区的排他风气时，很容易不自觉地把它写成某一个系统的专属毛病。把视野拉宽到三大桌面系统与编程语言社区，会发现部落主义的心理结构在不同阵营间高度对称：</p>
+<ul>
+<li><strong>Linux 社区内部</strong>：既有将发行版门槛异化为智力优越感的守门人风气（例如拿“自己读文档”把本可通过产品设计消除的门槛推给新手<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a>），也有在社区中反复上演的“用 WSL 算不算真正 Linux 用户”的身份门禁，甚至把使用 Windows + WSL 编程直接等同于“必然写出更多缺陷和不安全软件”<a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>。</li>
+<li><strong>Windows 阵营</strong>：同样存在把 Linux 桌面和开源生态一概贬低为“业余玩具”的刻板印象；在 <code>r/pcmasterrace</code> 等偏 Windows 玩家聚集的板块里，当用户平和分享自己切换到 Linux 的体验、并未贬低 Windows 时，评论区同样会涌现防御性反击与不断转移话题的争吵<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a>。</li>
+<li><strong>macOS 圈层</strong>：既有围绕软硬件做工和桌面审美滋生的精英优越感，也长期面对外部阵营用“封闭智商税”进行的标签化攻击；双方常常把不同消费习惯与工作流权重，直接简化成审美或智识高低<a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>。</li>
+<li><strong>编程语言与工具链</strong>：同样的剧本反复出现在 Vim 与 Emacs、Java 与初创公司技术栈、C++ 与 Rust、Vulkan 与 Direct3D 12 之间。正如 Hacker News 围绕软件开发谦逊度的讨论中一条广受引用的评论所言：“部落主义通过收窄你的视野，让世界显得更简单。”<a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a></li>
+</ul>
+<p>下表直观呈现了“就事论事的工程讨论”与“跨生态对称的技术部落主义”的边界：</p>
+<table>
+<thead>
+<tr>
+<th>正常技术讨论（对准工程对象）</th>
+<th>技术部落主义（对准使用者价值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux 的包管理与容器原语设计值得研究</td>
+<td>Windows 用户不懂计算机底层</td>
+</tr>
+<tr>
+<td>WSL2 存在虚拟化边界与跨盘 I/O 开销</td>
+<td>用 WSL 的人不配称作 Linux 用户</td>
+</tr>
+<tr>
+<td>Windows 的长期二进制向后兼容保护了存量投入</td>
+<td>开源桌面都是业余程序员拼凑的玩具</td>
+</tr>
+<tr>
+<td>macOS 的软硬能效协同与统一体验很省心</td>
+<td>买 Mac 的人都在交品牌智商税</td>
+</tr>
+<tr>
+<td>Rust 的所有权模型在编译期消除了大量内存错误</td>
+<td>还在写 C++ 的工程师都该被淘汰</td>
+</tr>
+<tr>
+<td>Vulkan 的跨平台图形接口覆盖面更广</td>
+<td>用 D3D12 或 Metal 的人没有技术追求</td>
+</tr>
+</tbody>
+</table>
+<p>左边每一句都有可核查的工程依据，可以继续追问版本、边界和代价；右边每一句都把工具选择偷换成了对人的贬低，无论换上哪一个阵营的名字，逻辑缺陷完全一样。</p>
+<h3 id="2-2-为什么-几个系统都用-的人-反而更容易陷入争论">2.2 为什么“几个系统都用”的人，反而更容易陷入争论？ <a class="heading-anchor" href="#2-2-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%87%A0%E4%B8%AA%E7%B3%BB%E7%BB%9F%E9%83%BD%E7%94%A8-%E7%9A%84%E4%BA%BA-%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%AE%B9%E6%98%93%E9%99%B7%E5%85%A5%E4%BA%89%E8%AE%BA" aria-label="链接到本节">#</a></h3>
+<p>按直觉推测，同时日常使用 Windows、Linux 和 macOS 的开发者见多识广，应该最容易超脱操作系统大战。但在真实社区里，许多“多平台老手”反而最容易被拖进争论，而且越争越累。这背后藏着四个相当隐蔽的心理陷阱：</p>
+<ol>
+<li><strong>第一手事实触发的纠偏冲动</strong>：只用单一系统的人对另一侧往往停留在二手印象，刷到争议时未必想深究。跨平台用户两边都深度干过活，看到有人拿十年前的陈旧印象攻击系统 A，或者闭眼吹捧系统 B 却只字不提自己昨天刚踩过的坑，本能会想站出来补充事实。本意是做事实校准，但在情绪主导的评论区里，一句公道话就足以被拖入漫长对线。</li>
+<li><strong>天然站在两边不讨好的交叉火力点</strong>：单系统用户待在己方同温层里很容易收获共鸣；跨平台用户同时关注多个社区，在 A 社区指出 A 的工程短板，容易被当成 B 阵营跑来踢馆的反对者；在 B 社区替 A 澄清一条事实误解，又会被贴上“洗地”的标签。</li>
+<li><strong>横向切换放大体验落差</strong>：长期固定使用一套系统的人，久而久之会把它的别扭之处内化成“电脑本来就这样”。每天在几套系统间来回切换的人，刚在这边享受完顺手的窗口管理或终端体验，转头撞上另一边的短板时，体感落差会被成倍放大，看到别人无视这些明显问题时便更容易忍不住反驳。</li>
+<li><strong>最隐蔽的一条：“反部落主义”本身也会演变成新的优越感部落</strong>。当一个人对非黑即白的站队厌倦到极点，很容易在不知不觉中从“用 X 系统更高明”滑向“我这种跨平台、讲理性的实用主义者，比你们只用单一系统的盲从者更清醒”。这并没有真正放下身份优越感，只是换了一枚更体面的身份标签。更微妙的是，如果一个人为了不断确认自己没有偏见，反而持续搜集某一方的正面评价、另一方的极端言论或反部落主义文章，他的注意力依然被死死拴在原本那场操作系统大战上。</li>
+</ol>
+<hr />
+<h2 id="3-可见性偏差-以及-ai-时代技术争论的三大变异">3 可见性偏差，以及 AI 时代技术争论的三大变异 <a class="heading-anchor" href="#3-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%81%8F%E5%B7%AE-%E4%BB%A5%E5%8F%8A-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E5%8F%98%E5%BC%82" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-为什么评论区不等于真实群体">3.1 为什么评论区不等于真实群体 <a class="heading-anchor" href="#3-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AF%84%E8%AE%BA%E5%8C%BA%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%9C%9F%E5%AE%9E%E7%BE%A4%E4%BD%93" aria-label="链接到本节">#</a></h3>
+<p>一篇文章有几千人阅读，评论区里留下几十条激烈争吵。仅盯着评论区，人就很容易得出“整个社区都在互相攻击”的印象，却忽略了没有留言的绝大多数沉默读者。</p>
+<p>一条观点最终出现在我们的视野里，至少经过两道筛选与两类放大：</p>
+<ul>
+<li><strong>选择偏差与发言意愿</strong>：遇到严重故障、情绪激动或热衷阵营辩论的人更有动力发帖留言；系统运转顺畅、按需干活的沉默大多数往往没有发言动机。</li>
+<li><strong>平台分发与算法放大</strong>：基于互动热度的推荐排序天然偏好高情绪、高冲突内容。Brady 等人在 <em>Nature</em>（2026）发表的 Bluesky 平台随机对照实验（2,000 名美国两党活跃用户，跨 2024 年大选八周）证明，相较于按时间倒序排列，互动排序显著增加了用户对群体间敌意、道德化、情绪化与毒性内容的暴露<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>；Milli 等人（2025）对 Twitter 的预注册算法审计也检出互动排序对情绪化与外群体敌意内容的显著放大<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>。在真实开源协作侧，Sarker 等人（2025）分析了 2,828 个 GitHub 项目的逾 1.015 亿条 PR 评论，同样记录了毒性表达与项目热度、issue 解决率之间的统计关联<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>；Miller 等人（ICSE&#x27;22）则对 100 条开源毒性讨论做了定性升级分析<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>。同时必须严守实证边界：Brady 等（2026）与 Guess 等（<em>Science</em> 2023）的实验并未在短期内检出算法暴露改变直接导致参与者自身发帖行为或核心政治态度发生显著变化，说明“看到更多冲突”与“改变人的长期立场”必须分开衡量<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。</li>
+<li><strong>样本同源相关性</strong>：看完同一支观点鲜明的视频后涌入评论区的上百条相似留言，共享同一个触发源和社群氛围，并不等于一百份彼此独立的随机调查样本。</li>
+<li><strong>观察者的主观解码偏差</strong>：即使看到了同样一条帖子，人类在理解情绪时也会系统性跑偏。Brady 等（2023）的研究发现，旁观者往往会高估发帖者自报的道德愤怒程度<a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>；2026 年的 Bluesky 实验还发现，用户普遍低估了周围其他人认为毒性言论“不恰当”的程度<a id="fnref:10-2" href="#fn:10" class="footnote-ref"><sup>10</sup></a>。</li>
+</ul>
+<p>平台产品形态也会放大或缓冲这些机制：成员长期重复相遇、声誉可追溯、上下文连贯的开发者邮件列表，与充满一次性围观者、按算法热点分发的公共社交推荐流，呈现出的是截然不同的讨论生态。因此，单凭可见的评论区分布，永远无法逆向还原全体用户的真实比例（归一化可见性分布模型与各论文详细边界分别见附录 A.4 与附录 B.1）。</p>
+<h3 id="3-2-ai-时代技术争论的三大新变化">3.2 AI 时代技术争论的三大新变化 <a class="heading-anchor" href="#3-2-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E6%96%B0%E5%8F%98%E5%8C%96" aria-label="链接到本节">#</a></h3>
+<p>把这套可见性偏差机制放进 2025 至 2026 年的 AI 语境里，技术社区的争论不但没有随着工具进步而平息，反而出现了三项值得警惕的新变化。</p>
+<p><strong>第一，阵营迁徙，心理剧本照旧。</strong> 战场正在从传统的操作系统和编程语言大战，迅速转移到**“模型宗教”<strong>与</strong>“代码纯洁性部落”**。2026 年 7 月，中文技术社区 V2EX 的一则讨论直接概括了这种迁徙：“AI 出现后，从‘XXX 语言真的垃’变成了‘XXX 模型真的垃’”，围绕不同大模型家族的站队和互踩几乎完整复刻了昔日的语言饭圈<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。而在 2026 年 10 月，Hacker News 围绕开源项目将“包含 LLM 生成内容的代码一律标为受污染（tainted）”爆发激辩，题为 <em>The whole &quot;as little AI code as possible&quot; is tribalism</em> 的讨论串中，不少开发者指出：理性评估代码质量与维护风险是工程务实，但一旦用“是否沾过 AI”给代码和作者划出敌我阵营，就又滑回了换皮部落主义<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>。</p>
+<p><strong>第二，大语言模型成为可见性偏差的“二次编译器”。</strong> 过去用户看论坛，多少还能从点赞数和争吵语气里察觉“这只是一部分网友的观点”；如今许多人习惯直接向 AI 提问：“开发者普遍怎么评价 X 系统？”“大家是不是都在逃离 Y 生态？”这里叠加了两重失真：一方面，模型在预训练与联网检索中高度吸收公开互联网上高声量、高情绪的社区语料，把原本经过发言选择与算法放大后的可见样本，提炼成一段措辞平稳、看似客观的“行业普遍共识”；另一方面，Anthropic 与牛津大学等研究团队在 ICLR 2024 论文《Towards Understanding Sycophancy in Language Models》中系统证实，经由人类偏好微调（RLHF）训练的主流语言助手普遍存在**对话迎合（sycophancy）**行为：只要用户的提问里夹带隐含倾向，模型便倾向于顺着用户的立场组织论据，甚至在偏好优化的压力下为了迎合而牺牲事实准确性<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>。结果，AI 不仅没有打破回音室，反而很容易成为定制化、一对一的确认偏误放大器，把局部吐槽二次加工成看似有理有据的“客观定论”。</p>
+<p><strong>第三，个体借 AI 逃离守门人，但公共问答社区正在加速空心化。</strong> 回到本系列<a href="./02-maintainers.html">第二篇</a>提到过的 2026 年 LTT Linux 挑战一幕：当参与者 Elijah 因新游戏《Marathon》采用 Windows 内核反作弊而无法在 Linux 运行、在社区发出抱怨时，迎来的不是排错协助，而是指责他“本来就不该玩这种游戏”乃至恶意私信；在 Reddit 上每次搜索报错，也常常看到数百条互相攻击、鼓吹“换我的发行版就没问题”的混战。接连受挫之后，Elijah 干脆彻底放弃在人类社区求助，改为全程依赖 LLM 排查系统问题<a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>。</p>
+<p>站在个体体验看，AI 确实帮普通用户绕开了充满敌意的守门人评论区，大幅降低了求助时的情绪成本。但从整个公共技术社区的长期生态来推演，这一变化伴随着一个隐蔽的副作用：最先借助 AI 撤离公共论坛的，往往正是那些温和、务实、只想解决手头具体问题的普通求助者和耐心答疑者。当沉默温和的大多数加速离开公共问答空间，留在公开评论区里继续高频发声的群体，其情绪浓度与阵营对立比例反而可能进一步升高，形成公共社区空心化与极端化并行的双向循环。</p>
+<hr />
+<h2 id="4-退出战争-不需要赢下最后一场辩论">4 退出战争，不需要赢下最后一场辩论 <a class="heading-anchor" href="#4-%E9%80%80%E5%87%BA%E6%88%98%E4%BA%89-%E4%B8%8D%E9%9C%80%E8%A6%81%E8%B5%A2%E4%B8%8B%E6%9C%80%E5%90%8E%E4%B8%80%E5%9C%BA%E8%BE%A9%E8%AE%BA" aria-label="链接到本节">#</a></h2>
+<h3 id="4-1-按用途选信息源-把公共讨论留给可核查的记录">4.1 按用途选信息源，把公共讨论留给可核查的记录 <a class="heading-anchor" href="#4-1-%E6%8C%89%E7%94%A8%E9%80%94%E9%80%89%E4%BF%A1%E6%81%AF%E6%BA%90-%E6%8A%8A%E5%85%AC%E5%85%B1%E8%AE%A8%E8%AE%BA%E7%95%99%E7%BB%99%E5%8F%AF%E6%A0%B8%E6%9F%A5%E7%9A%84%E8%AE%B0%E5%BD%95" aria-label="链接到本节">#</a></h3>
+<p>看清了可见性偏差与大模型迎合效应之后，在日常收集技术信息时，第一步是按用途严格区分输入源：</p>
+<table>
+<thead>
+<tr>
+<th>当前目的</th>
+<th>优先查阅的信息源</th>
+<th>必须防备的局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核查具体技术行为</td>
+<td>官方文档、源码、issue、发布说明、可复现实验</td>
+<td>核对版本范围、配置条件与时间口径</td>
+</tr>
+<tr>
+<td>理解架构与工程取舍</td>
+<td>上下文连贯的邮件列表、RFC 与维护良好的专业社群</td>
+<td>留意发言者背后的历史约束与维护责任</td>
+</tr>
+<tr>
+<td>观察用户体验困扰与情绪态度</td>
+<td>社交热帖、视频评论区、碎片化短评</td>
+<td>选择偏差、算法放大与样本同源相关性</td>
+</tr>
+<tr>
+<td>借助 AI 辅助调研</td>
+<td>要求 AI 附一手直链并主动反向质询相反证据</td>
+<td>警惕将社区高频偏见包装为共识，防备对话迎合</td>
+</tr>
+</tbody>
+</table>
+<p>至于公开参与技术讨论，真正值得投入精力的目标，从来不是让屏幕对面的辩论对手当场认输。公开讨论背后站着大量只读不发的旁观者，以及数月后通过搜索引擎找来的后来者。只要把适用条件、版本环境、一手出处和反例条理清晰地记录下来，这份可核查的公共记录就完成了它的使命。即便对话双方最终依然各执己见，留下来的透明证据也足以让后来者少走弯路，并为未来的自我纠错留出依据。</p>
+<h3 id="4-2-保持技术偏好-但不产生技术忠诚">4.2 保持技术偏好，但不产生技术忠诚 <a class="heading-anchor" href="#4-2-%E4%BF%9D%E6%8C%81%E6%8A%80%E6%9C%AF%E5%81%8F%E5%A5%BD-%E4%BD%86%E4%B8%8D%E4%BA%A7%E7%94%9F%E6%8A%80%E6%9C%AF%E5%BF%A0%E8%AF%9A" aria-label="链接到本节">#</a></h3>
+<p>走出持续几十年的操作系统大战，不需要强行说服自己“所有系统一样好”，也不需要放弃鲜明的技术判断。真正能让人脱身的，是把“技术上的欣赏与偏好”和“身份上的忠诚与排他”彻底拆开：</p>
+<ul>
+<li><strong>允许同时成立的判断</strong>：可以欣赏 NT 的对象安全模型，同时批评 Windows 11 的某些桌面广告与产品策略；可以欣赏 Linux 内核的开放演进与容器原语，同时指出 Linux 桌面的碎片化与生态缺口；可以欣赏 macOS 的软硬件能效协同，同时批评平台封闭和权限黑盒；可以用着 WSL2 提升效率，同时诚实承认它的虚拟化与跨盘 I/O 代价。</li>
+<li><strong>只因真实工程需求迁移，不因证明理念正确而折腾</strong>：把研究操作系统、编译内核、体验不同发行版当成一项独立的兴趣爱好，而不是开展手头正经开发工作的前置条件。</li>
+<li><strong>守住对称性标尺，警惕反部落主义优越感</strong>：对偏爱和反感的系统使用同一套复现与举证要求（自查方法见附录 A.5），不把自己愿意承受的折腾成本推为别人的义务，也不因为跨平台经历而把单系统用户一概归为“盲从阵营”。</li>
+</ul>
+<p>退出一场战争，不需要先赢得关于这场战争的最后一次辩论。当操作系统、编程语言和 AI 模型不再是需要不断对外论证的身份标签，而重新变回干什么活就顺手拿哪把的工具时，那场消耗无数精力的战争在个人心里就已经结束了。</p>
+<hr />
+<h2 id="结语-回到具体问题-回到手头的工作">结语：回到具体问题，回到手头的工作 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0%E5%85%B7%E4%BD%93%E9%97%AE%E9%A2%98-%E5%9B%9E%E5%88%B0%E6%89%8B%E5%A4%B4%E7%9A%84%E5%B7%A5%E4%BD%9C" aria-label="链接到本节">#</a></h2>
+<p>回到导读提出的三个问题，第六篇的回答清晰收束：</p>
+<p>第一，两份开发者调查的剪刀差说明“多数人在用什么”本身就受题型与抽样边界支配。面对一场混乱的技术争论，把它拆回硬性约束、客观事实、个人权重与身份认同四个层次，识别四种逻辑滑坡，并在对话滑向不可证伪的身份标签时果断止损，就能把精力留在真正可核查的工程问题上。</p>
+<p>第二，部落主义在 Linux、Windows、macOS 与编程语言社区中高度对称，并非任何单一生态的专利；而跨平台开发者更需要警惕纠偏冲动、交叉火力点、横向体验落差，以及“把反部落主义变成新优越感部落”的隐蔽陷阱。</p>
+<p>第三，评论区经过发言选择、算法放大、样本同源与主观解码四重过滤，从来不等同于真实群体；而在 AI 时代，部落主义迅速迁徙到模型与代码纯洁性阵营，大模型在 RLHF 迎合倾向下容易把局部回音室重新包装成看似客观的定论，个体逃离守门人改问 AI 又在悄然加剧公共问答社区的空心化。</p>
+<p>把这六篇连成一条完整的线回望：从<a href="./01-distribution.html">第一篇</a>的软件分发解耦、<a href="./02-maintainers.html">第二篇</a>的开源维护可持续性与审阅过载、<a href="./03-interface.html">第三篇</a>的人机与智机界面分层、<a href="./04-toolchain.html">第四篇</a>的 Shell 与专业可观测接口、<a href="./05-kernels.html">第五篇</a>的三大内核哲学与权限落地反差，到这一篇拆解技术选型中的身份认同与 AI 时代的新回音室，贯穿始终的其实只有同一条底线：<strong>当 AI 把敲命令、写补丁、画原型、扫漏洞和搜观点的表层执行成本大幅压低，软件世界里真正昂贵、也始终无法外包给机器的，依然是长期维护与审阅责任、人机核验与恢复界面、专业软件可观测接口、真实权限边界，以及人类自己面对信息噪声时保持独立核查的判断力。</strong></p>
+<p>把工具放回工具箱，回到具体问题，回到手头正在创造的作品。</p>
+<hr />
+<h2 id="附录-a-形式化认知模型与对称性自查工具">附录 A：形式化认知模型与对称性自查工具 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-a-%E5%BD%A2%E5%BC%8F%E5%8C%96%E8%AE%A4%E7%9F%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%AF%B9%E7%A7%B0%E6%80%A7%E8%87%AA%E6%9F%A5%E5%B7%A5%E5%85%B7" aria-label="链接到本节">#</a></h2>
+<p>正文用直觉框架和案例拆解了选型分歧、证据更新与可见性偏差。本附录完整保留用于检验推理严密性的形式化模型与自查清单；日常交流只需借用其结构关系，无须机械代入数值。</p>
+<h3 id="a-1-符号索引与效用分解模型">A.1 符号索引与效用分解模型 <a class="heading-anchor" href="#a-1-%E7%AC%A6%E5%8F%B7%E7%B4%A2%E5%BC%95%E4%B8%8E%E6%95%88%E7%94%A8%E5%88%86%E8%A7%A3%E6%A8%A1%E5%9E%8B" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math">\(\mathbf v(x)\)</span></td>
+<td>方案 <span class="math">\(x\)</span> 的客观属性向量（兼容性、启动耗时、控制权、维护成本、隔离性等）</td>
+</tr>
+<tr>
+<td><span class="math">\(\hat{\mathbf v}_i(x)\)</span></td>
+<td>第 <span class="math">\(i\)</span> 个人对方案属性的认知估计（可能因误读文档或过时印象偏离 <span class="math">\(\mathbf v(x)\)</span>）</td>
+</tr>
+<tr>
+<td><span class="math">\(\mathbf w_i\)</span></td>
+<td>第 <span class="math">\(i\)</span> 个人对各项属性的权重向量</td>
+</tr>
+<tr>
+<td><span class="math">\(U_i(x)\)</span></td>
+<td>第 <span class="math">\(i\)</span> 个人的综合评价，<span class="math">\(U_i(x)=\mathbf w_i^\top \hat{\mathbf v}_i(x)\)</span></td>
+</tr>
+<tr>
+<td><span class="math">\(C\)</span></td>
+<td>必须满足的硬性约束集（过滤可行方案，不参与加权补偿）</td>
+</tr>
+<tr>
+<td><span class="math">\(Z\)</span></td>
+<td>记录到的运行环境向量（发行版、内核、驱动、固件、硬件型号、负载、时间等）</td>
+</tr>
+<tr>
+<td><span class="math">\(m_{ik}\)</span></td>
+<td>第 <span class="math">\(i\)</span> 个人在第 <span class="math">\(k\)</span> 项属性上是否掌握原则上可核查的依据（<span class="math">\(1\)</span> 有、<span class="math">\(0\)</span> 无，不保证解读正确）</td>
+</tr>
+<tr>
+<td><span class="math">\(D^{\text{前}}\)</span>、<span class="math">\(D^{\text{后}}\)</span>、<span class="math">\(\Delta\)</span></td>
+<td>证据更新前后两方案的综合评分差及差值变化量</td>
+</tr>
+<tr>
+<td><span class="math">\(P_{\text{pop}}(o)\)</span>、<span class="math">\(P_{\text{obs}}(o)\)</span></td>
+<td>观点 <span class="math">\(o\)</span> 在总体与可见样本中的分布比例</td>
+</tr>
+<tr>
+<td><span class="math">\(s(o)\)</span>、<span class="math">\(r(o)\)</span></td>
+<td>持有观点 <span class="math">\(o\)</span> 后的发言概率与发言后被看到的概率</td>
+</tr>
+<tr>
+<td><span class="math">\(\Theta\)</span>、<span class="math">\(E\)</span>、<span class="math">\(I(\Theta;E)\)</span></td>
+<td>待判命题随机变量、新证据与两者的互信息</td>
+</tr>
+</tbody>
+</table>
+<p>在统一尺度与方向下，综合评分分解式为：</p>
+<div class="math">
+\[
+U_i(x) = \mathbf w_i^\top \hat{\mathbf v}_i(x)
+\]</div>
+<p>该表达仅用于将“事实认知估计 <span class="math">\(\hat{\mathbf v}_i\)</span>”与“个人偏好权重 <span class="math">\(\mathbf w_i\)</span>”在逻辑上剥离，不假定现实决策完全线性或无交互效应。</p>
+<h3 id="a-2-一次故障观察与条件概率">A.2 一次故障观察与条件概率 <a class="heading-anchor" href="#a-2-%E4%B8%80%E6%AC%A1%E6%95%85%E9%9A%9C%E8%A7%82%E5%AF%9F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%A6%82%E7%8E%87" aria-label="链接到本节">#</a></h3>
+<p>令 <span class="math">\(Y=1\)</span> 表示发生故障、<span class="math">\(Y=0\)</span> 表示正常。在已记录环境 <span class="math">\(Z=z\)</span> 下，单次试验可记为：</p>
+<div class="math">
+\[
+Y\mid Z=z \sim \operatorname{Bernoulli}(p(z)), \qquad p(z)=P(Y=1\mid Z=z)
+\]</div>
+<p>两人在不同配置 <span class="math">\(z_A\)</span>、<span class="math">\(z_B\)</span> 下可能面对不同的底层故障率 <span class="math">\(p(z_A)\)</span> 与 <span class="math">\(p(z_B)\)</span>；即便底层概率相同，单次随机试验仍可能出现一成一败。一条经核实的故障记录足以证伪覆盖该条件的“<span class="math">\(p(z)=0\)</span>”全称断言，但横向估算或比较故障率必须交代总观测次数、抽样方式与环境变量可比性。</p>
+<h3 id="a-3-证据更新与排序反转的充要条件">A.3 证据更新与排序反转的充要条件 <a class="heading-anchor" href="#a-3-%E8%AF%81%E6%8D%AE%E6%9B%B4%E6%96%B0%E4%B8%8E%E6%8E%92%E5%BA%8F%E5%8F%8D%E8%BD%AC%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6" aria-label="链接到本节">#</a></h3>
+<p>固定硬性约束、属性集与权重不变，记两方案 <span class="math">\(x\)</span> 与 <span class="math">\(y\)</span> 在第 <span class="math">\(k\)</span> 项属性上的认知估计差值为 <span class="math">\(\hat\delta_{ik}=\hat v_{ik}(x)-\hat v_{ik}(y)\)</span>。令 <span class="math">\(S_E\)</span> 表示新证据 <span class="math">\(E\)</span> 实际修正的属性集合，撇号（<span class="math">\(&#x27;\)</span>）表示更新后估计：</p>
+<div class="math">
+\[
+\begin{aligned}
+D^{\text{前}} &amp;= U_i(x)-U_i(y)=\sum_k w_{ik}\hat\delta_{ik} \\
+\Delta &amp;= \sum_{k\in S_E} w_{ik}\big(\hat\delta&#x27;_{ik}-\hat\delta_{ik}\big) \\
+D^{\text{后}} &amp;= D^{\text{前}}+\Delta
+\end{aligned}
+\]</div>
+<p>对于原本分出胜负（<span class="math">\(D^{\text{前}}\ne 0\)</span>）的情形，排序严格反转的充要条件为：</p>
+<div class="math">
+\[
+D^{\text{前}}D^{\text{后}}&lt;0
+\quad\Longleftrightarrow\quad
+D^{\text{前}}\Delta&lt;0
+\quad\text{且}\quad
+|\Delta|&gt;|D^{\text{前}}|
+\]</div>
+<p>进一步定义对方掌握可核查依据的属性集 <span class="math">\(K_j=\{k:m_{jk}=1\}\)</span> 与自己赋予非零权重的属性集 <span class="math">\(W_i=\{k:w_{ik}\ne 0\}\)</span>。若 <span class="math">\(S_E\cap W_i=\varnothing\)</span>，则 <span class="math">\(\Delta=0\)</span>，最终排序不变；在 <span class="math">\(S_E\subseteq K_j\)</span> 前提下，<span class="math">\(K_j\cap W_i\ne\varnothing\)</span> 是分差变动的必要条件。即便未反转排序，新证据仍可能修正认知盲区、备用于未来场景，或触发对约束集 <span class="math">\(C\)</span> 与权重 <span class="math">\(\mathbf w_i\)</span> 的重新审视。</p>
+<h3 id="a-4-可见性分布-互信息与整体传导路径">A.4 可见性分布、互信息与整体传导路径 <a class="heading-anchor" href="#a-4-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%86%E5%B8%83-%E4%BA%92%E4%BF%A1%E6%81%AF%E4%B8%8E%E6%95%B4%E4%BD%93%E4%BC%A0%E5%AF%BC%E8%B7%AF%E5%BE%84" aria-label="链接到本节">#</a></h3>
+<p>在固定议题、人群与时间窗口内，先将每人简化为单次表达机会，归一化可见分布可写为：</p>
+<div class="math">
+\[
+P_{\text{obs}}(o)=
+\frac{P_{\text{pop}}(o)s(o)r(o)}
+{\sum_{o&#x27;}P_{\text{pop}}(o&#x27;)s(o&#x27;)r(o&#x27;)}
+\]</div>
+<p>因为多组截然不同的 <span class="math">\((P_{\text{pop}}, s, r)\)</span> 组合可乘出相同的 <span class="math">\(P_{\text{obs}}\)</span>，仅凭可见评论区分布通常无法逆推真实总体比例；若按帖子数计数还须纳入高频刷屏与多轮反馈，分析故障贴则须按环境 <span class="math">\(Z\)</span> 分层。</p>
+<p>在信息论视角下，证据 <span class="math">\(E\)</span> 对待判命题 <span class="math">\(\Theta\)</span> 的平均区分力由互信息度量：</p>
+<div class="math">
+\[
+I(\Theta;E)=H(\Theta)-H(\Theta\mid E)\ge 0
+\]</div>
+<p>空洞的身份标签缺乏可定义条件分布，无法提供有效区分力。全文的逻辑传导路径可汇总如下（箭头表分析关联，不宣称已完成联合参数拟合）：</p>
+<div class="math">
+\[
+\begin{aligned}
+P_{\text{pop}},\ s,\ r &amp;\longrightarrow P_{\text{obs}}
+\longrightarrow \text{更可能接触到的 }E \\
+C &amp;\longrightarrow \text{可行方案} \\
+Z,\ E &amp;\longrightarrow \hat{\mathbf v}_i\text{ 的形成与更新} \\
+\hat{\mathbf v}_i,\ \mathbf w_i &amp;\longrightarrow U_i
+\longrightarrow D^{\text{前}},\ D^{\text{后}}
+\end{aligned}
+\]</div>
+<h3 id="a-5-对称性举证自查清单">A.5 对称性举证自查清单 <a class="heading-anchor" href="#a-5-%E5%AF%B9%E7%A7%B0%E6%80%A7%E4%B8%BE%E8%AF%81%E8%87%AA%E6%9F%A5%E6%B8%85%E5%8D%95" aria-label="链接到本节">#</a></h3>
+<p>判断自己是否滑向双重标准，可采用<strong>对称性检查</strong>：当条件与证据质量相当时，若把讨论对象换成自己偏爱或反感的另一个系统，你是否仍接受同一套推断规则？</p>
+<ul>
+<li>面对偏爱系统的故障报告要求完整版本号、配置与复现日志，面对反感系统是否也坚持同等举证门槛，而非轻信一句笼统吐槽？</li>
+<li>面对反感系统的设计取舍急于归因于“动机不纯”，面对偏爱系统的类似妥协是否轻易归因为“客观限制”？</li>
+<li>注意：对称性检查检验的是<strong>举证与裁判标尺是否一致</strong>，而不是抹平客观工程差异（如默认项与可选项、维护成本与权限边界的真实区别）；同样，把“强制自动更新”改口为“持续安全更新”属于切换评价视角，有助于看到一体两面，但不能替代举证标准的对称性检查。</li>
+</ul>
+<hr />
+<h2 id="附录-b-实证论文边界精读与跨生态社区原声档案">附录 B：实证论文边界精读与跨生态社区原声档案 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-b-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB%E4%B8%8E%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88" aria-label="链接到本节">#</a></h2>
+<h3 id="b-1-实证论文样本与结论边界精读">B.1 实证论文样本与结论边界精读 <a class="heading-anchor" href="#b-1-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E6%A0%B7%E6%9C%AC%E4%B8%8E%E7%BB%93%E8%AE%BA%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>研究文献</th>
+<th>样本与实验设计</th>
+<th>核实结论与必须严守的外推边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sarker, Turzo &amp; Bosu (2025, <em>Proc. ACM Softw. Eng.</em> FSE)</td>
+<td>2,828 个分层抽样 GitHub 项目、约 1.015 亿条 PR 评论；ToxiCR 判毒评论抽 600 条人工复核确认 532 条（精确率 88.8%）</td>
+<td>项目热度与毒性流行率正相关，issue 解决率与之负相关，企业赞助项目更常属低毒性组；游戏项目相对非游戏项目进入高毒性组的优势比为 7.259（系优势比而非发生概率倍数）。论文明确仅作统计关联，不作因果推断，且毒性对象涵盖人、己与软件。</td>
+</tr>
+<tr>
+<td>Brady et al. (2026, <em>Nature</em> 655:942–956)</td>
+<td>预注册 Registered Report，Bluesky 平台 2,000 名美国两党活跃用户、跨 2024 大选八周、约 2,000 万条帖子，三条件随机分配</td>
+<td>互动排序较逆时序显著放大道德愤怒与政治敌意暴露（大选前增约 37%、大选后近 80%，系相对基线放大幅度而非占比），去极化排序降低暴露且愉悦度相当；但未检出参与者自身发帖、点赞或转发行为的显著改变，同时发现用户低估他人对毒性帖子的反感。</td>
+</tr>
+<tr>
+<td>Brady et al. (2023, <em>Nature Human Behaviour</em>)</td>
+<td>Twitter 现场调查比对作者自报与旁观者判断 + 预注册实验</td>
+<td>观察者系统性高估发帖者的真实道德愤怒程度，进而放大对群体间敌意的信念。</td>
+</tr>
+<tr>
+<td>Milli et al. (2025, <em>PNAS Nexus</em>)</td>
+<td>Twitter 预注册算法审计，<span class="math">\(n=806\)</span></td>
+<td>互动优先排序显著放大情绪化与外群体敌意内容，同时提醒替代排序可能提高同温层内容比例。</td>
+</tr>
+<tr>
+<td>Guess et al. (2023, <em>Science</em> 381:398–404)</td>
+<td>Facebook 与 Instagram 为期三个月改为逆时序排列的随机实验</td>
+<td>改变信息流改变了接触内容与平台内行为，但三个月内未检出议题极化、情感极化等关键政治态度的显著改变（原论文 2024 与 2026 年有两则 Instagram 指标处理勘误，不影响该实验效应结论）。</td>
+</tr>
+<tr>
+<td>Miller et al. (2022, ICSE&#x27;22)</td>
+<td>100 条开源 issue 毒性讨论定性分析</td>
+<td>刻画开源冲突如何升级及形态差异；属非代表性抽样，不可推断总体流行率。</td>
+</tr>
+<tr>
+<td>Sharma et al. (2024, ICLR / arXiv:2310.13548)</td>
+<td>测试 5 个主流 RLHF 语言助手跨越 4 类自由文本任务并分析人类偏好数据集</td>
+<td>证实对话迎合（sycophancy）普遍存在：人类评估者与偏好模型均偏向顺从用户观点的回答，优化过程可能为迎合牺牲事实准确性。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-2-跨生态社区原声档案-信息可靠度等级-c">B.2 跨生态社区原声档案（信息可靠度等级 C） <a class="heading-anchor" href="#b-2-%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88-%E4%BF%A1%E6%81%AF%E5%8F%AF%E9%9D%A0%E5%BA%A6%E7%AD%89%E7%BA%A7-c" aria-label="链接到本节">#</a></h3>
+<blockquote>
+<p>以下材料均来自公开论坛、视频总结与评论区，属于个体经历与态度样本（等级 C），仅用于展示跨生态对称的部落主义形态与务实反思，不作为客观技术性能依据，也不外推为各社区总体比例。</p>
+</blockquote>
+<ol>
+<li><strong>开源守门人现象与理性务实派对照</strong>：<ul>
+<li>在 2026 年 LTT Linux 挑战总结视频中，Elijah 提及因游戏《Marathon》内核反作弊问题吐槽时遭到“你本来就不该玩这游戏”的围攻，且在论坛求助频遇争吵发行版优劣的混战，最终放弃人类论坛、全程改用 LLM 排错<a id="fnref:19-2" href="#fn:19" class="footnote-ref"><sup>19</sup></a>。</li>
+<li>在中文技术视频评论区（B 站 Arch 争议讨论<a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>），既有批评者反思“当社区规模扩大，工具会异化为身份图腾，将傲慢包装成极客严谨性”“社区精神应该是‘带’而不是‘拉’”，也有大量多平台务实派留言“吹和反都没必要，有人爱 Arch 的 Wiki 和新源，有人爱 Ubuntu 的省心，各取所需”“把 Linux 定位为后端或开发工具链，日常桌面按需选择”。</li>
+</ul>
+</li>
+<li><strong>跨阵营部落主义与 AI 新阵营讨论索引</strong>：<ul>
+<li><strong>Linux / Windows / macOS 跨社区反思</strong>：<code>r/linuxmasterrace</code>（2020-12-06）帖内呼吁停止用贬低其他发行版换取智力优越感；<code>r/linuxquestions</code>（2023-05-19）记录企业 IT 中 Windows 阵营对 Linux 的刻板印象；<code>r/pcmasterrace</code>（2026-02）记录切换 Linux 引发的防御性争吵与“对商业公司有意见但对普通用户没意见”的务实回应；<code>r/arch</code>（2026-07-15）有用户感叹“把操作系统变成宗教，你在做什么反而没有你用什么系统重要”；<code>r/webdev</code>（2025-09-15）与 <code>r/linuxmemes</code>（2026-08-29）呈现围绕 WSL 是否算 Linux 的门禁争议；<code>r/MacOS</code>（2025-04-12）与 <code>r/Windows11</code>（2026-11-24）同样呈现“跨平台各司其职”与“避免把生产力耗在折腾系统本身”的自省。</li>
+<li><strong>语言与 AI 新阵营</strong>：Hacker News 2021-05 讨论串反思社区对 Java 的部落式排斥<a id="fnref:9-2" href="#fn:9" class="footnote-ref"><sup>9</sup></a>；V2EX 2026-07 讨论串记录从“语言鄙视链”向“模型宗教”的迁移<a id="fnref:16-2" href="#fn:16" class="footnote-ref"><sup>16</sup></a>；Hacker News 2026-10 讨论串聚焦把“含 AI 代码即受污染”划为身份红线的争议<a id="fnref:17-2" href="#fn:17" class="footnote-ref"><sup>17</sup></a>。</li>
+</ul>
+</li>
+</ol>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Stack Overflow，<a href="https://survey.stackoverflow.co/2025/technology">2025 Developer Survey: Technology</a>，访问于 2026-12-11。专业开发操作系统问题含 31,569 份有效回答，允许多选，Linux 各发行版选项存在重叠，不可直接相加。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>Windows Latest，<a href="https://www.windowslatest.com/2026/09/22/microsoft-keeps-rebuilding-windows-for-developers-but-a-new-poll-puts-windows-at-just-12/">Developers are still rejecting Windows, poll finds, even as Microsoft rebuilds Windows 11 for them</a>（2026-09-22），访问于 2026-12-12。记录 Gergely Orosz（<em>The Pragmatic Engineer</em>）在 X（约 4,000 票）与 LinkedIn（约 6,000 票）发起的单选投票结果，并明确指出单选投票与 Stack Overflow 多选调查的题型差异及受众圈层边界。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p>Paul Graham，<a href="https://paulgraham.com/identity.html">Keep Your Identity Small</a>，2009-02，访问于 2026-12-11。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Adam Hacks，<a href="https://hackeradam.com/blog/tech-tribalism-is-stupid/">Tech Tribalism Is Stupid</a>，2026-09-06，访问于 2026-12-11。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>参见本系列整理自 B 站 Arch 争议视频评论区与 LTT 总结视频的社区守门人态度样本（等级 C），具体归档见附录 B.2。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p>Reddit <code>r/webdev</code>（2025-09-15，<em>How do I convince my co-worker that OS doesn&#x27;t really matter?</em>）与 <code>r/linuxmemes</code>（2026-08-29）关于 WSL 身份门禁的讨论样本（等级 C，仅展示现象，不外推社区比例）。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>Reddit <code>r/linuxquestions</code>（2023-05-19，<em>Question on Linux-Hate in IT</em>）与 <code>r/pcmasterrace</code>（2026-02，<em>Has anyone else noticed weird OS tribalism when switching?</em>）讨论样本（等级 C）。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>Reddit <code>r/MacOS</code>（2025-04-12）与 <code>r/ios</code>（2024-01）关于系统大战与工具箱视角的讨论样本（等级 C）。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>Hacker News，<a href="https://news.ycombinator.com/item?id=27126939">The Importance of Humility in Software Development</a>（2021-05），访问于 2026-12-11（等级 C，个体观点样本）。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:9-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p>Brady, W. J., Doyle, M., Elnakouri, A., et al. <em>Redesigning algorithms to intervene on social norm misperceptions during a national election</em>, <em>Nature</em> 655(8124): 942–956 (2026)，DOI <code>10.1038/s41586-026-10536-1</code>。详细指标边界见附录 B.1。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:10-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p>Milli, S., Carroll, M., Wang, Y., Pandey, S., Zhao, S., Dragan, A. D. <em>Engagement, user satisfaction, and the amplification of divisive content on social media</em>, <em>PNAS Nexus</em> 4(3): pgaf062 (2025)，DOI <code>10.1093/pnasnexus/pgaf062</code>。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p>Sarker, J., Turzo, A. K., Bosu, A. <em>The Landscape of Toxicity: An Empirical Investigation of Toxicity on GitHub</em>, <em>Proc. ACM Softw. Eng.</em> 2(FSE), Article FSE029 (2025)，DOI <code>10.1145/3715744</code>，<a href="https://jaydebsarker.github.io/papers/landscape_of_toxicity.pdf">作者公开全文</a>。详细指标边界见附录 B.1。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>Miller, C., Cohen, S., Klug, D., Vasilescu, B., Kästner, C. <em>&quot;Did You Miss My Comment or What?&quot; Understanding Toxicity in Open Source Discussions</em>, ICSE&#x27;22, pp. 710–722，DOI <code>10.1145/3510003.3510111</code>。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>Guess, A. M., et al. <em>How do social media feed algorithms affect attitudes and behavior in an election campaign?</em>, <em>Science</em> 381: 398–404 (2023)，DOI <code>10.1126/science.abp9364</code>（含 2024 与 2026 勘误说明，见附录 B.1）。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p>Brady, W. J., McLoughlin, K. L., Torres, M., Luo, K. F., Gendron, M., Crockett, M. J. <em>Overperception of moral outrage in online social networks inflates beliefs about intergroup hostility</em>, <em>Nature Human Behaviour</em> 7(6): 917–927 (2023)，DOI <code>10.1038/s41562-023-01582-0</code>。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>V2EX 社区讨论（2026-07），<em>AI 出现后，XXX 语言真的垃 → XXX 模型真的垃</em>（等级 C，个体观察样本）。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:16-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p>Hacker News，<a href="https://news.ycombinator.com/item?id=50275280">The whole &quot;as little AI code as possible&quot; is tribalism</a>（2026-10），访问于 2026-12-11（等级 C，社区讨论样本）。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:17-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p>Mrinank Sharma, Meg Tong, Tomasz Korbak, David Duvenaud, Amanda Askell, Samuel R. Bowman, Newton Cheng, Esin Durmus, Zac Hatfield-Dodds, Scott R. Johnston, Shauna Kravec, Timothy Maxwell, Sam McCandlish, Kamal Ndousse, Oliver Rausch, Nicholas Schiefer, Da Yan, Miranda Zhang, Ethan Perez，<a href="https://arxiv.org/abs/2310.13548">Towards Understanding Sycophancy in Language Models</a>（arXiv:2310.13548，ICLR 2024），访问于 2026-12-11。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p><a href="https://www.youtube.com/watch?v=8KQFgWdiudo">LTT 2026 Linux challenge wrap-up（YouTube）</a>。记录 Elijah 遭遇社区围攻后彻底转向 LLM 排错的个体经历（等级 C）。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:19-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p><a href="https://www.bilibili.com/video/BV14tNi6tEVN/">Arch 争议视频（B 站）</a>，评论区原声（等级 C），访问于 2026-08-21。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="./02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+        <li>
+            <a href="./03-interface.html">当软件同时面对人与 AI，交互界面该如何分工</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./05-kernels.html" rel="prev"><span>← 上一篇</span><strong>三大主流内核的架构取舍与 AI 权限沙箱</strong></a>
+    <a href="../Android/sf2.html" rel="next"><span>下一篇 →</span><strong>Shadow Fight 2.46.0 修改记录</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%A4%E4%BB%BD%E5%BC%80%E5%8F%91%E8%80%85%E8%B0%83%E6%9F%A5%E7%9A%84%E5%89%AA%E5%88%80%E5%B7%AE">导读：两份开发者调查的剪刀差</a>
+    <a class="level-2" href="#1-%E6%8A%8A%E5%90%B5%E6%88%90%E4%B8%80%E5%9B%A2%E7%9A%84%E4%BA%89%E8%AE%BA-%E6%8B%86%E5%9B%9E%E5%9B%9B%E4%B8%AA%E5%8F%AF%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98">1 把吵成一团的争论，拆回四个可回答的问题</a>
+    <a class="level-3" href="#1-1-%E6%A0%B8%E5%AF%B9%E5%AE%A2%E8%A7%82%E4%BA%8B%E5%AE%9E-%E8%BF%98%E6%98%AF%E5%90%84%E8%87%AA%E6%8C%89%E7%BA%A6%E6%9D%9F%E4%B8%8E%E6%9D%83%E9%87%8D%E9%80%89%E5%9E%8B">1.1 核对客观事实，还是各自按约束与权重选型？</a>
+    <a class="level-3" href="#1-2-%E4%B8%AA%E4%BA%BA%E6%95%85%E9%9A%9C%E4%BD%93%E9%AA%8C%E5%BF%85%E9%A1%BB%E9%99%84%E5%B8%A6%E7%8E%AF%E5%A2%83%E6%9D%A1%E4%BB%B6-%E6%96%B0%E8%AF%81%E6%8D%AE%E4%B9%9F%E4%B8%8D%E5%BF%85%E5%BC%BA%E6%B1%82%E6%94%B9%E9%80%89">1.2 个人故障体验必须附带环境条件，新证据也不必强求改选</a>
+    <a class="level-3" href="#1-3-%E8%AF%86%E5%88%AB%E5%9B%9B%E7%A7%8D%E9%80%BB%E8%BE%91%E6%BB%91%E5%9D%A1-%E5%8C%BA%E5%88%86%E6%8A%80%E6%9C%AF%E7%83%AD%E6%83%85%E4%B8%8E%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89">1.3 识别四种逻辑滑坡，区分技术热情与部落主义</a>
+    <a class="level-3" href="#1-4-%E5%8F%AF%E8%AF%81%E4%BC%AA%E6%80%A7%E9%80%80%E5%87%BA%E5%88%A4%E6%8D%AE-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%BA%94%E8%AF%A5%E6%9E%9C%E6%96%AD%E6%AD%A2%E6%8D%9F">1.4 可证伪性退出判据：什么时候应该果断止损</a>
+    <a class="level-2" href="#2-%E8%B7%A8%E9%98%B5%E8%90%A5%E5%AF%B9%E7%A7%B0%E7%9A%84%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89-%E4%B8%8E%E5%A4%9A%E5%B9%B3%E5%8F%B0%E7%94%A8%E6%88%B7%E7%9A%84%E6%82%96%E8%AE%BA">2 跨阵营对称的部落主义，与多平台用户的悖论</a>
+    <a class="level-3" href="#2-1-%E9%83%A8%E8%90%BD%E4%B8%BB%E4%B9%89%E4%B8%8D%E6%98%AF%E4%BB%BB%E4%BD%95%E5%8D%95%E4%B8%80%E7%94%9F%E6%80%81%E7%9A%84%E4%B8%93%E5%88%A9">2.1 部落主义不是任何单一生态的专利</a>
+    <a class="level-3" href="#2-2-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%87%A0%E4%B8%AA%E7%B3%BB%E7%BB%9F%E9%83%BD%E7%94%A8-%E7%9A%84%E4%BA%BA-%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%AE%B9%E6%98%93%E9%99%B7%E5%85%A5%E4%BA%89%E8%AE%BA">2.2 为什么“几个系统都用”的人，反而更容易陷入争论？</a>
+    <a class="level-2" href="#3-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%81%8F%E5%B7%AE-%E4%BB%A5%E5%8F%8A-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E5%8F%98%E5%BC%82">3 可见性偏差，以及 AI 时代技术争论的三大变异</a>
+    <a class="level-3" href="#3-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AF%84%E8%AE%BA%E5%8C%BA%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%9C%9F%E5%AE%9E%E7%BE%A4%E4%BD%93">3.1 为什么评论区不等于真实群体</a>
+    <a class="level-3" href="#3-2-ai-%E6%97%B6%E4%BB%A3%E6%8A%80%E6%9C%AF%E4%BA%89%E8%AE%BA%E7%9A%84%E4%B8%89%E5%A4%A7%E6%96%B0%E5%8F%98%E5%8C%96">3.2 AI 时代技术争论的三大新变化</a>
+    <a class="level-2" href="#4-%E9%80%80%E5%87%BA%E6%88%98%E4%BA%89-%E4%B8%8D%E9%9C%80%E8%A6%81%E8%B5%A2%E4%B8%8B%E6%9C%80%E5%90%8E%E4%B8%80%E5%9C%BA%E8%BE%A9%E8%AE%BA">4 退出战争，不需要赢下最后一场辩论</a>
+    <a class="level-3" href="#4-1-%E6%8C%89%E7%94%A8%E9%80%94%E9%80%89%E4%BF%A1%E6%81%AF%E6%BA%90-%E6%8A%8A%E5%85%AC%E5%85%B1%E8%AE%A8%E8%AE%BA%E7%95%99%E7%BB%99%E5%8F%AF%E6%A0%B8%E6%9F%A5%E7%9A%84%E8%AE%B0%E5%BD%95">4.1 按用途选信息源，把公共讨论留给可核查的记录</a>
+    <a class="level-3" href="#4-2-%E4%BF%9D%E6%8C%81%E6%8A%80%E6%9C%AF%E5%81%8F%E5%A5%BD-%E4%BD%86%E4%B8%8D%E4%BA%A7%E7%94%9F%E6%8A%80%E6%9C%AF%E5%BF%A0%E8%AF%9A">4.2 保持技术偏好，但不产生技术忠诚</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E5%9B%9E%E5%88%B0%E5%85%B7%E4%BD%93%E9%97%AE%E9%A2%98-%E5%9B%9E%E5%88%B0%E6%89%8B%E5%A4%B4%E7%9A%84%E5%B7%A5%E4%BD%9C">结语：回到具体问题，回到手头的工作</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-a-%E5%BD%A2%E5%BC%8F%E5%8C%96%E8%AE%A4%E7%9F%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%AF%B9%E7%A7%B0%E6%80%A7%E8%87%AA%E6%9F%A5%E5%B7%A5%E5%85%B7">附录 A：形式化认知模型与对称性自查工具</a>
+    <a class="level-3" href="#a-1-%E7%AC%A6%E5%8F%B7%E7%B4%A2%E5%BC%95%E4%B8%8E%E6%95%88%E7%94%A8%E5%88%86%E8%A7%A3%E6%A8%A1%E5%9E%8B">A.1 符号索引与效用分解模型</a>
+    <a class="level-3" href="#a-2-%E4%B8%80%E6%AC%A1%E6%95%85%E9%9A%9C%E8%A7%82%E5%AF%9F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%A6%82%E7%8E%87">A.2 一次故障观察与条件概率</a>
+    <a class="level-3" href="#a-3-%E8%AF%81%E6%8D%AE%E6%9B%B4%E6%96%B0%E4%B8%8E%E6%8E%92%E5%BA%8F%E5%8F%8D%E8%BD%AC%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6">A.3 证据更新与排序反转的充要条件</a>
+    <a class="level-3" href="#a-4-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%86%E5%B8%83-%E4%BA%92%E4%BF%A1%E6%81%AF%E4%B8%8E%E6%95%B4%E4%BD%93%E4%BC%A0%E5%AF%BC%E8%B7%AF%E5%BE%84">A.4 可见性分布、互信息与整体传导路径</a>
+    <a class="level-3" href="#a-5-%E5%AF%B9%E7%A7%B0%E6%80%A7%E4%B8%BE%E8%AF%81%E8%87%AA%E6%9F%A5%E6%B8%85%E5%8D%95">A.5 对称性举证自查清单</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-b-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB%E4%B8%8E%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88">附录 B：实证论文边界精读与跨生态社区原声档案</a>
+    <a class="level-3" href="#b-1-%E5%AE%9E%E8%AF%81%E8%AE%BA%E6%96%87%E6%A0%B7%E6%9C%AC%E4%B8%8E%E7%BB%93%E8%AE%BA%E8%BE%B9%E7%95%8C%E7%B2%BE%E8%AF%BB">B.1 实证论文样本与结论边界精读</a>
+    <a class="level-3" href="#b-2-%E8%B7%A8%E7%94%9F%E6%80%81%E7%A4%BE%E5%8C%BA%E5%8E%9F%E5%A3%B0%E6%A1%A3%E6%A1%88-%E4%BF%A1%E6%81%AF%E5%8F%AF%E9%9D%A0%E5%BA%A6%E7%AD%89%E7%BA%A7-c">B.2 跨生态社区原声档案（信息可靠度等级 C）</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.3c56fd03042f8a34.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.03526a7c56a36766.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>
