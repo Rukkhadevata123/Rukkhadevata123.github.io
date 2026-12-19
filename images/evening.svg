@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" width="1600" height="640">
+  <title>暮色里的花火</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#23335e"/>
+      <stop offset=".28" stop-color="#79668e"/>
+      <stop offset=".52" stop-color="#f68c79"/>
+      <stop offset=".7" stop-color="#ffc185"/>
+      <stop offset="1" stop-color="#db6771"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#f39c83"/>
+      <stop offset=".32" stop-color="#886a91"/>
+      <stop offset="1" stop-color="#24355e"/>
+    </linearGradient>
+    <radialGradient id="air">
+      <stop stop-color="#ffd393" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ff875c" stop-opacity="0"/>
+    </radialGradient>
+    <g id="rays" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M0-19Q-5-79 0-128M12-34Q30-86 37-94" stroke-width="3"/>
+      <path d="M0-141V-148M39-101l2-5M22-84l1-6" stroke-width="5"/>
+      <path d="M7-48L24-137M-17-73L-31-136" stroke-width="2" stroke-dasharray="3 9"/>
+      <circle cx="-21" cy="-106" r="2.5"/>
+    </g>
+    <g id="fan">
+      <use href="#rays"/><use href="#rays" transform="rotate(30)"/><use href="#rays" transform="rotate(60)"/>
+    </g>
+    <g id="burst">
+      <use href="#fan"/><use href="#fan" transform="rotate(90)"/>
+      <use href="#fan" transform="rotate(180)"/><use href="#fan" transform="rotate(270)"/>
+      <circle r="8" fill="#fff1b5"/>
+    </g>
+    <g id="pine">
+      <path d="M0-80l-9 25h5l-12 17 9-2-15 21 14-3-18 18 23-3v9h6V-8l21 3-16-18 14 4L5-41l11 3L4-55h6Z"/>
+    </g>
+    <g id="wood">
+      <use href="#pine" x="9" transform="scale(.83)"/>
+      <use href="#pine" x="36"/><use href="#pine" x="82" transform="scale(.72)"/>
+      <use href="#pine" x="73" transform="scale(1.14)"/>
+    </g>
+    <g id="house">
+      <path d="M0 0v-24l-6 1 10-12h38l9 12-6-1V0z"/>
+      <path fill="#ffc282" d="M7-18h6v8H7zm10 0h6v8h-6zm16 0h5v8h-5z"/>
+    </g>
+    <g id="town">
+      <use href="#house"/><use href="#house" x="60" y="-9"/><use href="#house" x="93" y="1"/>
+      <use href="#house" x="141" y="-2"/><use href="#house" x="191" y="7"/>
+    </g>
+    <path id="star" d="M0-6Q1 0 5 0Q0 1 0 6Q-1 0-5 0Q0-1 0-6" fill="#fff2c5"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v640H0z"/>
+  <circle cx="664" cy="348" r="438" fill="url(#air)"/>
+  <circle cx="664" cy="348" r="85" fill="#ffdf9c"/>
+  <g fill="#ffddba" opacity=".4">
+    <path d="M0 223l185 12 38-4 219 21L0 239zm207 49 222-7 162 11-157-2zM460 334l162-8 125 8zm120 13 225-7 61 4zm625-78 211-27 184-4v16zm-96 46 316-25 175 2v11z"/>
+  </g>
+  <use href="#star" x="306" y="114"/><use href="#star" x="534" y="65"/>
+  <use href="#star" x="623" y="197"/><use href="#star" x="775" y="56"/>
+  <use href="#star" x="903" y="114"/><use href="#star" x="1336" y="47"/>
+  <use href="#star" x="1493" y="105"/><use href="#star" x="74" y="53"/>
+  <path fill="none" stroke="#ffdbac" opacity=".65" stroke-width="2" stroke-dasharray="2 6" d="M1067 435q17-130 48-206M931 450q-41-75-47-146M373 461q-29-150-132-250"/>
+  <use href="#burst" color="#ffd5a1" transform="translate(1118 192) scale(1.07)"/>
+  <use href="#burst" color="#ff8969" transform="translate(1118 192) scale(.53) rotate(15)"/>
+  <use href="#burst" color="#ffe5af" transform="translate(884 275) scale(.54)"/>
+  <use href="#burst" color="#ffa181" transform="translate(230 192) scale(.83)"/>
+  <path fill="#bc6980" d="M0 287l252 31 64 25 76 2 89 26 71-8 79 26 98-20 85-36 34 9 106-14 116 42 169-80 44 2 128-54 189-40v327H0z"/>
+  <path fill="#80567a" d="M0 258l110 6 83 47 72 3 68 35 120 17 102 51 136 7 69-18 80-36 66 8 70 22 44-6 92-52 44 8 172-86 52 3 220-76v300H0z"/>
+  <path fill="#514367" d="M0 322l151-4 148 63 68-8 126 48 144 31 126-12 70-23 184 16 109-39 157-18 65-35 116-15 136-60v220H0z"/>
+  <path fill="url(#lake)" d="M0 456h1600v184H0z"/>
+  <path fill="#ffd296" d="M503 461h321l-154 5 90 4-18 4-132 2 96 6-163 2 127 4 98 2-205 4 74 5 154 1-88 3 35 3-204 2 100 5-3 4-41 2 143 2-71 2-35 3-41-2-68 2 138 6-20 2-65-2-90 3 211 5-31 3-191-5 125-7-30-9 69-7-86-3 44-6-128-10 159-6-49-6 30-8-70-4 124-7Z"/>
+  <path stroke="#fdb696" stroke-width="3" stroke-linecap="round" d="M401 472h98m315 1h91m-7 28h145m-808-10h253m329 32h94m-443-4h116m117 40h137m-295-6h74m-146 34h185m38-10h109"/>
+  <g fill="#342f51">
+    <use href="#town" transform="translate(89 436) scale(.72)"/>
+    <use href="#town" transform="translate(260 446) scale(.57)"/>
+    <use href="#town" transform="translate(381 455) scale(.36)"/>
+    <use href="#town" transform="translate(912 457) scale(.53)"/>
+    <use href="#town" transform="translate(1022 452) scale(.7)"/>
+    <use href="#town" transform="translate(1192 438) scale(.84)"/>
+    <path d="M0 412l245 8 157 21 166 15-32 7-249 9-287-6zm1600-51-146 22-87 42-229 9-157 14-152 11 146 11 297 4 328 27z"/>
+  </g>
+  <g fill="#1f2541">
+    <path d="M0 377q219 34 323 135l69 18 184 37 158 45 128-19 169-65 142-15 223-65 204-49v241H0z"/>
+    <use href="#wood" transform="translate(0 408) scale(1.7)"/>
+    <use href="#wood" transform="translate(144 472) scale(1.28)"/>
+    <use href="#wood" transform="translate(269 520) scale(.88)"/>
+    <use href="#wood" transform="translate(368 549) scale(.64)"/>
+    <use href="#wood" transform="translate(1043 538) scale(.62)"/>
+    <use href="#wood" transform="translate(1144 530) scale(.94)"/>
+    <use href="#wood" transform="translate(1374 465) scale(1.17)"/>
+    <use href="#wood" transform="translate(1472 446) scale(1.65)"/>
+    <path d="M1240 512v-98h-24l12-7v-63l-10-4h21v-55h-9q39-8 55-23v-18h5v18q12 12 56 23h-13v55h21l-10 4v63l16 7h-25v81zm-24-104q57-8 69-33 29 25 75 33zm3-71q42-4 66-35 32 29 68 35z" fill-rule="evenodd"/>
+    <path d="M1213 406q32-4 75-37 42 33 74 37l-12 12h-125zm4-72q53-14 71-38 20 25 68 38l-12 12h-116z"/>
+  </g>
+  <path stroke="#ffc993" stroke-width="8" stroke-dasharray="8 8" d="M1252 299h72m-79 60h91m-79 82h65"/>
+</svg>

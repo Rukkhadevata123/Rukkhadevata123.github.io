@@ -1,0 +1,6 @@
+:root {
+    --content-max: 1360px;
+    --line-height: 1.85;
+}
+:root[data-seed="hanabi"] { --seed-h: 35; --seed-c: 0.166; --tert-h: 255; }
+[data-seed-option="hanabi"] .swatch { background: oklch(0.55 0.166 35); }

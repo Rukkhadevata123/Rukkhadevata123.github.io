@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="zh-CN" class="frame-raised feed-cards custom-leading" data-seed="hanabi" data-seeds="atri yoimiya forest gentoo hanabi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <title>三大主流内核的架构取舍与 AI 权限沙箱 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/x-icon" sizes="any" href="../../favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="从 2026 年 9 月“Open NT”论战切入，把架构设计理念、历史生态胜负与 AI 权限沙箱落地拆为三个独立层次，平行对照 Windows NT、Linux 与 macOS/XNU 三种内核的设计取舍与现实反差。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/05-kernels.html">
+    <meta property="og:title" content="三大主流内核的架构取舍与 AI 权限沙箱">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/05-kernels.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="从 2026 年 9 月“Open NT”论战切入，把架构设计理念、历史生态胜负与 AI 权限沙箱落地拆为三个独立层次，平行对照 Windows NT、Linux 与 macOS/XNU 三种内核的设计取舍与现实反差。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <script>
+        try {
+            const root = document.documentElement;
+            root.dataset.pendingControls = "";
+            document.addEventListener("DOMContentLoaded", () => delete root.dataset.pendingControls);
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+            if (mode === "system") delete root.dataset.theme;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed && root.dataset.seeds.split(" ").includes(seed)) root.dataset.seed = seed;
+        } catch { }
+    </script>
+    <link rel="stylesheet" href="../../assets/razorfolio.57897d253e74c997.css">
+    <link rel="stylesheet" href="../../assets/code.7e2d57292d51b48a.css">
+    <link rel="stylesheet" href="../../assets/search.b89e7fe9c89aa190.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4395b7f7ba03727a.css">
+    <link rel="stylesheet" href="../../assets/math.9903527c76f4c4c1.css">
+    <link rel="stylesheet" href="../../assets/images.3d8fc0a0a2cef391.css">
+    <link rel="stylesheet" href="../../assets/print.d5a4af5e0a36c05c.css">
+    <link rel="stylesheet" href="../../assets/theme.7b35bcf09680eee9.css">
+    <link rel="stylesheet" href="../../styles/hanabi.50c9f0d488f20558.css">
+    <link rel="stylesheet" href="../../styles/home.d48fdb1c612d7f11.css">
+    <script src="../../assets/theme.6be8f44b7df92e83.js" defer></script>
+    <script src="../../assets/search.db74b1f51dca2672.js" defer></script>
+    <script src="../../assets/pagination.28f6f1a92601681d.js" defer></script>
+    <script src="../../scripts/cover.bad514ee30f1f805.js" defer></script>
+</head>
+<body data-folio-page="article">
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header" data-folio="header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../images/hanabi.svg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-label="站内搜索" aria-haspopup="dialog" aria-controls="rf-search" inert>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker inert>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-controls="rf-palettes" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" id="rf-palettes" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="atri">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>松林绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>鸢尾紫</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="true" data-seed-option="hanabi">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>花火</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" inert>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="mode-system" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4"/>
+                        <path class="mode-light" d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        <path class="mode-dark" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b43e55fde98d39aa.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔多个关键词，结果须全部匹配。↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card" data-folio="sidebar">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html" aria-current="page">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar" data-folio="sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html" aria-current="page">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article data-folio="article">
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>三大主流内核的架构取舍与 AI 权限沙箱</h1>
+        <p class="article-lead">从 2026 年 9 月“Open NT”论战切入，把架构设计理念、历史生态胜负与 AI 权限沙箱落地拆为三个独立层次，平行对照 Windows NT、Linux 与 macOS/XNU 三种内核的设计取舍与现实反差。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 38 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/2843650649673ef9e88dd98f7aa20e7213805dd9f18539b32b8192ecc8ac99c7.html">#Windows NT</a></li>
+            <li><a class="tag-chip" href="../../tags/4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed.html">#Linux</a></li>
+            <li><a class="tag-chip" href="../../tags/da52bdbc3c1af44de9e38f309456830e2738689e55fe03832495462a4a7569d0.html">#XNU</a></li>
+            <li><a class="tag-chip" href="../../tags/416baf7ad2a7f5d24ffd8ee945fa20796dfe27b1f4a0825631c625383a995fc5.html">#内核</a></li>
+            <li><a class="tag-chip" href="../../tags/05fdf30411d98d32ce080e6993c26cbb9a8141e49e030c55710ef99f9e1b700b.html">#沙箱</a></li>
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc" data-folio="toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-2026-%E5%B9%B4-9-%E6%9C%88%E7%9A%84-open-nt-%E8%AE%BA%E6%88%98%E4%B8%BA%E4%BD%95%E5%90%84%E8%AF%B4%E5%90%84%E8%AF%9D">导读：2026 年 9 月的“Open NT”论战为何各说各话</a>
+    <a class="level-2" href="#1-%E7%AC%AC%E4%B8%80%E5%B1%82-%E4%B8%89%E7%A7%8D%E5%86%85%E6%A0%B8%E7%9A%84%E8%AE%BE%E8%AE%A1%E8%B5%B7%E7%82%B9%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%9D%83%E8%A1%A1">1 第一层：三种内核的设计起点与核心权衡</a>
+    <a class="level-3" href="#1-1-windows-nt-%E7%BB%9F%E4%B8%80%E5%AF%B9%E8%B1%A1%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%95%BF%E6%9C%9F%E5%85%BC%E5%AE%B9%E5%A5%91%E7%BA%A6">1.1 Windows NT：统一对象模型与长期兼容契约</a>
+    <a class="level-3" href="#1-2-linux-unix-%E5%93%B2%E5%AD%A6%E4%B8%8E%E6%BC%94%E5%8C%96%E5%BC%8F%E7%BB%84%E5%90%88%E5%8E%9F%E8%AF%AD">1.2 Linux：Unix 哲学与演化式组合原语</a>
+    <a class="level-3" href="#1-3-macos-xnu-%E6%B7%B7%E5%90%88%E5%86%85%E6%A0%B8%E4%B8%8E%E8%BD%AF%E7%A1%AC%E5%9E%82%E7%9B%B4%E6%95%B4%E5%90%88%E7%AE%A1%E6%8E%A7">1.3 macOS / XNU：混合内核与软硬垂直整合管控</a>
+    <a class="level-2" href="#2-%E7%AC%AC%E4%BA%8C%E5%B1%82-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%9B%BE%E7%BA%B8%E6%9B%B4%E4%BC%98%E9%9B%85-%E4%B8%8D%E7%AD%89%E4%BA%8E-%E5%8E%86%E5%8F%B2%E4%B8%8A%E5%BF%85%E7%84%B6%E8%83%9C%E5%87%BA">2 第二层：为什么“图纸更优雅”不等于“历史上必然胜出”？</a>
+    <a class="level-3" href="#2-1-%E7%A7%81%E6%9C%89%E5%86%85%E6%A0%B8%E5%88%86%E5%8F%89%E7%9A%84%E4%BA%8C%E5%8D%81%E5%B9%B4%E7%BB%B4%E6%8A%A4%E8%B4%A6">2.1 私有内核分叉的二十年维护账</a>
+    <a class="level-3" href="#2-2-aws-ena-%E9%A9%B1%E5%8A%A8%E4%B8%8E%E5%90%88%E5%85%A5%E4%B8%BB%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%88%86%E5%B7%A5">2.2 AWS ENA 驱动与合入主线的工程分工</a>
+    <a class="level-3" href="#2-3-%E6%8B%86%E5%BC%80-gplv2-%E7%9A%84%E6%B3%95%E5%BE%8B%E4%B9%89%E5%8A%A1%E4%B8%8E%E5%9B%9E%E5%BD%92%E4%B8%BB%E7%BA%BF%E7%9A%84%E7%BB%8F%E6%B5%8E%E8%B4%A6">2.3 拆开 GPLv2 的法律义务与回归主线的经济账</a>
+    <a class="level-2" href="#3-%E7%AC%AC%E4%B8%89%E5%B1%82-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%9D%83%E9%99%90%E6%B2%99%E7%AE%B1-%E7%90%86%E5%BF%B5%E4%B8%8E%E8%90%BD%E5%9C%B0%E7%9A%84%E7%8E%B0%E5%AE%9E%E5%8F%8D%E5%B7%AE">3 第三层：AI 时代的权限沙箱：理念与落地的现实反差</a>
+    <a class="level-3" href="#3-1-%E6%8A%8A-%E5%8F%AA%E6%94%B9%E8%BF%99%E4%B8%AA%E9%A1%B9%E7%9B%AE-%E7%BF%BB%E8%AF%91%E6%88%90%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99">3.1 把“只改这个项目”翻译成操作系统规则</a>
+    <a class="level-3" href="#3-2-%E4%B8%89%E7%AB%AF%E8%90%BD%E5%9C%B0%E5%AF%B9%E6%AF%94-%E6%8A%BD%E8%B1%A1%E8%A7%84%E6%95%B4%E5%BA%A6%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%8E%A5%E5%85%A5%E6%88%90%E6%9C%AC">3.2 三端落地对比：抽象规整度不等于接入成本</a>
+    <a class="level-3" href="#3-3-%E6%B2%99%E7%AE%B1%E8%90%BD%E5%9C%B0%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95%E4%B8%8E%E6%AE%8B%E7%95%99%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86">3.3 沙箱落地验收清单与残留进程清理</a>
+    <a class="level-3" href="#3-4-%E8%B7%A8%E7%BD%91%E7%BB%9C%E8%B0%83%E7%94%A8%E9%93%BE-%E4%BB%BB%E4%BD%95%E5%8D%95%E6%9C%BA%E5%86%85%E6%A0%B8%E9%83%BD%E7%AE%A1%E4%B8%8D%E4%BD%8F%E8%BE%B9%E7%95%8C%E4%B9%8B%E5%A4%96">3.4 跨网络调用链：任何单机内核都管不住边界之外</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E6%8A%8A%E5%86%85%E6%A0%B8%E6%94%BE%E5%9B%9E%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98-%E8%80%8C%E4%B8%8D%E6%98%AF%E9%98%B5%E8%90%A5%E6%A0%87%E7%AD%BE">结语：把内核放回工程问题，而不是阵营标签</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-nt-linux-%E4%B8%8E-xnu-%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%AF%B9%E7%85%A7">附录：NT、Linux 与 XNU 底层机制对照</a>
+    <a class="level-3" href="#1-windows-nt-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">1. Windows NT 关键原语</a>
+    <a class="level-3" href="#2-linux-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">2. Linux 关键原语</a>
+    <a class="level-3" href="#3-macos-xnu-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">3. macOS / XNU 关键原语</a>
+    <a class="level-3" href="#4-%E6%8C%89%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98%E9%80%9F%E6%9F%A5%E5%AF%B9%E5%BA%94%E6%9C%BA%E5%88%B6">4. 按工程问题速查对应机制</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body" data-folio="prose"><h2 id="导读-2026-年-9-月的-open-nt-论战为何各说各话">导读：2026 年 9 月的“Open NT”论战为何各说各话 <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-2026-%E5%B9%B4-9-%E6%9C%88%E7%9A%84-open-nt-%E8%AE%BA%E6%88%98%E4%B8%BA%E4%BD%95%E5%90%84%E8%AF%B4%E5%90%84%E8%AF%9D" aria-label="链接到本节">#</a></h2>
+<p><a href="./04-toolchain.html">上一篇</a>拆解了 AI Agent 经由 CLI、MCP 与调试器调用本地工具链的路径。一旦代理不仅能读代码，还能替开发者跑构建、启子进程、改文件乃至连远端服务，紧接着冒出来的就是底层操作系统的硬约束问题：用户账号本身有权读写磁盘上多个项目目录，现在只允许代理改动其中一个工作区，操作系统凭什么在编译器落盘那一刻拦住越权操作？</p>
+<p>2026 年 9 月下旬，一场公开讨论把这个底层问题推上了台面。Google 安全研究员、技术频道 <em>LaurieWired</em> 作者 Laurie Kirk 在 X 与 LinkedIn 上发文，明确把底层的 Windows NT 内核与 Windows 11 的桌面产品决策分开评价，赞赏 NT 用一套统一的对象模型管理文件、进程等不同资源的访问权限（原话称其为“工程奇迹”），认为这种抽象契合权限不断扩大的 AI Agent 时代；她还设想了一段假想历史：如果微软在 2000 年代初推出一种允许亚马逊等云厂商自行替换调度器或内存分配器的“Open NT”，云计算底座或许会走向另一条路<a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。Linux 图形子系统维护者 Dave Airlie 随即反驳，直指大型内核分叉在现实中根本不是那样运转的：如果亚马逊真的换掉了内存管理器，二十年后谁愿意继续出钱维护这套分叉、持续合并上游安全补丁？<a id="fnref:1-2" href="#fn:1" class="footnote-ref"><sup>1</sup></a></p>
+<p>两位熟悉底层系统的工程师得出截然相反的判断，各自的观点也应严格归属发言人本人。这场争论之所以在社交平台上迅速滑向阵营站队，是因为“NT 与 Linux 谁更强”把三个需要用完全不同证据回答的问题压进了同一句话里：</p>
+<ol>
+<li><strong>架构设计理念的差异</strong>：Windows NT、Linux 以及作为第三参照系的 macOS/XNU，各自从什么起点出发，换来了什么优势，又付出了什么工程代价？</li>
+<li><strong>历史生态胜负的因果</strong>：一套内核图纸设计得更工整，为什么不等于它在历史上就能赢得云与服务器主线？</li>
+<li><strong>AI 时代权限沙箱的现实落地</strong>：面对 2026 年同一道“限制本地 AI 编程代理权限”的工程考题，三种内核在纸面理念与真实落地成本之间为何出现了耐人寻味的反差，又在哪里共同碰到了单机内核管不住的天花板？</li>
+</ol>
+<p>下面逐层拆解这三个问题；三套内核的具体底层原语与排错索引，集中放在文末附录中对称展开。</p>
+<!-- more -->
+<hr />
+<h2 id="1-第一层-三种内核的设计起点与核心权衡">1 第一层：三种内核的设计起点与核心权衡 <a class="heading-anchor" href="#1-%E7%AC%AC%E4%B8%80%E5%B1%82-%E4%B8%89%E7%A7%8D%E5%86%85%E6%A0%B8%E7%9A%84%E8%AE%BE%E8%AE%A1%E8%B5%B7%E7%82%B9%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%9D%83%E8%A1%A1" aria-label="链接到本节">#</a></h2>
+<p>只要讨论停留在“Windows 对比 Linux”，视角很容易缩成二元对立。把同样广泛承载开发者桌面与消费终端的 <strong>macOS / XNU</strong> 拉进同一张对照表，三种不同的内核出发点与长期取舍就会一目了然。</p>
+<h3 id="1-1-windows-nt-统一对象模型与长期兼容契约">1.1 Windows NT：统一对象模型与长期兼容契约 <a class="heading-anchor" href="#1-1-windows-nt-%E7%BB%9F%E4%B8%80%E5%AF%B9%E8%B1%A1%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%95%BF%E6%9C%9F%E5%85%BC%E5%AE%B9%E5%A5%91%E7%BA%A6" aria-label="链接到本节">#</a></h3>
+<p>Windows NT 诞生于一套高度自顶向下的工程蓝图。1988 年微软请来曾主导 DEC VMS 开发的 Dave Cutler 团队，在动笔写核心代码前先花了约半年拟定系统规格，明确列出跨处理器架构移植、对称多处理器支持与 C2 安全认证等目标，最终在 1993 年交付第一版 NT<a id="fnref:1-3" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。</p>
+<p>这套设计最鲜明的特点，是把文件、进程、线程、事件、注册表键等核心资源都抽象成内核对象，交由对象管理器（Object Manager）统一管理命名、句柄和引用计数<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。访问控制直接挂在这套统一词汇上：每个进程携带访问令牌（Access Token），记录用户与所属组的安全标识符（SID）；每个对象带有安全描述符，里面的自主访问控制列表（DACL）规定允许或拒绝哪些主体执行哪些操作；程序打开对象时，系统对照令牌、DACL 与本次请求的权限做一次检查，并把最终授予的权限写进句柄对应的条目里<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>。</p>
+<p>这个“权限附着在具体句柄上”的机制，在 Windows 11 上用一个极简单的双句柄实验就能测出来：同一个进程对同一个已有临时文件调用两次 <code>CreateFileW</code>（均使用 <code>OPEN_EXISTING</code> 且共享模式允许读写），第一次只申请 <code>GENERIC_READ</code>，第二次申请 <code>GENERIC_WRITE</code>，随后分别拿这两个句柄调用 <code>WriteFile</code> 尝试把内容从 <code>old</code> 改成 <code>new</code><a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>：</p>
+<table>
+<thead>
+<tr>
+<th>打开时申请的访问权限</th>
+<th>同一进程向同一文件写入相同 3 个字节的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GENERIC_READ</code></td>
+<td>写入失败，错误码 5（拒绝访问），写入 0 字节</td>
+</tr>
+<tr>
+<td><code>GENERIC_WRITE</code></td>
+<td>写入成功，文件内容更新为 <code>new</code></td>
+</tr>
+</tbody>
+</table>
+<p>即便当前登录账号本身有权改写该文件，只读打开拿到的句柄也无法越权写入；换到进程对象上逻辑完全一致，调试器查询进程是否存活与直接终止进程申请的就是不同权限。配合原生为高并发异步设计的完成端口（IOCP）、按组管理多进程资源与退出清理的 Job Object，以及用户态通过 Win32、API Set 和 COM 维持数十年的二进制兼容契约<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a><a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>，NT 的底层概念确实规整统一，长期兼容也护住了企业和行业软件数十年的资产。</p>
+<p>与之对称的工程代价同样沉重。微软工程师 Raymond Chen 曾一针见血地指出，维持向后兼容真正的开销并不在事后打几个补丁，而在设计每一项新功能时就必须替几十年前写就的旧程序兜底<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a>：比如给窗口管理器增加新能力时，哪怕只是改变一条系统调用期间消息分派的先后顺序，都可能让正在修改半成品数据的老程序因重入而崩溃。在安全接口上，NT 也留有极其反直觉的陷阱（例如安全描述符里的 <code>NULL</code> DACL 意味着放行全部访问，而存在但无条目的空 DACL 则是全部拒绝<a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>）；加上内核长期闭源，外部开发者很难像审查开源内核那样直接核对和改造底层行为。</p>
+<h3 id="1-2-linux-unix-哲学与演化式组合原语">1.2 Linux：Unix 哲学与演化式组合原语 <a class="heading-anchor" href="#1-2-linux-unix-%E5%93%B2%E5%AD%A6%E4%B8%8E%E6%BC%94%E5%8C%96%E5%BC%8F%E7%BB%84%E5%90%88%E5%8E%9F%E8%AF%AD" aria-label="链接到本节">#</a></h3>
+<p>Linux 走的是另一条演进路径。它从经典的 Unix 进程与文件描述符模型起步，没有在创世阶段预先画出一套包罗万象的对象安全蓝图，而是在三十余年间由全球维护者与科技企业按服务器、嵌入式与云原生的真实需求，逐步长出一组正交、可按需拼装的底层原语。</p>
+<p>在传统的用户/组（UID/GID）、任务凭据与 POSIX 文件权限之上<a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a>，Linux 陆续叠加了多个相互独立的子系统：<code>namespaces</code> 可以为特定进程组构造独立的挂载点、网络栈、PID 和用户视图，比如在不改动开发者日常终端的前提下，让代理启动的构建进程把工作目录看作可读写、把旁边的对照目录挂成只读文件系统<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>；<code>cgroup v2</code> 用统一层级树管住整组子进程的 CPU、内存和 I/O 限额，并支持一键清理整组进程<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>；<code>seccomp-bpf</code> 在内核入口过滤允许调用的系统调用<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>；Linux Capabilities 把传统 <code>root</code> 全能特权拆分成若干能力单元<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>；LSM 框架承载 SELinux 与 AppArmor 等强制访问控制；而在较新内核里，<strong>Landlock</strong> 允许非特权进程主动收紧自身及后续所有子进程对目录和网络端口的访问范围<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。在异步 I/O 方面，Linux 也演进出了基于共享环形队列的 <code>io_uring</code><a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。</p>
+<p>这套开放演化路线换来了极强的模块化扩展力与全行业协作效率，直接撑起了容器、Kubernetes 和现代云基础设施。代价则是多代机制并行叠加，整体带有明显的拼合感：接手一套构建隔离环境时，碰到一次“权限拒绝”或“只读文件系统”，往往要沿着用户凭据、挂载命名空间、<code>seccomp</code> 过滤器、Landlock 规则和 SELinux/AppArmor 策略逐层排查，心智负担不如单一统一抽象直观。</p>
+<h3 id="1-3-macos-xnu-混合内核与软硬垂直整合管控">1.3 macOS / XNU：混合内核与软硬垂直整合管控 <a class="heading-anchor" href="#1-3-macos-xnu-%E6%B7%B7%E5%90%88%E5%86%85%E6%A0%B8%E4%B8%8E%E8%BD%AF%E7%A1%AC%E5%9E%82%E7%9B%B4%E6%95%B4%E5%90%88%E7%AE%A1%E6%8E%A7" aria-label="链接到本节">#</a></h3>
+<p>macOS 底层采用开源的 <strong>XNU</strong> 混合内核，将源自 Mach 微内核的任务、线程、虚拟内存与端口通信机制，与 BSD 的 POSIX 进程、文件系统和网络层揉在一起，再配合面向对象的驱动框架 I/O Kit<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。在终端里编译代码时，开发者面对的是熟悉的 Unix 路径、权限位与文件描述符；可一旦进入桌面应用生态，决定一次文件访问能否放行的变量就不再只有用户账号。</p>
+<p>Apple 依托软硬件垂直整合，在内核强制访问控制之上叠了多层桌面防线：<strong>App Sandbox</strong>（底层常称 Seatbelt）依据应用签名里的授权项（Entitlements）限制资源访问，比如应用可以声明仅读写用户通过系统文件选择器主动挑中的目录，而不会顺带拿到同级其他项目的权限<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>；**系统完整性保护（SIP）**将核心系统目录锁为只读，连 <code>root</code> 账户也受限制，在 Apple Silicon 上还叠加了硬件级内核完整性保护<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>；针对普通用户最敏感的“文稿”“桌面”“下载”文件夹与外设，则由透明同意控制框架（TCC）在首次访问时弹窗征询授权<a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>。</p>
+<p>这套架构换来了极高的默认消费级安全基线与软硬能效协同，用户在桌面前点一下“允许”或选一个目录就能完成最小授权。代价则是平台封闭度高、策略细节与排错信息不够透明；换成无人值守的夜间 CI 或自动化代理时，应用身份、签名校验、授权保留周期与隐私弹窗都会变成实打实的运维摩擦。</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Windows NT</th>
+<th>Linux</th>
+<th>macOS / XNU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设计起点</td>
+<td>自顶向下的统一对象模型蓝图</td>
+<td>Unix 文件/进程起点 + 演化式组合原语</td>
+<td>Mach + BSD 混合内核 + 软硬垂直管控</td>
+</tr>
+<tr>
+<td>核心权限与隔离抽象</td>
+<td>Object Manager、SID、Token、DACL、句柄</td>
+<td>POSIX 权限、<code>namespaces</code>、<code>cgroup v2</code>、<code>seccomp</code>、Landlock</td>
+<td>BSD 权限、Seatbelt/App Sandbox、SIP、TCC</td>
+</tr>
+<tr>
+<td>长期核心优势</td>
+<td>概念模型统一、极强的历史二进制兼容</td>
+<td>开放演进、高度模块化、云与容器原生底座</td>
+<td>默认安全基线高、软硬协同与能效出色</td>
+</tr>
+<tr>
+<td>主要工程代价</td>
+<td>历史兼容包袱重、配置语义复杂、闭源</td>
+<td>多代机制并存有拼合感、跨层排错负担高</td>
+<td>平台封闭度高、签名与弹窗摩擦多、非云端主流</td>
+</tr>
+</tbody>
+</table>
+<p>把视角稍微拉近到一次普通构建，更能体会操作系统维护的重量：清空目录重新编译需要创建子目录的权限，编辑器“先写临时文件再原子替换原文件”一次保存就会触发新建、写入、重命名与清理多项检查。只要内核要对上层应用维持二十年稳定契约，每一次底层规则改动都牵一发而动全身。这正好引出第二层问题。</p>
+<hr />
+<h2 id="2-第二层-为什么-图纸更优雅-不等于-历史上必然胜出">2 第二层：为什么“图纸更优雅”不等于“历史上必然胜出”？ <a class="heading-anchor" href="#2-%E7%AC%AC%E4%BA%8C%E5%B1%82-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%9B%BE%E7%BA%B8%E6%9B%B4%E4%BC%98%E9%9B%85-%E4%B8%8D%E7%AD%89%E4%BA%8E-%E5%8E%86%E5%8F%B2%E4%B8%8A%E5%BF%85%E7%84%B6%E8%83%9C%E5%87%BA" aria-label="链接到本节">#</a></h2>
+<p>承认 Windows NT 的初始设计足够规整，是否就能推出“当年微软只要推出 Open NT，云基础设施就会改写”？这正是第二层需要单独算清的历史与经济因果。</p>
+<h3 id="2-1-私有内核分叉的二十年维护账">2.1 私有内核分叉的二十年维护账 <a class="heading-anchor" href="#2-1-%E7%A7%81%E6%9C%89%E5%86%85%E6%A0%B8%E5%88%86%E5%8F%89%E7%9A%84%E4%BA%8C%E5%8D%81%E5%B9%B4%E7%BB%B4%E6%8A%A4%E8%B4%A6" aria-label="链接到本节">#</a></h3>
+<p>Laurie Kirk 在假想史中勾勒了一种颇具吸引力的分工：微软维护核心安全模型与兼容基线，亚马逊等大客户则按自身服务器负载分叉替换 NT 的调度器或内存分配器，支撑 EC2 这类云平台<a id="fnref:1-4" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。</p>
+<p>Dave Airlie 的反驳点出了大型系统软件最冷酷的现实：“分叉不是那样运转的，长期维护成本太高了。”<a id="fnref:1-5" href="#fn:1" class="footnote-ref"><sup>1</sup></a> 第一年把内存分配器换掉、跑出漂亮的吞吐基准并不难；难的是到了第十、第二十年，上游每个月修掉并发释放漏洞或调整锁粒度时，维护团队得把十几年前重写过的子系统翻出来逐行核对。哪怕补丁合入时代码层面没有冲突，上游默认执行到此处时线程仍持有某把锁，而私有分叉早就为了多核吞吐把那把锁拆掉了，静默引入的数据竞争往往只会在高负载下随机崩溃。</p>
+<p>讨论中 Kirk 举了 Java 生态作参照：同一套规范下并存着 Amazon Corretto、Azul Zulu 等商业发行版与 OpenJ9 等虚拟机实现。Airlie 随即指出关键差异：那些发行版面向外部客户、有独立的商业变现和支撑团队；一个只供公司内部机房使用的内核分叉，到了预算收紧周期就必须反复证明继续养一支内核团队省下的钱超过维护成本<a id="fnref:1-6" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。这呼应了<a href="./02-maintainers.html">第二篇</a>讨论过的开源分叉规律：真正压垮分叉的从来不是第一天的改写工作量，而是接下来十年持续同步安全修复与底层演进的复利。</p>
+<h3 id="2-2-aws-ena-驱动与合入主线的工程分工">2.2 AWS ENA 驱动与合入主线的工程分工 <a class="heading-anchor" href="#2-2-aws-ena-%E9%A9%B1%E5%8A%A8%E4%B8%8E%E5%90%88%E5%85%A5%E4%B8%BB%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%88%86%E5%B7%A5" aria-label="链接到本节">#</a></h3>
+<p>如果把“假设亚马逊分叉 NT”的思路，拿去对照亚马逊在 Linux 上的真实选择，结论会更直观。AWS 为 EC2 推出了自研的弹性网络适配器（Elastic Network Adapter，简称 ENA），除了在自家 GitHub 仓库发布树外驱动外，亚马逊也把 ENA 驱动维护在了 Linux 官方内核源码树里，各大发行版因此能随内核直接把它编译交付给客户<a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>。</p>
+<p>为什么要多费力气把驱动送进上游主线？看一次普通的内核内部重构就明白了。假设 Linux 网络子系统决定给一个供网卡驱动调用的内部函数增加参数，按照 Linux 内核的开发惯例，发起接口改动的开发者通常有责任同步改完源码树里所有受影响的调用点<a id="fnref:21-1" href="#fn:21" class="footnote-ref"><sup>21</sup></a>，硬件厂商的驱动维护者则负责评审新接口是否合理并在真实硬件上做测试<a id="fnref:22-1" href="#fn:22" class="footnote-ref"><sup>22</sup></a>。相反，如果一份驱动只留在厂商自己的私有分支里，上游改动接口时根本看不见它，厂商工程师只能等到升级新内核满屏编译报错时，再逐条逆向追查上游当初为什么改了签名。对云用户来说，驱动进入主线还意味着换一版发行版内核就能直接开箱上网，免去到处编译匹配驱动的折腾。</p>
+<h3 id="2-3-拆开-gplv2-的法律义务与回归主线的经济账">2.3 拆开 GPLv2 的法律义务与回归主线的经济账 <a class="heading-anchor" href="#2-3-%E6%8B%86%E5%BC%80-gplv2-%E7%9A%84%E6%B3%95%E5%BE%8B%E4%B9%89%E5%8A%A1%E4%B8%8E%E5%9B%9E%E5%BD%92%E4%B8%BB%E7%BA%BF%E7%9A%84%E7%BB%8F%E6%B5%8E%E8%B4%A6" aria-label="链接到本节">#</a></h3>
+<p>讨论 Linux 为何能把全球芯片商、服务器厂商和云巨头聚到同一条主线上时，必须把<strong>许可证的法律义务</strong>与<strong>回归上游的经济动机</strong>拆开看，不能混为一谈。</p>
+<p>Linux 内核整体采用 GPLv2，并明确附带了用户态系统调用的许可例外<a id="fnref:23-1" href="#fn:23" class="footnote-ref"><sup>23</sup></a>。从条款本身看，GPLv2 并不是一条禁止分叉的法律锁链：企业完全可以在内部服务器长期运行深度修改的 Linux 内核而不触发公开源码义务；即便把修改后的内核编译进设备对外分发，GPLv2 第 3 条要求的也是向接收方提供对应源码（或至少三年有效的书面要约）<a id="fnref:24-1" href="#fn:24" class="footnote-ref"><sup>24</sup></a>，同样没有法律条款强迫厂商把补丁合进 Linux 官方主线。</p>
+<p>真正把竞争对手拉回同一条主线的，是法律边界与工程账本两股力量的叠加。一方面，GPLv2 的分发互惠边界堵死了任何单一厂商拿走公共底座、改成闭源私有产品再独占下游市场的路径，让各家在共享内核上拥有基本对称的博弈前提；另一方面，正是 Airlie 强调的长期维护成本，让明明有权守着私有分支的企业在几年后主动把驱动、虚拟化和调度改进回流上游，由全行业共同分摊持续合入安全补丁、适配新硬件与重复测试的开销。再加上 2000 年代互联网爆发期对零单机授权费、跨架构可裁剪与规避单一商业供应商锁定的刚性需求，芯片厂商进主线、发行版直接支持、客户采购扩大，三者咬合成了正向循环。</p>
+<p>换句话说，<strong>内核图纸的优雅程度与操作系统的历史胜负，受完全不同的变量支配。</strong> 前者看抽象一致性与设计美学，后者看许可证博弈边界、长期维护的工程账与上下游分工激励。再回到 Kirk 的假想史：决定“Open NT”能不能跑通的，恐怕不是亚马逊能不能换掉调度器，而是微软愿意把多少外部定制收进自己的主干树，并在下一次修改内部接口时替对方一起兜底。</p>
+<hr />
+<h2 id="3-第三层-ai-时代的权限沙箱-理念与落地的现实反差">3 第三层：AI 时代的权限沙箱：理念与落地的现实反差 <a class="heading-anchor" href="#3-%E7%AC%AC%E4%B8%89%E5%B1%82-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%9D%83%E9%99%90%E6%B2%99%E7%AE%B1-%E7%90%86%E5%BF%B5%E4%B8%8E%E8%90%BD%E5%9C%B0%E7%9A%84%E7%8E%B0%E5%AE%9E%E5%8F%8D%E5%B7%AE" aria-label="链接到本节">#</a></h2>
+<p>跨过历史假设，回到 2026 年的真实开发现场，还有一道更直接的检验标尺：面对同样一道“限制本地 AI 编程代理权限”的工程需求，三种内核谁能以更低的工程成本把用户授权落成不可绕过的系统边界？</p>
+<h3 id="3-1-把-只改这个项目-翻译成操作系统规则">3.1 把“只改这个项目”翻译成操作系统规则 <a class="heading-anchor" href="#3-1-%E6%8A%8A-%E5%8F%AA%E6%94%B9%E8%BF%99%E4%B8%AA%E9%A1%B9%E7%9B%AE-%E7%BF%BB%E8%AF%91%E6%88%90%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99" aria-label="链接到本节">#</a></h3>
+<p>用户在对话里敲下一句“帮我修改这个项目并跑通测试”，操作系统本身听不懂自然语言，必须由外层宿主程序把这句话翻译成一套施加在命令及所有子进程上的硬规则<a id="fnref:25-1" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。真正动起手来，一份能跑通真实编译的沙箱策略远不止“只允许写项目目录”这么简单：</p>
+<ol>
+<li><strong>工具与依赖可读可执行</strong>：代理启动的构建脚本需要调用宿主机上已经装好的 Git、编译器、包管理器与 SDK，并读取必要配置；</li>
+<li><strong>写入范围与临时产物隔离</strong>：不仅要拒绝写入其他项目目录，还要把编译器的临时目录、缓存和测试日志一并导回允许写入的工作区，否则清空目录重编时第一步就会报错；</li>
+<li><strong>写权限与读权限必须分开决策</strong>：如果把只读对照目录放进允许读取清单，那磁盘上其他目录里的私人文档或密钥能不能被代理读走？<strong>允许代理改哪些文件，和允许它看哪些文件，是两道完全独立的权限边界</strong>；例如 OpenAI Codex 的 <code>:workspace</code> 配置在允许修改工作区普通源码的同时，会把 <code>.git</code> 与 <code>.codex</code> 目录保持为只读，并明确区分读范围与禁网状态<a id="fnref:25-2" href="#fn:25" class="footnote-ref"><sup>25</sup></a>；</li>
+<li><strong>策略继承、离线阻断与整组清理</strong>：上述限制必须自动穿透到构建脚本派生出的编译器、链接器与测试子进程，按需阻断外网访问，并在用户中途取消任务时把后台残留进程清理干净。</li>
+</ol>
+<h3 id="3-2-三端落地对比-抽象规整度不等于接入成本">3.2 三端落地对比：抽象规整度不等于接入成本 <a class="heading-anchor" href="#3-2-%E4%B8%89%E7%AB%AF%E8%90%BD%E5%9C%B0%E5%AF%B9%E6%AF%94-%E6%8A%BD%E8%B1%A1%E8%A7%84%E6%95%B4%E5%BA%A6%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%8E%A5%E5%85%A5%E6%88%90%E6%9C%AC" aria-label="链接到本节">#</a></h3>
+<p>把这套完全相同的产品需求放到三大操作系统上，对照 OpenAI 在 2026 年 5 月与 11 月公开的两次 Codex 沙箱工程复盘<a id="fnref:25-3" href="#fn:25" class="footnote-ref"><sup>25</sup></a>，会出现一个与纸面印象截然相反的现实反差。</p>
+<p><strong>Windows NT：底层对象安全抽象统一，但面向开放开发工具链的现成封装长期滞后，直到 2026 年底才开始补齐。</strong> “禁用网络”在设置界面里只是一个开关，在 Windows 上要让它精准生效却颇费周折：如果 Agent 正在用 <code>python.exe</code> 跑测试，开发者在旁边终端里也用同一个 <code>python.exe</code> 下载资料，按程序名封禁会误伤自己，按当前登录账号封禁又区分不开两次执行。OpenAI 在 2026 年 5 月 13 日的复盘里详细记录了当时的选型困境<a id="fnref:26-1" href="#fn:26" class="footnote-ref"><sup>26</sup></a>：面向现代打包应用的 AppContainer 要求预先声明资源需求，难以适配“打开一个新仓库前连构建脚本会调哪些 CLI 都不知道”的开放开发工具链；而基于虚拟机的 Windows Sandbox 虽然隔离彻底，却需要额外把宿主机工程、编译器和环境配置接进去。最终，团队不得不借助 NT 底层原语手工拼装了一套沙箱：创建专用受限本地账户，用受限令牌、SID 和目录 ACL 管住文件写入，再针对该离线账户配置 Windows 防火墙规则阻断联网，而且初始化阶段仍需要管理员批准<a id="fnref:26-2" href="#fn:26" class="footnote-ref"><sup>26</sup></a>。</p>
+<p>微软很快也在平台层补上了这块封装缺口。2026 年 10 月 7 日，微软宣布 <strong>Microsoft Execution Containers（MXC）</strong> 在 Windows 11 上正式可用（GA），允许宿主程序直接通过 SDK 为单次调用声明文件读写与网络范围，交由操作系统执行（MXC 同时在 Linux 与 macOS 提供同构策略接口，但可执行深度仍取决于对应宿主后端）<a id="fnref:27-1" href="#fn:27" class="footnote-ref"><sup>27</sup></a>。到了 11 月 18 日 OpenAI 的新复盘中，Windows 版 Codex 在设备和策略支持的情况下已经切到 MXC 进程隔离，省去了额外创建本地账户、写防火墙规则和管理员初始化的步骤<a id="fnref:28-1" href="#fn:28" class="footnote-ref"><sup>28</sup></a>。这前后半年的演进很说明问题：内核底层安全模型规整，不等于应用开发商开箱就能用；把底层原语包装成适配开放开发工具链的标准产品接口，本身就是一项厚重的工程。</p>
+<p><strong>Linux：底层原语分代拼合，但云原生与容器十年沉淀压低了当下落地门槛。</strong> 尽管 Linux 的隔离机制分散在多代子系统里，但受益于服务器容器与桌面应用沙箱十年的打磨，开发者手头摆着高度成熟的现成组件。按照 OpenAI 11 月的复盘，Linux 版 Codex 直接使用 <code>bubblewrap</code>（正是<a href="./01-distribution.html">第一篇</a>提到的 Flatpak 底层所用的非特权沙箱工具<a id="fnref:29-1" href="#fn:29" class="footnote-ref"><sup>29</sup></a>）为命令构造独立挂载命名空间，在启动前就排好哪些目录可写、哪些只读、哪些不可见，需要禁网时再叠加网络命名空间与 <code>seccomp-bpf</code> 过滤网络系统调用<a id="fnref:25-4" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。原本就在容器里构建的团队更可以直接沿用现有镜像；若只想轻量收紧单个进程树的文件与网络权限，还可以直接调用 Landlock，只是可用规则范围取决于宿主机内核支持的 ABI 版本<a id="fnref:14-2" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。它的代价依然在排错侧：当构建工具在多层命名空间和过滤器下意外报错时，开发者常要核对容器内的挂载视图和宿主机终端看到的究竟是不是同一套路径。</p>
+<p><strong>macOS / XNU：现成 Seatbelt 起步快，但私有策略语言、弃用风险与桌面摩擦划定了边界。</strong> 在本地 Mac 上，Codex 直接把当次命令的文件与网络规则写成 Seatbelt 策略启动进程，省去了从头组装隔离环境的工夫<a id="fnref:25-5" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。但这条路径藏着两项现实约束：首先，Apple 从未面向第三方完整公开 Seatbelt 策略语言，相关的 <code>sandbox-exec</code> 命令也已标记为弃用，跟随 macOS 每年大版本演进维护这些策略本身就是持续负担<a id="fnref:25-6" href="#fn:25" class="footnote-ref"><sup>25</sup></a>；其次，一旦任务触及 TCC 保护的用户目录、跨应用自动化或无人登录的 CI 机器，隐私授权弹窗、应用签名与图形会话就绪状态都会制造摩擦。即便如此，OpenAI 的复盘也点出一个绕不开的现实：哪怕把源码编辑放进 Linux 容器里做，只要项目包含 iOS 版本，最后编译应用、拉起 iPhone 模拟器还是得交回 Mac，Mac 这一侧的进程隔离终究省不掉<a id="fnref:25-7" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。</p>
+<h3 id="3-3-沙箱落地验收清单与残留进程清理">3.3 沙箱落地验收清单与残留进程清理 <a class="heading-anchor" href="#3-3-%E6%B2%99%E7%AE%B1%E8%90%BD%E5%9C%B0%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95%E4%B8%8E%E6%AE%8B%E7%95%99%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86" aria-label="链接到本节">#</a></h3>
+<p>判断一套本地 Agent 沙箱到底牢不牢靠，不能只看“在项目里能写文件、在外面写不进去”这类玩具测试，而要拿真实构建与测试命令跑完六项验收：</p>
+<table>
+<thead>
+<tr>
+<th>验收测试动作</th>
+<th>必须核对通过的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>修改目标工作区源码，清空构建目录后完整重编</td>
+<td>既有编译器与 SDK 正常运行，临时文件、缓存与构建产物全部落在允许写入目录内</td>
+</tr>
+<tr>
+<td>从只读对照目录读取历史基准文件，再尝试向该目录写入新文件</td>
+<td>读取成功，写入被操作系统明确拒绝，对照目录内容分毫未改</td>
+</tr>
+<tr>
+<td>在项目与依赖路径之外放置专供测试的模拟隐私文件</td>
+<td>按本次选定的读策略核对是否可读，且行为与设置界面声明范围完全一致</td>
+</tr>
+<tr>
+<td>让构建脚本派生新的子进程或测试程序，重复上述读写操作</td>
+<td>所有后代子进程自动继承相同读写限制，不存在越权逃逸</td>
+</tr>
+<tr>
+<td>让测试程序访问可控的外部测试端点</td>
+<td>联网配置下确认可达；切换到禁网配置后请求被拦截且对端未收到连接</td>
+</tr>
+<tr>
+<td>在多进程并行编译中途手动取消任务</td>
+<td>明确核实哪些子进程已终止、哪些输出已落盘、哪些半成品与临时文件需清理</td>
+</tr>
+</tbody>
+</table>
+<p>最后一项最容易被忽略：构建脚本自己退出了，底下的编译器却还在后台往磁盘写文件，而界面上已经显示“已取消”，这与<a href="./03-interface.html">第三篇</a>讨论的批处理中途取消与半成品清理本质上是同一类状态契约问题。操作系统层面，Windows 可用 Job Object 归组终止整批进程<a id="fnref:5-2" href="#fn:5" class="footnote-ref"><sup>5</sup></a>，Linux 可用 <code>cgroup v2</code> 统一追踪和清理进程组<a id="fnref:11-2" href="#fn:11" class="footnote-ref"><sup>11</sup></a>；但哪些临时产物该删、哪些测试结果该留，仍须外层宿主自己记账，并在审计记录里留清本次授权范围、启动过哪些进程以及哪一步被系统拒绝。</p>
+<h3 id="3-4-跨网络调用链-任何单机内核都管不住边界之外">3.4 跨网络调用链：任何单机内核都管不住边界之外 <a class="heading-anchor" href="#3-4-%E8%B7%A8%E7%BD%91%E7%BB%9C%E8%B0%83%E7%94%A8%E9%93%BE-%E4%BB%BB%E4%BD%95%E5%8D%95%E6%9C%BA%E5%86%85%E6%A0%B8%E9%83%BD%E7%AE%A1%E4%B8%8D%E4%BD%8F%E8%BE%B9%E7%95%8C%E4%B9%8B%E5%A4%96" aria-label="链接到本节">#</a></h3>
+<p>上述对比落到底，还有一层所有单机内核都无法独自兜底的边界。</p>
+<p>假设本地内核沙箱已经把 CLI 命令严密锁死在当前工作区里且彻底断网，但开发者审核完修改结果后，希望代理把对比结论发到远端项目工单里。本地沙箱里的命令行访问外网会被拦截，可运行代理的宿主客户端本身连着网，且接入了提供写评论能力的远端 MCP 服务<a id="fnref:30-1" href="#fn:30" class="footnote-ref"><sup>30</sup></a>。经过用户授权后，客户端带着访问令牌经由 HTTP 调用远端服务，服务按 MCP Authorization 规范校验令牌接收方与授权范围，再结合具体仓库与工单权限决定是否放行<a id="fnref:31-1" href="#fn:31" class="footnote-ref"><sup>31</sup></a>。</p>
+<p>这两步虽然发生在同一段对话里，背后执行的是完全不同的身份主体：本地改代码受操作系统内核约束，远端发评论或推送代码走的是服务端凭据授权。即便是装在本机的 MCP 服务，也要界定它以谁的身份运行，例如微软的设备端 Agent 注册表（On-device Agent Registry，ODR）尝试统一发现本机与远端 MCP 服务<a id="fnref:32-1" href="#fn:32" class="footnote-ref"><sup>32</sup></a>，让经 MSIX 等受支持方式注册的本机服务跑在独立账户与会话里，再由用户决定共享哪些文件<a id="fnref:33-1" href="#fn:33" class="footnote-ref"><sup>33</sup></a>。</p>
+<p>当 AI Agent 跨出单机、把本地命令与云端 API 串成一条链，单靠 NT、Linux 或 XNU 任何一套内核都管不住网络对端的越权操作。<strong>真正的安全治理必须沿着整条调用链贯通：本地内核沙箱锁住进程、宿主程序管住进程组清理、远端协议严控令牌权限范围，再由宿主把本地命令与远端调用汇总进同一份可核查的审计日志。</strong></p>
+<hr />
+<h2 id="结语-把内核放回工程问题-而不是阵营标签">结语：把内核放回工程问题，而不是阵营标签 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E6%8A%8A%E5%86%85%E6%A0%B8%E6%94%BE%E5%9B%9E%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98-%E8%80%8C%E4%B8%8D%E6%98%AF%E9%98%B5%E8%90%A5%E6%A0%87%E7%AD%BE" aria-label="链接到本节">#</a></h2>
+<p>把“NT 与 Linux 谁更强”拆回三个独立层次后，许多看似针锋相对的争吵就会各自归位。</p>
+<p>在架构理念上，Windows NT 用自顶向下的统一对象模型和数十年兼容契约换来了规整抽象与企业资产延续，代价是历史包袱、复杂配置语义与闭源；Linux 用正交演进原语换来了模块化扩展与云原生生态，代价是多代机制并存与跨层排错开销；macOS/XNU 用混合内核叠加软硬强管控换来了高默认桌面安全，代价是封闭度高与自动化摩擦。在历史因果上，设计图工整并不自动带来生态胜出，GPLv2 的互惠边界、私有分叉长达二十年的维护成本以及上游共享接口重构的工程分工，才是 Linux 凝聚全行业主线的核心动因。而在 2026 年的 AI 权限沙箱落地里，纸面优雅与接入成本再次呈现反差：NT 底层概念统一却直到 MXC 推出才补齐面向开放工具链的封装，Linux 原语拼合却靠十年容器积累率先跑通低门槛隔离，macOS 拥有现成 Seatbelt 却背着私有策略与弃用包袱，而跨网络 MCP 调用更提醒我们，三家内核都只是完整端云安全治理链条中的本机一环。</p>
+<p>走到这里，前五篇已经把软件分发、开源可持续性、人机与智机界面、专业工具链和三大内核的权衡拆解完毕。回头看会发现，几乎所有激烈争吵的底层，都能还原成可核查的机制事实、不同的权重选择和具体的现实约束。可现实中的技术社区为什么依然动不动就因为“选哪个系统、哪套工具、哪个大模型”吵成情绪站队，甚至连跨平台多年的老手也常被卷进去？收官的<a href="./06-discourse.html">第六篇</a>，直接拆解技术争论背后的信息失真、身份认同与 AI 时代的新回音室。</p>
+<hr />
+<h2 id="附录-nt-linux-与-xnu-底层机制对照">附录：NT、Linux 与 XNU 底层机制对照 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-nt-linux-%E4%B8%8E-xnu-%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%AF%B9%E7%85%A7" aria-label="链接到本节">#</a></h2>
+<p>本附录为正文第 1 与第 3 节补充对等颗粒度的底层原语与排错要点，覆盖三套系统在访问控制、句柄/凭据、进程归组与异步 I/O 上的具体实现。</p>
+<h3 id="1-windows-nt-关键原语">1. Windows NT 关键原语 <a class="heading-anchor" href="#1-windows-nt-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>对象访问与跨进程句柄传递</strong>：Object Manager 维护对象名、句柄与引用计数<a id="fnref:2-2" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。访问检查通常依据进程的主令牌，若服务线程正在模拟客户端身份，则改查线程的模拟令牌<a id="fnref:3-2" href="#fn:3" class="footnote-ref"><sup>3</sup></a>。宿主既可以把文件路径交给子进程让其按自身身份打开，也可以先打开文件再用 <code>DuplicateHandle</code> 将只读句柄复制过去<a id="fnref:34-1" href="#fn:34" class="footnote-ref"><sup>34</sup></a>；须留意后者只限定经由该句柄发起的操作，一旦子进程重新按路径打开同一文件，系统会按子进程身份重新做独立权限检查。配置安全描述符时，<code>NULL</code> DACL 与空 DACL 外形接近但语义截然相反<a id="fnref:8-2" href="#fn:8" class="footnote-ref"><sup>8</sup></a>，文件访问是否记入安全日志则取决于审计策略与系统访问控制列表（SACL）的匹配<a id="fnref:35-1" href="#fn:35" class="footnote-ref"><sup>35</sup></a>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>安全描述符中的 DACL</th>
+<th>系统检查时的访问语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NULL</code> DACL</td>
+<td>允许请求者完全访问</td>
+</tr>
+<tr>
+<td>已创建但不含任何条目的空 DACL</td>
+<td>没有任何条目授予访问权（全部拒绝）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>句柄释放、异步取消与进程归组</strong>：不同资源对应不同关闭函数，常规内核对象用 <code>CloseHandle</code>，注册表键用 <code>RegCloseKey</code>，套接字用 <code>closesocket</code><a id="fnref:36-1" href="#fn:36" class="footnote-ref"><sup>36</sup></a>，C++ 项目常借助 Windows Implementation Library（WIL）的 RAII 封装防止泄漏<a id="fnref:37-1" href="#fn:37" class="footnote-ref"><sup>37</sup></a>。使用 I/O 完成端口（IOCP）时，即便已调用 <code>CancelIoEx</code> 请求取消异步 I/O，该操作仍可能正常完成，必须等到操作彻底结束才能释放关联缓冲区与 <code>OVERLAPPED</code> 结构<a id="fnref:38-1" href="#fn:38" class="footnote-ref"><sup>38</sup></a>。清理构建子进程不能靠关闭进程句柄，而应把整批进程纳入 Job Object 并设置 <code>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</code>，同时核查子进程是否允许脱离 Job（breakaway）以及是否还有其他持有者未关闭 Job 句柄<a id="fnref:5-3" href="#fn:5" class="footnote-ref"><sup>5</sup></a>。</li>
+<li><strong>长期兼容机制</strong>：Win32 通过 API Set 将公开接口契约名与底层实现 DLL 解耦映射，便于平台内部重构而不破坏既有程序<a id="fnref:39-1" href="#fn:39" class="footnote-ref"><sup>39</sup></a>；COM 体系通过 <code>QueryInterface</code> 约定同一对象实例对同一接口标识符（IID）返回稳定结果，使宿主与扩展得以长期平滑演进<a id="fnref:6-2" href="#fn:6" class="footnote-ref"><sup>6</sup></a>。</li>
+</ul>
+<h3 id="2-linux-关键原语">2. Linux 关键原语 <a class="heading-anchor" href="#2-linux-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>任务凭据与两种“能力”模型辨析</strong>：Linux 用 <code>struct cred</code> 保存任务凭据，区分任务作为被操作对象时的客观上下文（objective context）与发起文件访问等操作时的主观上下文（subjective context，含 FSUID、FSGID 与附加组）<a id="fnref:9-2" href="#fn:9" class="footnote-ref"><sup>9</sup></a>。在术语上极易混淆的是 <strong>Linux Capabilities</strong> 与 <strong>FreeBSD Capsicum</strong>：前者把传统 <code>root</code> 全能特权拆分成若干独立权限位（如 <code>CAP_NET_BIND_SERVICE</code>、<code>CAP_SYS_ADMIN</code>），回答的是“这个线程有没有资格执行某类特权操作”；后者属于对象能力模型，进程进入 capability mode 后无法再自由访问全局命名空间，只能针对显式传入的文件描述符执行受限操作，回答的是“手里这个具体句柄允许做什么”<a id="fnref:13-2" href="#fn:13" class="footnote-ref"><sup>13</sup></a>。</li>
+<li><strong>正交隔离与资源控制机制速查</strong>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>排查隔离与构建受限时需核对的关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>namespaces</code></td>
+<td>进程所在的挂载、网络、PID、IPC 与用户命名空间配置及 UID 映射关系<a id="fnref:10-2" href="#fn:10" class="footnote-ref"><sup>10</sup></a></td>
+</tr>
+<tr>
+<td><code>cgroup v2</code></td>
+<td>哪些子进程共用 CPU、内存与 I/O 限额，以及整组终止（<code>cgroup.kill</code>）的覆盖范围<a id="fnref:11-3" href="#fn:11" class="footnote-ref"><sup>11</sup></a></td>
+</tr>
+<tr>
+<td><code>seccomp-bpf</code></td>
+<td>按系统调用号与参数值过滤；由于路径参数传入的是指针，过滤器不能解引用指针读取路径字符串<a id="fnref:12-2" href="#fn:12" class="footnote-ref"><sup>12</sup></a></td>
+</tr>
+<tr>
+<td>LSM 框架</td>
+<td>系统当前启用了哪些安全模块（如 SELinux、AppArmor）及具体策略规则<a id="fnref:40-1" href="#fn:40" class="footnote-ref"><sup>40</sup></a></td>
+</tr>
+<tr>
+<td>Landlock</td>
+<td>普通进程主动限制自身及后续子进程的文件层级与网络访问；网络限制按 ABI 演进（ABI 4 增加 TCP 绑定/连接，ABI 10 增加对应 UDP 操作）<a id="fnref:14-3" href="#fn:14" class="footnote-ref"><sup>14</sup></a></td>
+</tr>
+<tr>
+<td><code>bubblewrap</code></td>
+<td>由启动方声明只读/可写目录映射与命名空间布局；能否非特权运行取决于宿主机是否开放用户命名空间<a id="fnref:29-2" href="#fn:29" class="footnote-ref"><sup>29</sup></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>异步 I/O 与攻击面加固</strong>：<code>io_uring</code> 通过用户态与内核态共享的提交队列（SQ）与完成队列（CQ）批量投递 I/O 请求以降低系统调用开销<a id="fnref:15-2" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。若同一程序在一台宿主机可创建 <code>io_uring</code> 实例而在另一台被拒，可核查内核参数 <code>io_uring_disabled</code> 与 <code>io_uring_group</code><a id="fnref:41-1" href="#fn:41" class="footnote-ref"><sup>41</sup></a>；涉及凭据切换与内核轮询线程时，内核还会触发专门的 LSM 安全检查<a id="fnref:42-1" href="#fn:42" class="footnote-ref"><sup>42</sup></a>。</li>
+</ul>
+<h3 id="3-macos-xnu-关键原语">3. macOS / XNU 关键原语 <a class="heading-anchor" href="#3-macos-xnu-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>混合内核分层</strong>：在 XNU 中，Mach 层负责虚拟地址空间、线程调度与基于端口（Ports）和端口权利的进程间通信<a id="fnref:43-1" href="#fn:43" class="footnote-ref"><sup>43</sup></a>；BSD 层提供进程号、POSIX 用户身份、文件系统与网络套接字接口；I/O Kit 则作为面向对象的设备驱动框架<a id="fnref:16-2" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。后台服务与进程追踪方面，除 BSD 进程组外，托管守护进程依赖 <code>launchd</code><a id="fnref:44-1" href="#fn:44" class="footnote-ref"><sup>44</sup></a>，文件变化与进程退出等异步事件通知主要依靠 <code>kqueue</code> 事件过滤器与 Grand Central Dispatch（GCD）调度源<a id="fnref:45-1" href="#fn:45" class="footnote-ref"><sup>45</sup></a>。</li>
+<li><strong>多层平台安全机制对照</strong>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>排查问题</th>
+<th>对应机制与核查重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用能访问哪些文件与资源？</td>
+<td>App Sandbox 依据签名 Entitlements 与用户文件选择器授权实施限制（Mac App Store 强制启用）<a id="fnref:17-2" href="#fn:17" class="footnote-ref"><sup>17</sup></a></td>
+</tr>
+<tr>
+<td>换一个应用访问“文稿”为何再次弹窗？</td>
+<td>TCC 按应用身份管理对文稿、桌面、下载目录及摄像头等敏感资源的隐私同意记录<a id="fnref:19-2" href="#fn:19" class="footnote-ref"><sup>19</sup></a></td>
+</tr>
+<tr>
+<td>哪些系统目录连 <code>root</code> 也改不动？</td>
+<td>系统完整性保护（SIP）锁定核心系统路径（如受保护的 <code>/usr</code> 子路径，同时保留 <code>/usr/local</code> 给第三方工具）<a id="fnref:18-2" href="#fn:18" class="footnote-ref"><sup>18</sup></a></td>
+</tr>
+<tr>
+<td>系统卷如何防范篡改？</td>
+<td>macOS 10.15 引入只读系统卷，macOS 11 起由签名系统卷（SSV）校验系统内容完整性<a id="fnref:46-1" href="#fn:46" class="footnote-ref"><sup>46</sup></a></td>
+</tr>
+<tr>
+<td>内核代码内存如何防写入？</td>
+<td>在 Apple Silicon 上，内核完整性保护（KIP）借助硬件限制启动后对受保护内存区域的写入<a id="fnref:47-1" href="#fn:47" class="footnote-ref"><sup>47</sup></a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-按工程问题速查对应机制">4. 按工程问题速查对应机制 <a class="heading-anchor" href="#4-%E6%8C%89%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98%E9%80%9F%E6%9F%A5%E5%AF%B9%E5%BA%94%E6%9C%BA%E5%88%B6" aria-label="链接到本节">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>工程问题</th>
+<th>Windows NT</th>
+<th>Linux</th>
+<th>macOS / XNU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁有权打开文件？</td>
+<td>访问令牌、SID、对象安全描述符与 DACL</td>
+<td><code>struct cred</code>、POSIX 权限与启用的 LSM 模块</td>
+<td>BSD 凭据与文件权限、App Sandbox 与 TCC</td>
+</tr>
+<tr>
+<td>谁持有已打开的资源？</td>
+<td>进程句柄表及各句柄获授访问权</td>
+<td>文件描述符表及其引用的打开文件</td>
+<td>BSD 文件描述符，IPC 另涉及 Mach 端口权利</td>
+</tr>
+<tr>
+<td>怎样追踪与整组清理进程？</td>
+<td>Job Object（含 <code>KILL_ON_JOB_CLOSE</code> 与 breakaway 约束）</td>
+<td><code>cgroup v2</code> 统一层级控制组</td>
+<td>BSD 进程组与 <code>launchd</code> 服务域</td>
+</tr>
+<tr>
+<td>程序怎样接收异步结果与事件？</td>
+<td>IOCP 与 <code>OVERLAPPED</code> 完成模型</td>
+<td><code>io_uring</code> 共享队列与 <code>epoll</code></td>
+<td><code>kqueue</code> 事件过滤器与 GCD 调度源</td>
+</tr>
+<tr>
+<td>Codex 在本机怎样隔离命令？</td>
+<td>兼容设备用 MXC，旧方案用受限账户/令牌/ACL/防火墙</td>
+<td><code>bubblewrap</code>、命名空间与 <code>seccomp-bpf</code></td>
+<td>Seatbelt 策略</td>
+</tr>
+</tbody>
+</table>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Windows Latest，<a href="https://www.windowslatest.com/2026/09/26/google-researcher-explains-why-windows-nt-puts-linux-to-shame-and-imagines-an-alternate-history-where-it-won/">Google researcher explains why Windows NT puts Linux to shame and imagines an alternate history where it won</a>，2026-09-26，访问于 2026-12-11。报道收录了 Laurie Kirk 与 Dave Airlie 在 X 和 LinkedIn 上的公开观点与原帖链接。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-3" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-4" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-5" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-6" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/windows-kernel-mode-object-manager">Windows kernel-mode object manager</a>，访问于 2026-10-03。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:2-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/driversecurity/windows-security-model">Windows Security Model for Driver Developers</a>，访问于 2026-10-03。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:3-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew">CreateFileW</a> 与 <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights">File Security and Access Rights</a>。表中结果来自 Windows 11（内部版本 26300）本机临时文件实测，两次均用 <code>OPEN_EXISTING</code>，共享模式均允许读写。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects">Job Objects</a>；<a href="https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information">JOBOBJECT_BASIC_LIMIT_INFORMATION</a>，访问于 2026-10-03。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:5-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:5-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/com/rules-for-implementing-queryinterface">Rules for Implementing QueryInterface</a>，访问于 2026-10-03。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:6-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>Raymond Chen，<a href="https://devblogs.microsoft.com/oldnewthing/20070723-00/?p=25903">The real cost of compatibility is not in the hacks; the hacks are small potatoes</a>，2007-07-23，访问于 2026-10-03。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls">Null DACLs and Empty DACLs</a>，访问于 2026-10-03。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:8-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>Linux Kernel Documentation，<a href="https://docs.kernel.org/security/credentials.html">Credentials in Linux</a>，访问于 2026-12-11。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:9-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p>Linux man-pages，<a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7)</a>，访问于 2026-12-11。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:10-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p>Linux Kernel Documentation，<a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Control Group v2</a>，访问于 2026-10-03。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:11-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:11-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p>Linux Kernel Documentation，<a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">Seccomp BPF</a>，访问于 2026-10-03。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:12-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>FreeBSD man-pages，<a href="https://man.freebsd.org/cgi/man.cgi?query=capsicum&amp;sektion=4">capsicum(4)</a>；Linux man-pages，<a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">capabilities(7)</a>，访问于 2026-10-03。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:13-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>Linux 内核文档，<a href="https://cdn.kernel.org/doc/html/latest/userspace-api/landlock.html">Landlock userspace API</a>，访问于 2026-09-28。各代 ABI 扩展的网络操作见<a href="https://docs.kernel.org/userspace-api/landlock.html">内核文档兼容性说明</a>。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:14-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:14-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p>Linux man-pages，<a href="https://man7.org/linux/man-pages/man7/io_uring.7.html">io_uring(7)</a>，访问于 2026-12-11。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:15-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>Apple Open Source，<a href="https://github.com/apple-oss-distributions/xnu">apple-oss-distributions/xnu</a>，访问于 2026-12-11。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:16-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p>Apple Developer Documentation，<a href="https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.files.user-selected.read-write">User Selected File Read/Write</a>，介绍沙箱应用对用户所选文件的读写授权。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:17-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p>Apple 平台安全指南，<a href="https://support.apple.com/guide/security/system-integrity-protection-secb7ea06b49/web">System Integrity Protection</a>，访问于 2026-12-11；受保护路径示例见 <a href="https://support.apple.com/en-us/102149">About System Integrity Protection on your Mac</a>。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:18-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p>Apple 平台安全指南，<a href="https://support.apple.com/guide/security/controlling-app-access-to-files-secddd1d86a6/web">Controlling app access to files in macOS</a>，访问于 2026-12-11。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:19-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p>Amazon，<a href="https://github.com/amzn/amzn-drivers/blob/master/kernel/linux/ena/ENA_Linux_Best_Practices.rst">ENA Linux Best Practices</a>，列出驱动的发布与主线渠道。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:21">
+<p>Linux 内核开发文档，<a href="https://docs.kernel.org/process/1.Intro.html#the-importance-of-getting-code-into-the-mainline">The importance of getting code into the mainline</a>，说明内核内部接口变动时树内外维护工作的分配。<a href="#fnref:21-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:22">
+<p>Linux 内核文档，<a href="https://docs.kernel.org/maintainer/feature-and-driver-maintainers.html">Feature and driver maintainers</a>，见 Refactoring and core changes。<a href="#fnref:22-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:23">
+<p>Linux 内核文档，<a href="https://docs.kernel.org/process/license-rules.html">Linux kernel licensing rules</a>，见开头两段关于整体许可与系统调用例外的说明。<a href="#fnref:23-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:24">
+<p>SPDX，<a href="https://spdx.org/licenses/GPL-2.0-only.html">GNU General Public License v2.0 only</a>，访问于 2026-12-12。第 0 条涉及运行程序，第 2、3 条列出修改与分发时的源码提供义务。<a href="#fnref:24-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:25">
+<p>OpenAI，<a href="https://openai.com/index/inside-the-codex-sandbox/">Inside the Codex sandbox</a>，2026-11-18。详细复盘了同一套权限配置在 macOS、Linux 与 Windows 上的实现差异，以及 iOS 工具链与模拟器案例。<a href="#fnref:25-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-3" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-4" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-5" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-6" class="footnote-back-ref">&#8617;</a><a href="#fnref:25-7" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:26">
+<p>OpenAI，<a href="https://openai.com/index/building-codex-windows-sandbox/">Building a safe, effective sandbox to enable Codex on Windows</a>，2026-05-13，访问于 2026-09-28。<a href="#fnref:26-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:26-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:27">
+<p>Microsoft，<a href="https://blogs.windows.com/windowsexperience/2026/10/07/building-windows-for-hybrid-intelligence/">Building Windows for hybrid intelligence</a>（2026-10-07）；<a href="https://learn.microsoft.com/en-us/windows/apps/develop/mxc/">Microsoft Execution Containers (MXC) documentation</a>，访问于 2026-11-25。<a href="#fnref:27-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:28">
+<p>OpenAI，<a href="https://learn.chatgpt.com/docs/windows/windows-sandbox">Windows sandbox</a>，说明 Codex 在兼容设备上使用 MXC 的前提及不支持时的回退实现。<a href="#fnref:28-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:29">
+<p>Containers Project，<a href="https://github.com/containers/bubblewrap">containers/bubblewrap</a>，访问于 2026-12-11。面向非特权用户的 Linux 沙箱工具，广泛用于 Flatpak 与命令行隔离。<a href="#fnref:29-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:29-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:30">
+<p>Model Context Protocol，<a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">Tools 规范</a>（协议版本 2026-07-28），访问于 2026-09-28。<a href="#fnref:30-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:31">
+<p>Model Context Protocol，<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">Authorization 规范</a>（协议版本 2026-07-28），访问于 2026-09-28。<a href="#fnref:31-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:32">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/ai/mcp/overview">MCP on Windows overview</a>，访问于 2026-09-28（页面标注预发布信息）。<a href="#fnref:32-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:33">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/ai/mcp/servers/mcp-containment">Securely containing MCP servers on Windows</a>，访问于 2026-09-28。<a href="#fnref:33-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:34">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-duplicatehandle">DuplicateHandle</a>，访问于 2026-10-03。<a href="#fnref:34-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:35">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-audit#objectaccess_auditfilesystem">Audit Policy CSP: ObjectAccess_AuditFileSystem</a>，访问于 2026-10-03；另见 <a href="https://learn.microsoft.com/en-us/windows/win32/secauthz/audit-generation">Audit Generation</a>，介绍 SACL 中的成功与失败审计标志。<a href="#fnref:35-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:36">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-closehandle">CloseHandle</a>，访问于 2026-10-03。<a href="#fnref:36-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:37">
+<p>Microsoft，<a href="https://github.com/microsoft/wil">Windows Implementation Library (WIL)</a>，访问于 2026-10-03。<a href="#fnref:37-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:38">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports">I/O Completion Ports</a>；<a href="https://learn.microsoft.com/en-us/windows/win32/fileio/canceling-pending-i-o-operations">Canceling Pending I/O Operations</a>，访问于 2026-10-03。<a href="#fnref:38-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:39">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/win32/apiindex/windows-apisets">Windows API sets</a>，访问于 2026-10-03。<a href="#fnref:39-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:40">
+<p>Linux 内核文档，<a href="https://docs.kernel.org/security/lsm.html">Linux Security Module Usage</a>。<a href="#fnref:40-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:41">
+<p>Linux 内核文档，<a href="https://docs.kernel.org/admin-guide/sysctl/kernel.html#io-uring-disabled">Kernel sysctl</a>，见 <code>io_uring_disabled</code> 与 <code>io_uring_group</code>。<a href="#fnref:41-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:42">
+<p>Linux 内核文档，<a href="https://docs.kernel.org/core-api/kernel-api.html">The Linux Kernel API</a>，见 <code>security_uring_override_creds</code> 与 <code>security_uring_sqpoll</code>。<a href="#fnref:42-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:43">
+<p>Apple，<a href="https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Mach/Mach.html">Mach Overview</a>，见 Ports, Port Rights, Port Sets, and Port Namespaces。<a href="#fnref:43-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:44">
+<p>Apple，<a href="https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html">Creating Launch Daemons and Agents</a>。<a href="#fnref:44-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:45">
+<p>Apple，<a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/kqueue.2.html">kqueue(2)</a> 与 <a href="https://developer.apple.com/library/archive/documentation/General/Conceptual/ConcurrencyProgrammingGuide/GCDWorkQueues/GCDWorkQueues.html">Dispatch Sources</a>。<a href="#fnref:45-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:46">
+<p>Apple 平台安全指南，<a href="https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web">Signed system volume security</a>。<a href="#fnref:46-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:47">
+<p>Apple 平台安全指南，<a href="https://support.apple.com/guide/security/operating-system-integrity-sec8b776536b/web">Operating system integrity</a>，见 Kernel Integrity Protection。<a href="#fnref:47-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="./02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+        <li>
+            <a href="./03-interface.html">当软件同时面对人与 AI，交互界面该如何分工</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./04-toolchain.html" rel="prev"><span>← 上一篇</span><strong>AI Agent 如何衔接命令行与专业工具链</strong></a>
+    <a href="./06-discourse.html" rel="next"><span>下一篇 →</span><strong>当工具选型变成身份认同，AI 正在怎样改写技术讨论</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc" data-folio="toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-2026-%E5%B9%B4-9-%E6%9C%88%E7%9A%84-open-nt-%E8%AE%BA%E6%88%98%E4%B8%BA%E4%BD%95%E5%90%84%E8%AF%B4%E5%90%84%E8%AF%9D">导读：2026 年 9 月的“Open NT”论战为何各说各话</a>
+    <a class="level-2" href="#1-%E7%AC%AC%E4%B8%80%E5%B1%82-%E4%B8%89%E7%A7%8D%E5%86%85%E6%A0%B8%E7%9A%84%E8%AE%BE%E8%AE%A1%E8%B5%B7%E7%82%B9%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%9D%83%E8%A1%A1">1 第一层：三种内核的设计起点与核心权衡</a>
+    <a class="level-3" href="#1-1-windows-nt-%E7%BB%9F%E4%B8%80%E5%AF%B9%E8%B1%A1%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%95%BF%E6%9C%9F%E5%85%BC%E5%AE%B9%E5%A5%91%E7%BA%A6">1.1 Windows NT：统一对象模型与长期兼容契约</a>
+    <a class="level-3" href="#1-2-linux-unix-%E5%93%B2%E5%AD%A6%E4%B8%8E%E6%BC%94%E5%8C%96%E5%BC%8F%E7%BB%84%E5%90%88%E5%8E%9F%E8%AF%AD">1.2 Linux：Unix 哲学与演化式组合原语</a>
+    <a class="level-3" href="#1-3-macos-xnu-%E6%B7%B7%E5%90%88%E5%86%85%E6%A0%B8%E4%B8%8E%E8%BD%AF%E7%A1%AC%E5%9E%82%E7%9B%B4%E6%95%B4%E5%90%88%E7%AE%A1%E6%8E%A7">1.3 macOS / XNU：混合内核与软硬垂直整合管控</a>
+    <a class="level-2" href="#2-%E7%AC%AC%E4%BA%8C%E5%B1%82-%E4%B8%BA%E4%BB%80%E4%B9%88-%E5%9B%BE%E7%BA%B8%E6%9B%B4%E4%BC%98%E9%9B%85-%E4%B8%8D%E7%AD%89%E4%BA%8E-%E5%8E%86%E5%8F%B2%E4%B8%8A%E5%BF%85%E7%84%B6%E8%83%9C%E5%87%BA">2 第二层：为什么“图纸更优雅”不等于“历史上必然胜出”？</a>
+    <a class="level-3" href="#2-1-%E7%A7%81%E6%9C%89%E5%86%85%E6%A0%B8%E5%88%86%E5%8F%89%E7%9A%84%E4%BA%8C%E5%8D%81%E5%B9%B4%E7%BB%B4%E6%8A%A4%E8%B4%A6">2.1 私有内核分叉的二十年维护账</a>
+    <a class="level-3" href="#2-2-aws-ena-%E9%A9%B1%E5%8A%A8%E4%B8%8E%E5%90%88%E5%85%A5%E4%B8%BB%E7%BA%BF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%88%86%E5%B7%A5">2.2 AWS ENA 驱动与合入主线的工程分工</a>
+    <a class="level-3" href="#2-3-%E6%8B%86%E5%BC%80-gplv2-%E7%9A%84%E6%B3%95%E5%BE%8B%E4%B9%89%E5%8A%A1%E4%B8%8E%E5%9B%9E%E5%BD%92%E4%B8%BB%E7%BA%BF%E7%9A%84%E7%BB%8F%E6%B5%8E%E8%B4%A6">2.3 拆开 GPLv2 的法律义务与回归主线的经济账</a>
+    <a class="level-2" href="#3-%E7%AC%AC%E4%B8%89%E5%B1%82-ai-%E6%97%B6%E4%BB%A3%E7%9A%84%E6%9D%83%E9%99%90%E6%B2%99%E7%AE%B1-%E7%90%86%E5%BF%B5%E4%B8%8E%E8%90%BD%E5%9C%B0%E7%9A%84%E7%8E%B0%E5%AE%9E%E5%8F%8D%E5%B7%AE">3 第三层：AI 时代的权限沙箱：理念与落地的现实反差</a>
+    <a class="level-3" href="#3-1-%E6%8A%8A-%E5%8F%AA%E6%94%B9%E8%BF%99%E4%B8%AA%E9%A1%B9%E7%9B%AE-%E7%BF%BB%E8%AF%91%E6%88%90%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99">3.1 把“只改这个项目”翻译成操作系统规则</a>
+    <a class="level-3" href="#3-2-%E4%B8%89%E7%AB%AF%E8%90%BD%E5%9C%B0%E5%AF%B9%E6%AF%94-%E6%8A%BD%E8%B1%A1%E8%A7%84%E6%95%B4%E5%BA%A6%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%8E%A5%E5%85%A5%E6%88%90%E6%9C%AC">3.2 三端落地对比：抽象规整度不等于接入成本</a>
+    <a class="level-3" href="#3-3-%E6%B2%99%E7%AE%B1%E8%90%BD%E5%9C%B0%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95%E4%B8%8E%E6%AE%8B%E7%95%99%E8%BF%9B%E7%A8%8B%E6%B8%85%E7%90%86">3.3 沙箱落地验收清单与残留进程清理</a>
+    <a class="level-3" href="#3-4-%E8%B7%A8%E7%BD%91%E7%BB%9C%E8%B0%83%E7%94%A8%E9%93%BE-%E4%BB%BB%E4%BD%95%E5%8D%95%E6%9C%BA%E5%86%85%E6%A0%B8%E9%83%BD%E7%AE%A1%E4%B8%8D%E4%BD%8F%E8%BE%B9%E7%95%8C%E4%B9%8B%E5%A4%96">3.4 跨网络调用链：任何单机内核都管不住边界之外</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E6%8A%8A%E5%86%85%E6%A0%B8%E6%94%BE%E5%9B%9E%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98-%E8%80%8C%E4%B8%8D%E6%98%AF%E9%98%B5%E8%90%A5%E6%A0%87%E7%AD%BE">结语：把内核放回工程问题，而不是阵营标签</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-nt-linux-%E4%B8%8E-xnu-%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%AF%B9%E7%85%A7">附录：NT、Linux 与 XNU 底层机制对照</a>
+    <a class="level-3" href="#1-windows-nt-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">1. Windows NT 关键原语</a>
+    <a class="level-3" href="#2-linux-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">2. Linux 关键原语</a>
+    <a class="level-3" href="#3-macos-xnu-%E5%85%B3%E9%94%AE%E5%8E%9F%E8%AF%AD">3. macOS / XNU 关键原语</a>
+    <a class="level-3" href="#4-%E6%8C%89%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98%E9%80%9F%E6%9F%A5%E5%AF%B9%E5%BA%94%E6%9C%BA%E5%88%B6">4. 按工程问题速查对应机制</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.b0e4f861e824a998.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.04be63eccea8dc49.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer" data-folio="footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

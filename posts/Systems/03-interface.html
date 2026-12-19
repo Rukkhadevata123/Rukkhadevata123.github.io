@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-CN" class="frame-raised feed-cards custom-leading" data-seed="hanabi" data-seeds="atri yoimiya forest gentoo hanabi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <title>当软件同时面对人与 AI，交互界面该如何分工 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/x-icon" sizes="any" href="../../favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="从一次部分失败的文件复制出发，拆解 UI/UX 的工程代价与三端设计系统分工，分析 AI 生成界面为何趋同，并基于三种交互方式的分工与双向带宽不对称讨论图形界面与面向 AI 接口（ACI/HCI）的分层边界。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/03-interface.html">
+    <meta property="og:title" content="当软件同时面对人与 AI，交互界面该如何分工">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/03-interface.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="从一次部分失败的文件复制出发，拆解 UI/UX 的工程代价与三端设计系统分工，分析 AI 生成界面为何趋同，并基于三种交互方式的分工与双向带宽不对称讨论图形界面与面向 AI 接口（ACI/HCI）的分层边界。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <script>
+        try {
+            const root = document.documentElement;
+            root.dataset.pendingControls = "";
+            document.addEventListener("DOMContentLoaded", () => delete root.dataset.pendingControls);
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+            if (mode === "system") delete root.dataset.theme;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed && root.dataset.seeds.split(" ").includes(seed)) root.dataset.seed = seed;
+        } catch { }
+    </script>
+    <link rel="stylesheet" href="../../assets/razorfolio.57897d253e74c997.css">
+    <link rel="stylesheet" href="../../assets/code.7e2d57292d51b48a.css">
+    <link rel="stylesheet" href="../../assets/search.b89e7fe9c89aa190.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4395b7f7ba03727a.css">
+    <link rel="stylesheet" href="../../assets/math.9903527c76f4c4c1.css">
+    <link rel="stylesheet" href="../../assets/images.3d8fc0a0a2cef391.css">
+    <link rel="stylesheet" href="../../assets/print.d5a4af5e0a36c05c.css">
+    <link rel="stylesheet" href="../../assets/theme.7b35bcf09680eee9.css">
+    <link rel="stylesheet" href="../../styles/hanabi.50c9f0d488f20558.css">
+    <link rel="stylesheet" href="../../styles/home.d48fdb1c612d7f11.css">
+    <script src="../../assets/theme.6be8f44b7df92e83.js" defer></script>
+    <script src="../../assets/search.db74b1f51dca2672.js" defer></script>
+    <script src="../../assets/pagination.28f6f1a92601681d.js" defer></script>
+    <script src="../../scripts/cover.bad514ee30f1f805.js" defer></script>
+</head>
+<body data-folio-page="article">
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header" data-folio="header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../images/hanabi.svg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-label="站内搜索" aria-haspopup="dialog" aria-controls="rf-search" inert>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker inert>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-controls="rf-palettes" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" id="rf-palettes" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="atri">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>松林绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>鸢尾紫</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="true" data-seed-option="hanabi">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>花火</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" inert>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="mode-system" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4"/>
+                        <path class="mode-light" d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        <path class="mode-dark" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b43e55fde98d39aa.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔多个关键词，结果须全部匹配。↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card" data-folio="sidebar">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html" aria-current="page">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar" data-folio="sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html" aria-current="page">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article data-folio="article">
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>当软件同时面对人与 AI，交互界面该如何分工</h1>
+        <p class="article-lead">从一次部分失败的文件复制出发，拆解 UI/UX 的工程代价与三端设计系统分工，分析 AI 生成界面为何趋同，并基于三种交互方式的分工与双向带宽不对称讨论图形界面与面向 AI 接口（ACI/HCI）的分层边界。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 40 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/4599f843c38a879add746c9af82484a2f7ee558c67bb91e87e71eff2d54d950f.html">#UI/UX</a></li>
+            <li><a class="tag-chip" href="../../tags/22fe7fb7cf3822d6388dbac8527e5f422b9e1c3337baaae23a40dc2e2625428e.html">#GUI</a></li>
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+            <li><a class="tag-chip" href="../../tags/28d5b3af8f68921444bbaef46fe0c695014e8fd2fdee6219fdbb9c6632ac417e.html">#ACI</a></li>
+            <li><a class="tag-chip" href="../../tags/64d0b931474f8dbc090c625d47a44ccdd7604371489c5b2d89620cf8fe0a5dc4.html">#HCI</a></li>
+            <li><a class="tag-chip" href="../../tags/01c849c3d96d7beaa5ef19e75d11d23a9981e387c189b4728f1bb13ce4574c4f.html">#无障碍</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc" data-folio="toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%80%E6%AC%A1%E6%B2%A1%E6%9C%89%E8%A7%A3%E9%87%8A%E6%B8%85%E6%A5%9A%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%8D%E5%88%B6">导读：一次没有解释清楚的文件复制</a>
+    <a class="level-2" href="#1-%E4%B8%80%E6%AC%A1%E5%A4%8D%E5%88%B6%E5%A4%B1%E8%B4%A5%E8%83%8C%E5%90%8E-ui-ux-%E6%98%AF%E5%B7%A5%E7%A8%8B%E7%BA%A6%E6%9D%9F-%E4%B8%8D%E6%98%AF%E5%A4%96%E8%A7%82%E8%A3%85%E9%A5%B0">1 一次复制失败背后：UI/UX 是工程约束，不是外观装饰</a>
+    <a class="level-3" href="#1-1-%E5%8F%AF%E7%94%A8%E6%80%A7-%E6%93%8D%E4%BD%9C%E7%BA%BF%E7%B4%A2%E4%B8%8E%E6%B8%85%E6%99%B0%E7%9A%84%E6%93%8D%E4%BD%9C%E8%8C%83%E5%9B%B4">1.1 可用性、操作线索与清晰的操作范围</a>
+    <a class="level-3" href="#1-2-%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D-%E6%97%A0%E9%9A%9C%E7%A2%8D%E4%B8%8E%E5%BC%82%E6%AD%A5%E5%93%8D%E5%BA%94">1.2 任务状态机、异常恢复、无障碍与异步响应</a>
+    <a class="level-3" href="#1-3-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E5%AF%B9%E7%85%A7-%E8%AE%BE%E8%AE%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E6%A0%87%E5%87%86%E6%8E%A7%E4%BB%B6%E6%9B%BF%E5%BC%80%E5%8F%91%E8%80%85%E5%B0%81%E8%A3%85%E4%BA%86%E4%BB%80%E4%B9%88">1.3 三端对称对照：设计系统与标准控件替开发者封装了什么</a>
+    <a class="level-2" href="#2-ai-%E5%86%99%E5%AE%8C%E7%95%8C%E9%9D%A2%E4%B9%8B%E5%90%8E-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8D%E8%80%8C%E5%8D%83%E7%AF%87%E4%B8%80%E5%BE%8B-%E4%B8%94%E6%9B%B4%E9%9A%BE%E9%AA%8C%E6%94%B6">2 AI 写完界面之后：为什么反而千篇一律，且更难验收？</a>
+    <a class="level-3" href="#2-1-%E7%9B%B8%E4%BC%BC%E7%95%8C%E9%9D%A2%E6%80%8E%E6%A0%B7%E4%BA%A7%E7%94%9F">2.1 相似界面怎样产生</a>
+    <a class="level-3" href="#2-2-%E6%8A%8A%E4%B8%9A%E5%8A%A1%E7%BA%A6%E6%9D%9F%E5%86%99%E8%BF%9B%E6%9D%A1%E4%BB%B6-%E5%B9%B6%E7%94%A8%E7%9C%9F%E5%AE%9E%E7%94%A8%E6%88%B7%E6%A3%80%E9%AA%8C">2.2 把业务约束写进条件，并用真实用户检验</a>
+    <a class="level-2" href="#3-ai-%E6%93%85%E9%95%BF%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B9%8B%E5%90%8E-%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E8%BF%98%E6%9C%89%E5%BF%85%E8%A6%81%E5%90%97">3 AI 擅长命令行之后，图形界面还有必要吗？</a>
+    <a class="level-3" href="#3-1-%E8%BE%93%E5%85%A5%E5%8E%8B%E7%BC%A9%E6%88%90%E4%B8%80%E5%8F%A5%E8%AF%9D-%E4%B8%8D%E4%BB%A3%E8%A1%A8%E8%BE%93%E5%87%BA%E4%B9%9F%E8%83%BD%E5%8E%8B%E7%BC%A9%E6%88%90%E6%96%87%E6%9C%AC">3.1 输入压缩成一句话，不代表输出也能压缩成文本</a>
+    <a class="level-3" href="#3-2-%E6%9C%89%E4%BA%9B%E5%86%B3%E7%AD%96%E4%B8%8D%E6%98%AF%E5%85%88%E4%B8%8B%E4%BB%A4-%E8%80%8C%E6%98%AF%E5%9C%A8%E7%9B%B4%E6%8E%A5%E6%93%8D%E7%BA%B5%E4%B8%AD%E4%BA%A7%E7%94%9F%E7%9A%84">3.2 有些决策不是先下令，而是在直接操纵中产生的</a>
+    <a class="level-3" href="#3-3-aci-%E4%B8%8D%E7%AD%89%E4%BA%8E-hci-%E7%BB%99-agent-%E9%A1%BA%E6%89%8B%E7%9A%84%E5%B7%A5%E5%85%B7-%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%BB%99%E4%BA%BA%E9%A1%BA%E6%89%8B%E7%9A%84%E7%95%8C%E9%9D%A2">3.3 ACI 不等于 HCI：给 Agent 顺手的工具，不等于给人顺手的界面</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E7%9A%84%E9%87%8D%E5%BF%83%E8%BD%AC%E7%A7%BB">4 AI 时代交互设计的重心转移</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E7%95%8C%E9%9D%A2%E6%B2%A1%E6%9C%89%E6%B6%88%E5%A4%B1-%E5%8F%AA%E6%98%AF%E5%9C%A8%E9%87%8D%E6%96%B0%E5%88%86%E5%B1%82">结语：界面没有消失，只是在重新分层</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-wcag-2-2-%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E4%B8%8E%E5%89%8D%E7%AB%AF%E5%AE%9E%E7%8E%B0%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9">附录：WCAG 2.2 易混条款与前端实现验收要点</a>
+    <a class="level-3" href="#1-wcag-2-2-%E5%B8%B8%E8%A7%81%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E9%80%9F%E6%9F%A5">1. WCAG 2.2 常见易混条款速查</a>
+    <a class="level-3" href="#2-%E4%B8%BB%E9%A2%98%E7%8A%B6%E6%80%81%E5%8F%A0%E5%8A%A0%E4%B8%8E%E5%BC%82%E6%AD%A5%E7%AB%9E%E6%80%81%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9">2. 主题状态叠加与异步竞态验收要点</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body" data-folio="prose"><h2 id="导读-一次没有解释清楚的文件复制">导读：一次没有解释清楚的文件复制 <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%80%E6%AC%A1%E6%B2%A1%E6%9C%89%E8%A7%A3%E9%87%8A%E6%B8%85%E6%A5%9A%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%8D%E5%88%B6" aria-label="链接到本节">#</a></h2>
+<p>把 100 张照片复制到移动硬盘时，97 张顺利拷完，2 张因为文件被占用或磁盘空间不足中断，还有 1 张因为目标目录已有同名文件而被用户手动跳过。如果进度条停下后，窗口里只留下“操作失败”和一个“重试”按钮，此时点下去，程序究竟是只补拷失败的那 2 张，还是连跳过的同名照片一起处理，甚至把整批照片从头再拷一遍？</p>
+<p>要让用户放心按下这个按钮，界面上的文字得说清作用范围（比如“重试失败的 2 张”），但后台更得先逐项记下哪 2 张失败、哪 1 张是用户主动跳过。否则，哪怕底层准确捕获了每一次读写异常，用户依然得打开两个目录肉眼逐一核对。<strong>用户为了确认结果、排查异常而额外付出的核对精力，同样属于软件质量的一部分。</strong></p>
+<p>围绕图形界面和交互设计，技术圈长期存在两种轻视。过去一种常见看法觉得 UI/UX 只是给程序套一层外观，核心功能跑通就够了；进入 AI 时代后，又流行起另一种论断：大模型既能一句话生成前端代码，也能直接通过命令行和 API 替人干活，图形界面（GUI）是不是已经没有存在的必要？</p>
+<p>把这两种看法放回真实工程场景里检验，会发现界面既不是可有可无的装饰，也不会因为 AI 擅长命令行就退出历史。下文从这次文件复制出发，依次拆解三件事：交互需求怎样改写后台状态机、无障碍路径与三端平台控件的工程分工；AI 能快速生成前端代码之后，为什么产出反而容易千篇一律，且依然绕不过业务约束与真实用户验收；以及在 AI 擅长无头命令行之后，面向机器的接口（ACI）与面向人类的界面（HCI）应当如何分层。</p>
+<!-- more -->
+<hr />
+<h2 id="1-一次复制失败背后-ui-ux-是工程约束-不是外观装饰">1 一次复制失败背后：UI/UX 是工程约束，不是外观装饰 <a class="heading-anchor" href="#1-%E4%B8%80%E6%AC%A1%E5%A4%8D%E5%88%B6%E5%A4%B1%E8%B4%A5%E8%83%8C%E5%90%8E-ui-ux-%E6%98%AF%E5%B7%A5%E7%A8%8B%E7%BA%A6%E6%9D%9F-%E4%B8%8D%E6%98%AF%E5%A4%96%E8%A7%82%E8%A3%85%E9%A5%B0" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-可用性-操作线索与清晰的操作范围">1.1 可用性、操作线索与清晰的操作范围 <a class="heading-anchor" href="#1-1-%E5%8F%AF%E7%94%A8%E6%80%A7-%E6%93%8D%E4%BD%9C%E7%BA%BF%E7%B4%A2%E4%B8%8E%E6%B8%85%E6%99%B0%E7%9A%84%E6%93%8D%E4%BD%9C%E8%8C%83%E5%9B%B4" aria-label="链接到本节">#</a></h3>
+<p>评价一个软件“好不好用”，先要划清几个常被混用的概念。按钮放在哪里、叫什么名字、点击后窗口有什么反馈，都属于用户界面（UI）；用户体验（UX）的范围要宽得多，Don Norman 与 Jakob Nielsen 将其界定为用户与产品及服务互动的全部环节，涵盖安装、首次配置、日常使用、更新和求助<a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。可用性（usability）则给出了具体的评估尺度：ISO 9241-11:2018 在定义可用性时先限定了特定用户、使用情境与目标，再看能否有效、高效且满意地完成任务<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。</p>
+<p>这意味着脱离使用前提谈优劣没有意义。每天批量归档照片的管理员写脚本更顺手，偶尔备份一次的普通用户最关心的则是硬盘里究竟还缺哪几张。图形界面不自动等于好用，命令行同样可能因为命名晦涩、默认行为隐蔽和出错难恢复而令人困惑。ISO/IEC 25010:2023 产品质量模型把交互能力（interaction capability）列为核心质量特性，涵盖易学性、易操作性与用户防错<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>；ISO 9241-210:2019 也明确指出，以人为中心的设计必须贯穿交互系统的完整生命周期<a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>。</p>
+<p>拆回文件复制这个具体任务，界面是否清晰至少取决于四组工程与设计决策。</p>
+<p>首先是操作能力要配有可感知的操作线索。代码支持拖拽照片到文件夹，不代表用户第一次打开就能看出来。拖着照片经过“旅行”文件夹时，那一行高亮，鼠标旁边浮现“复制到‘旅行’”，用户还没松手就已经知道照片会放到哪里、原位置还会留一份。Norman 把对象支持的操作可能称为可供性（affordance），把人能直接感知的提示线索称为意符（signifier）<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a>。不过看到拖拽提示的前提是先想到去拖，因此配合 Nielsen 的可用性启发式原则（系统状态可见、识别而非回忆、用户控制与错误恢复等）<a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>，界面通常需要兼顾两条路径：用清晰的工具栏按钮和菜单保证新手可发现，用拖拽与快捷键保证熟手高效率。</p>
+<p>其次是明确交代每一次操作的作用范围。复制到一半遇到同名冲突，弹窗底部放一个“应用到全部”的复选框，用户很容易犯嘀咕：勾选之后，接下来遇到其他同名文件会自动跳过，可要是等会儿碰上文件被占用，它会不会也一声不吭跳过去？把标签改写成“本次复制中，后续同名文件都跳过”，两类异常就分开了，后台也必须据此只对同名冲突生效。开源文件管理器 Files 在 2025 年 9 月发布的 v4.0 里做过一个很典型的同类改动：输入框里打文件名，可能是想过滤当前目录，也可能是想全盘找文件；Files v4.0 把两者拆成 <code>Ctrl+Shift+F</code>（过滤当前目录）和 <code>Ctrl+F</code>（调用 Windows Search 索引全局搜索）两个独立入口，发布说明把“减少用户混淆”列在首位<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a>。同样面对空列表，前者提醒用户检查当前目录有没有选错，后者则提示去确认目标路径是否编入了索引。</p>
+<p>第三是用渐进式披露平衡简单与强大。挑照片时用户最常看的是缩略图、文件名和修改时间，很少需要访问控制列表（ACL）。把常用信息留在主界面、把权限详情收进属性页，需要批量核对共享目录权限时又允许用户手动添列，这就是渐进式披露<a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>。KDE 的人机界面指南（HIG）给出了一条很务实的原则：保持核心流程默认可见，附加选项紧贴它影响的对象（例如把“后续同名都跳过”放在冲突弹窗里），反对靠堆砌海量杂项到含义模糊的“高级”页面来逃避取舍<a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a>。功能多不等于复杂，真正拉高门槛的是找不到入口和必须死记步骤。</p>
+<p>第四是视觉层级要为逻辑服务，且审美偏好必须与任务表现分开验收。两张同名照片并排比较时，用紧凑与留白把各自的路径、大小和修改时间清楚分组，这是 Microsoft Fluent 2 布局指南将间距沉淀为设计变量的典型用途<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>；但留白拉宽也会降低列表信息密度，视觉取舍始终受任务约束。Google 在 Material 3 Expressive 研究中报告，将邮件应用的“发送”按钮加大、提色并移到键盘上方后，眼动实验中参与者找到它的速度最高提升了四倍，但同一份报告也指出，在另一组实验里删掉操作按钮的文字标签后，参与者用起来明显更吃力<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>。与此同时，NN/g 总结的“审美与可用性效应”提醒我们，好看的界面往往会让人觉得它更好用、对小瑕疵也更宽容，视觉好感有时会掩盖实际的操作障碍<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>。因此，想知道用户喜不喜欢某种视觉风格可以靠访谈了解，想知道他能不能顺利完成备份任务，必须把两者分开实测。</p>
+<h3 id="1-2-任务状态机-异常恢复-无障碍与异步响应">1.2 任务状态机、异常恢复、无障碍与异步响应 <a class="heading-anchor" href="#1-2-%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D-%E6%97%A0%E9%9A%9C%E7%A2%8D%E4%B8%8E%E5%BC%82%E6%AD%A5%E5%93%8D%E5%BA%94" aria-label="链接到本节">#</a></h3>
+<p>交互承诺一旦落进代码，改写的就不只是前端布局，而是整个后台架构。很多程序初版只给界面留了一个进度数字和一个布尔值 <code>isLoading</code>，开始复制设成 <code>true</code>，结束改回 <code>false</code>；等到需要做一个“重试失败的 2 张”按钮时才发现，光靠这两个值，连任务是圆满完成、中途出错还是被用户取消都分不清，更无从知道该把哪几个文件名放进重试队列。</p>
+<p>哪怕三张照片最终都没拷过去，它们在明细里的语义也完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>发生的原因</th>
+<th>对应的下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IMG_0042.JPG</code></td>
+<td>目标目录存在同名文件，用户主动跳过</td>
+<td>并排比较两张照片后再决定</td>
+</tr>
+<tr>
+<td><code>IMG_0078.JPG</code></td>
+<td>文件被另一个程序占用，读取失败</td>
+<td>关闭占用程序后纳入重试</td>
+</tr>
+<tr>
+<td><code>IMG_0100.JPG</code></td>
+<td>移动硬盘空间不足，写入中断</td>
+<td>腾出空间后纳入重试</td>
+</tr>
+</tbody>
+</table>
+<p>如果后台只记了一份笼统的“未成功清单”，点击重试时要么误触用户跳过的同名文件，要么逼着用户再选一遍。要把这件事做扎实，至少有四项底层工程要求绕不过去。</p>
+<p>第一，界面交互状态必须与后台任务状态解耦建模。按钮的悬停、按下、焦点和禁用属于控件状态；复制任务的准备中、传输中、等待冲突决策、正在取消和已结束属于后台任务状态。两者独立变化：后台还在传输时，取消按钮依然能正常获得焦点、窗口也能最小化；任务停下来等用户处理同名冲突时，预览图依然可以放大查看。完整的流转需要前后台共同配合：</p>
+<table>
+<thead>
+<tr>
+<th>任务阶段</th>
+<th>界面要向用户交代什么</th>
+<th>后台要维护或处理什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>准备复制</td>
+<td>源路径、目标路径与正在统计的文件规模</td>
+<td>建立任务编号与清单，区分待处理与已处理项</td>
+</tr>
+<tr>
+<td>正在复制</td>
+<td>当前文件、进度与取消入口</td>
+<td>更新进度、监听取消信号、逐项记录已写完文件</td>
+</tr>
+<tr>
+<td>等待决策</td>
+<td>具体冲突文件及各选项的生效范围</td>
+<td>保存待决策对象与用户策略的作用边界</td>
+</tr>
+<tr>
+<td>正在取消</td>
+<td>已收到取消请求与实际已完成部分</td>
+<td>阻断后续队列、清理半成品临时文件、汇总状态</td>
+</tr>
+<tr>
+<td>操作结束</td>
+<td>已复制、失败、主动跳过与未处理的清晰汇总</td>
+<td>保留逐项结果、错误原因与重试或恢复上下文</td>
+</tr>
+</tbody>
+</table>
+<p>第二，错误信息必须连到下一步动作，取消、重试和撤销都必须有工程兜底。只抛一个错误码有助于查日志，帮不到正在干活的用户。Files 在 2026 年 7 月发布的 v4.2 中，为“文件被占用（File In Use）”对话框补上了“Skip（跳过）”按钮<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>，让用户能先跳过个别被锁定的文件，继续完成剩余队列。中途按“取消”时，若程序先写临时文件再落盘，就可以干净清理写到一半的残留文件；如果按下取消的瞬间最后一张照片刚好写完，界面也该如实显示全部完成，而不是生硬报“已取消”。点击“仅重试失败项”前，后台还要重新校验源文件在两次操作之间有没有被编辑器改动过。至于撤销，GNOME 对话框指南建议：凡能安全撤销的操作优先直接执行并提供撤销入口，难以挽回的高危改动才在执行前弹窗确认<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>。但撤销不是贴在界面上的标签：撤销覆盖得先暂存被替换的原文件，撤销移动得记住原路径并处理原位置已被新文件占用的冲突，外部变化导致无法完整回滚时，界面也必须如实报告哪些恢复了、哪些没恢复。</p>
+<p>第三，无障碍是同一任务的另一组使用条件。键盘用户依赖合理的焦点顺序与清晰的焦点框，屏幕阅读器用户依赖控件准确暴露名称、角色和后台进度通知，低视力用户依赖文本放大与高对比度主题。验收时不能只测每个按钮能不能按 <code>Tab</code> 走到，而要沿着“选目录、多选、复制、处理冲突弹窗、查看失败项”整条路径用纯键盘和读屏软件走一遍：一旦关闭冲突弹窗后焦点丢失或错跳到另一个窗格，下一次方向键就可能误操作别的文件。W3C 的 WCAG 2.2 提供了量化准则，桌面软件可结合 WCAG2ICT（2025 年 12 月 Group Note）与平台规范落地<a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。以 WCAG 2.2 的 2.5.7 条款为例，依赖拖拽的功能必须提供无需拖拽的单指针（点击或触摸）替代路径，例如点选文件后点“复制到”按钮选目标目录，只补键盘快捷键并不自动满足要求<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>（常见易混条款速查见附录）。</p>
+<p>第四，把首次反馈、总耗时与取消延迟分开测量，并守住异步一致性。复制上万张照片客观耗时，但点击“开始”后窗口卡死几秒毫无反应，用户就会怀疑没点上而重复触发。耗时目录遍历与校验必须移出 UI 线程（例如在异步方法中，执行到第一个真正让出控制权的 <code>await</code> 之前，同步计算仍然占着 UI 线程），展示海量文件的目录则要配合列表 UI 虚拟化与缩略图异步解码<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>。响应快了以后，还要防备异步竞态：在实时搜索框里先输入 <code>IMG_0</code> 再补成 <code>IMG_0042</code>，第二次查询可能更快返回，过两秒第一次查询的几百条旧结果才回来把正确视图覆盖掉。后台必须通过 <code>CancellationToken</code> 通知旧查询停止，并在渲染前核对请求编号。</p>
+<h3 id="1-3-三端对称对照-设计系统与标准控件替开发者封装了什么">1.3 三端对称对照：设计系统与标准控件替开发者封装了什么 <a class="heading-anchor" href="#1-3-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E5%AF%B9%E7%85%A7-%E8%AE%BE%E8%AE%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E6%A0%87%E5%87%86%E6%8E%A7%E4%BB%B6%E6%9B%BF%E5%BC%80%E5%8F%91%E8%80%85%E5%B0%81%E8%A3%85%E4%BA%86%E4%BB%80%E4%B9%88" aria-label="链接到本节">#</a></h3>
+<p>要在几十个页面、深浅外观、高对比度主题和不同窗口尺寸下守住上述要求，靠每个应用从零手写并不现实。这时需要区分“主题”与“设计系统”：主题只替换颜色和图标等外观资源；完整的设计系统由人机界面指南（HIG）、表达语义用途的设计变量（Design Tokens，如“错误文本”“选中背景”而非裸色号）、封装底层输入与无障碍语义的标准控件库，以及应用自己的业务代码四层配合而成。</p>
+<p>复用平台标准控件，能让开发者直接继承鼠键触响应、焦点管理、屏幕阅读器接口和主题缩放适配这四项长期打磨的公共能力；一旦为了特殊需求自绘控件，就必须把这四项重新补齐并纳入维护预算。横向对照三大主流桌面平台，可以看到它们面对同一组工程问题封装了相似原语，也各自带着不同的生态边界：</p>
+<ul>
+<li><strong>Windows（Fluent 2 / WinUI 3）</strong>：色彩上通过 <code>{ThemeResource}</code> 语义资源自动响应浅色、深色与系统高对比度主题<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>；响应式布局按窗口可用有效像素（Effective Pixels）划分断点并折叠 <code>NavigationView</code><a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>；非阻塞状态汇总使用 <code>InfoBar</code>，必须打断用户的决策采用绑定发起窗口 <code>XamlRoot</code> 的 <code>ContentDialog</code><a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>；无障碍经由 XAML 标准控件接入 UI Automation，纯图标按钮补充 <code>AutomationProperties.Name</code><a id="fnref:21-1" href="#fn:21" class="footnote-ref"><sup>21</sup></a>。优势是直接复用 Windows 长期积累的键盘导航与高对比度体系；代价在于跨平台视觉指南（Fluent 2）与具体 WinUI API 行为并不总是一一对应，多栏布局重排或面板刷新时仍容易出现丢焦点或抢焦点缺陷（Files v4.0 就曾集中修复过这两类问题<a id="fnref:7-2" href="#fn:7" class="footnote-ref"><sup>7</sup></a>）。</li>
+<li><strong>macOS（Apple HIG / AppKit 与 SwiftUI）</strong>：AppKit 的 <code>NSColor.labelColor</code> 与 SwiftUI 的 <code>.primary</code>、<code>.secondary</code> 等语义色自动适配深浅外观及“增强对比度”设置<a id="fnref:22-1" href="#fn:22" class="footnote-ref"><sup>22</sup></a>；布局通过 <code>NavigationSplitView</code> 统一管理宽窄窗口下的侧栏与内容流转，用窗口内面板（sheet）呈现对照比较、用警告框（alert）提示不可撤销的高危改动<a id="fnref:23-1" href="#fn:23" class="footnote-ref"><sup>23</sup></a>；无障碍依托 <code>NSAccessibility</code> 与 SwiftUI <code>.accessibilityLabel</code> 原生对接 VoiceOver<a id="fnref:24-1" href="#fn:24" class="footnote-ref"><sup>24</sup></a>。优势是全平台排版节奏、快捷键和辅助技术体验高度统一；代价则是规范深度绑定苹果生态约定，需要跨平台界面统一或高度自绘的第三方软件面临额外适配摩擦。</li>
+<li><strong>Linux（GNOME Libadwaita 与 KDE Kirigami）</strong>：Linux 桌面没有单一框架，两大生态分别沉淀了成熟的自适应方案。GNOME 依托 Libadwaita，用 <code>AdwBreakpoint</code> 与 <code>AdwNavigationSplitView</code> 管理窗口缩窄时的单页折叠和返回栈，用 <code>AdwToast</code> 提供可挂接“撤销”的非阻塞提示，并在 HIG 中建议聚焦核心目标、克制随意覆写样式以防破坏主题与无障碍<a id="fnref:25-1" href="#fn:25" class="footnote-ref"><sup>25</sup></a><a id="fnref:26-1" href="#fn:26" class="footnote-ref"><sup>26</sup></a>；KDE 依托 Kirigami，通过 <code>Kirigami.Theme</code> 对接系统语义色板，用 <code>Kirigami.PageRow</code> 实现宽屏并排多栏与窄屏单页切换，用 <code>Kirigami.InlineMessage</code> 在页面流内嵌带动作按钮的错误或警告条<a id="fnref:27-1" href="#fn:27" class="footnote-ref"><sup>27</sup></a>；无障碍层分别由 GTK 4 的 <code>GtkAccessible</code>、Qt Accessibility 与 AT-SPI 承载<a id="fnref:28-1" href="#fn:28" class="footnote-ref"><sup>28</sup></a>。代价则是多桌面环境并存的现实，使跨桌面运行的 Linux 应用仍需测试不同桌面下的主题变量、缩放与桌面 Portal 文件选择器兼容。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Windows（Fluent 2 / WinUI 3）</th>
+<th>macOS（Apple HIG / AppKit·SwiftUI）</th>
+<th>Linux（GNOME Libadwaita / KDE Kirigami）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语义色彩变量</td>
+<td><code>{ThemeResource}</code>（Light / Dark / HighContrast）</td>
+<td><code>NSColor.labelColor</code> / SwiftUI <code>.primary</code></td>
+<td>Libadwaita 命名样式变量 / <code>Kirigami.Theme</code></td>
+</tr>
+<tr>
+<td>自适应与分栏</td>
+<td>有效像素断点与 <code>NavigationView</code> 折叠</td>
+<td><code>NavigationSplitView</code> 管理宽窄栏流转</td>
+<td><code>AdwBreakpoint</code> + <code>AdwNavigationSplitView</code> / <code>Kirigami.PageRow</code></td>
+</tr>
+<tr>
+<td>非阻塞 vs 阻塞反馈</td>
+<td><code>InfoBar</code> 对比 <code>ContentDialog</code>（绑定 <code>XamlRoot</code>）</td>
+<td>窗口内提示 / sheet 对比高危 alert</td>
+<td><code>AdwToast</code> / <code>Kirigami.InlineMessage</code> 对比模态对话框</td>
+</tr>
+<tr>
+<td>无障碍接入层</td>
+<td>UI Automation / <code>AutomationProperties.Name</code></td>
+<td><code>NSAccessibility</code> / <code>.accessibilityLabel</code> / VoiceOver</td>
+<td>GTK 4 <code>GtkAccessible</code> / Qt Accessibility / AT-SPI</td>
+</tr>
+</tbody>
+</table>
+<p>三套平台都能提供一个键盘能操作、读屏软件能念出名字的标准按钮。<strong>但无论标准控件多成熟，它都不可能知道点击“重试”该补传哪两张照片、该怎样对待用户主动跳过的文件。</strong> 业务契约与异常恢复永远由应用团队自己写实，这一边界在 AI 开始帮人写界面代码之后也没有改变。</p>
+<hr />
+<h2 id="2-ai-写完界面之后-为什么反而千篇一律-且更难验收">2 AI 写完界面之后：为什么反而千篇一律，且更难验收？ <a class="heading-anchor" href="#2-ai-%E5%86%99%E5%AE%8C%E7%95%8C%E9%9D%A2%E4%B9%8B%E5%90%8E-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8D%E8%80%8C%E5%8D%83%E7%AF%87%E4%B8%80%E5%BE%8B-%E4%B8%94%E6%9B%B4%E9%9A%BE%E9%AA%8C%E6%94%B6" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-相似界面怎样产生">2.1 相似界面怎样产生 <a class="heading-anchor" href="#2-1-%E7%9B%B8%E4%BC%BC%E7%95%8C%E9%9D%A2%E6%80%8E%E6%A0%B7%E4%BA%A7%E7%94%9F" aria-label="链接到本节">#</a></h3>
+<p>向 AI 发出“帮我做一个现代、简洁的文件备份工具，首页要有仪表盘，能看进度、成功数和失败数”这样的指令，表面上给了方向，实际上只传递了宽泛的风格形容词，却漏掉了所有决定信息架构的业务条件。缺少约束时，模型只能回到训练分布中出现频率最高的通用模板，于是左侧导航栏、浅灰背景和三张圆角卡片（共 100 张、已复制 97 张、失败 2 张）成了跨行业通用的默认答案。盯着这三张卡片，用户甚至还得自己做一道减法才发现漏了那张主动跳过的同名照片；而打开备份窗口的人，真正想做的往往是直接处理没拷完的那几行明细，而不是欣赏一个仪表盘。</p>
+<p>模型对特定组件库的适配偏好与开发者的工具链惯性，会进一步强化这种趋同。Vercel 在 v0 的早期设计系统文档中就明确说明，生成界面时默认针对 shadcn/ui 做过专项优化，大幅魔改组件反而容易引发偏差<a id="fnref:29-1" href="#fn:29" class="footnote-ref"><sup>29</sup></a>。当不同团队都输入“现代、简洁、极简”，又共同沿用 shadcn/ui 与 Tailwind CSS 的默认间距、字体和组件组合时<a id="fnref:30-1" href="#fn:30" class="footnote-ref"><sup>30</sup></a>，模型便缺少做出差异化布局的上下文依据。需要说明，通用控件（比如文件选择器、系统设置项）长得像反而是好事，能降低用户的迁移成本；真正不该千篇一律的，是直接承载具体业务状态流转的核心工作区。</p>
+<h3 id="2-2-把业务约束写进条件-并用真实用户检验">2.2 把业务约束写进条件，并用真实用户检验 <a class="heading-anchor" href="#2-2-%E6%8A%8A%E4%B8%9A%E5%8A%A1%E7%BA%A6%E6%9D%9F%E5%86%99%E8%BF%9B%E6%9D%A1%E4%BB%B6-%E5%B9%B6%E7%94%A8%E7%9C%9F%E5%AE%9E%E7%94%A8%E6%88%B7%E6%A3%80%E9%AA%8C" aria-label="链接到本节">#</a></h3>
+<p>要让 AI 产出真正可用、贴合任务的界面，必须先把第 1 部分拆出来的交互取舍写进生成条件。v0 随后的提示词指南与 Design Systems 2.0 也印证了这一方向：要求提供具体的功能逻辑与技术栈约束，并支持接入团队现有的组件库、设计变量和编码规范<a id="fnref:29-2" href="#fn:29" class="footnote-ref"><sup>29</sup></a>。</p>
+<p>以批量文件复制工具为例，一份可验收的生成条件应当把边界写实：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">目标场景：将一批照片复制到移动硬盘；开始前明确显示源路径与目标路径。
+核心控制：显示进度，允许中途取消；任务停下后明确区分已复制、失败、主动跳过和未处理项，写明失败原因并提供“仅重试失败项”。
+冲突处理：遇到同名文件时支持并排比较，提供跳过、替换、保留两者，以及“仅应用到本次任务后续同名文件”的作用域选项。
+取消与恢复：取消后按实际已完成与未完成汇总，不假定已写入文件自动回滚；重试前重新校验源文件是否已改动。
+规范与无障碍：复用平台标准控件与语义色彩变量；核心路径纯键盘可通，纯图标按钮补齐读屏名称。
+自适应要求：窗口缩窄时保留核心控制与当前选中项；关闭冲突弹窗后焦点准确回到原列表。
+</code></pre>
+</div>
+<p>拿到这类结构化条件后，AI 压低原型工时的真正价值才能发挥出来：团队可以快速做出两版不同信息架构的原型（例如一版保留全部 100 张的原始顺序并提供“仅看失败项”筛选，另一版把未处理的 3 张置顶、将 97 张已复制折叠收起），再先过一遍程序边界实测：</p>
+<table>
+<thead>
+<tr>
+<th>边界测试操作</th>
+<th>预期验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跳过 1 张同名照片，另模拟占用与空间不足各 1 张</td>
+<td>目标目录原文件完好；明细清楚区分 97 已复制、2 失败、1 已跳过</td>
+</tr>
+<tr>
+<td>解除占用、腾出空间后点击“重试失败的 2 张”</td>
+<td>仅补传失败的 2 张，不误触已跳过项；结束后显示 99 已复制、1 已跳过</td>
+</tr>
+<tr>
+<td>重试前修改其中一张源照片并保存</td>
+<td>补传前检出源文件变动并提示用户重新确认</td>
+</tr>
+<tr>
+<td>纯键盘走完冲突弹窗，再缩窄窗口并放大字号</td>
+<td>焦点回到原窗格，选中项可见，两个“跳过”按钮不会因截断混成同名</td>
+</tr>
+</tbody>
+</table>
+<p>即便两版原型都通过了代码编译和边界测试，工程实现依然只走完了一半。原型搭得越快，越应该请符合目标画像的真实用户试用。NN/g 的可用性测试方法强调围绕“真实任务目标”观察，例如请参与者“把相机照片备份到硬盘，遇到同名的先留着，最后告诉我还有哪些没备份好”，而不是念出“点击左上角按钮”的步骤<a id="fnref:31-1" href="#fn:31" class="footnote-ref"><sup>31</sup></a>。假如参与者补拷完那 2 张失败照片后自信地说“都拷好了”，往往暴露出一个程序测试发现不了的语义坑：重试结束后窗口弹了一句“全部完成”，程序说的“全部”指的是本次重试的 2 张，用户心里装着的却是出门前要带走的 100 张。</p>
+<p>在样本边界上同样需要保持清醒：早期找三五位用户做定性测试，记下他们的停顿、点错和误解，足以揪出明显断点并指导修改复测，但不能拿小样本的完成率或平均耗时去外推整个用户群体的量化效率<a id="fnref:32-1" href="#fn:32" class="footnote-ref"><sup>32</sup></a>。AI 省下来的是画初稿的工时；算总账时，代码审阅、边界状态修补、无障碍检查与真实用户验收依然一项都省不掉。</p>
+<hr />
+<h2 id="3-ai-擅长命令行之后-图形界面还有必要吗">3 AI 擅长命令行之后，图形界面还有必要吗？ <a class="heading-anchor" href="#3-ai-%E6%93%85%E9%95%BF%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B9%8B%E5%90%8E-%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E8%BF%98%E6%9C%89%E5%BF%85%E8%A6%81%E5%90%97" aria-label="链接到本节">#</a></h2>
+<p>理解了界面背后的工程分量之后，就能正面回应 2026 年技术圈另一种愈发流行的判断：既然 AI 既能听懂自然语言、又擅长敲命令行和调 API，以后人类直接跟 Agent 对话不就行了，图形界面（GUI）是不是迟早要被淘汰？</p>
+<p>这个看法其实说对了一半。过去有很多图形界面，本质上只是为了替记不住复杂参数的普通人层层点菜单、填表单、拼命令；当 Agent 能直接理解意图并在底层调用工具，这类纯粹“替人组装指令”的操作型界面确实正在变薄。但由此推导出“AI 时代不需要 GUI”，却混淆了两件完全不同的事：一是输入与输出在人机交互里的不对等，二是面向机器的执行接口与面向人类的审阅界面之间的分工。</p>
+<h3 id="3-1-输入压缩成一句话-不代表输出也能压缩成文本">3.1 输入压缩成一句话，不代表输出也能压缩成文本 <a class="heading-anchor" href="#3-1-%E8%BE%93%E5%85%A5%E5%8E%8B%E7%BC%A9%E6%88%90%E4%B8%80%E5%8F%A5%E8%AF%9D-%E4%B8%8D%E4%BB%A3%E8%A1%A8%E8%BE%93%E5%87%BA%E4%B9%9F%E8%83%BD%E5%8E%8B%E7%BC%A9%E6%88%90%E6%96%87%E6%9C%AC" aria-label="链接到本节">#</a></h3>
+<p>回到那批复制到一半的照片，三种常被拿来互相比较的交互方式，原本就负责不同的工作环节：自然语言对话（LUI）适合低门槛发起意图和编排多步任务，图形界面（GUI）适合高密度信息核验与范围确认，命令行与结构化接口（CLI / API）适合精确、可复现、可审计的底层执行。它们并不是新版本取代旧版本的线性替代关系，而是分别匹配不同任务阶段的互补工具。</p>
+<p>假设腾出了硬盘空间、关掉了占用程序，用户顺口对 Agent 说了一句：“把刚才剩下的照片拷完。”这句话只有十几个字，但“剩下的”既包含失败的 2 张，也包含之前主动跳过的同名照片 <code>IMG_0042.JPG</code>。比较合理的协作方式是，Agent 查清任务记录，核对文件未变动后直接补拷失败的那 2 张，再停下来把那张同名照片交回给用户决定。即便 Agent 用文字报出两张照片的文件大小和修改时间，想知道两张同一秒连拍的照片里究竟哪一张有人眨了眼，人依然得把两张原图并排放大看一眼。<strong>交代这件事只需要十几个字，做最后这个决定却可能需要看两张原图。</strong></p>
+<p>“AI 淘汰 GUI”的看法几乎只盯着输入端，关注人怎么省力地把意图交给系统，却忽略了输出端的生理约束。命令行和聊天对话框本质上是一维串行字符流，信息必须沿时间轴逐行滚动展开；而人类视觉系统擅长在二维空间里并行感知布局、分组、颜色对比和空间相对位置。要看几个服务是不是从同一分钟开始变慢，人希望几条曲线共用一条时间轴上下对照；审阅跨文件改动时，人想看的是高亮对齐的代码 Diff；修图调色时，人想并排放大同一块阴影观察色差。把高维空间状态压成一维滚动文本，只会大幅拖慢人类的核验速度。<strong>AI 执行命令越快、一次改动的范围越大，人类在输出端一眼看清全局、核对细节的视觉需求反而越迫切。</strong></p>
+<h3 id="3-2-有些决策不是先下令-而是在直接操纵中产生的">3.2 有些决策不是先下令，而是在直接操纵中产生的 <a class="heading-anchor" href="#3-2-%E6%9C%89%E4%BA%9B%E5%86%B3%E7%AD%96%E4%B8%8D%E6%98%AF%E5%85%88%E4%B8%8B%E4%BB%A4-%E8%80%8C%E6%98%AF%E5%9C%A8%E7%9B%B4%E6%8E%A5%E6%93%8D%E7%BA%B5%E4%B8%AD%E4%BA%A7%E7%94%9F%E7%9A%84" aria-label="链接到本节">#</a></h3>
+<p>除了输入输出带宽不对称，另一道边界来自交互范式本身的差异。命令行和自然语言都是离散的、回合制（turn-based）的交互循环：人描述意图，系统执行，等待返回结果后再进入下一轮。这种范式非常适合批处理、精确逻辑组合和可审计自动化。</p>
+<p>但现实中有大量工作，在动手之前连人自己都报不出满意的参数。画一条贝塞尔曲线时，人先把控制点往左上拖，看到弧度过弯就往回收一点，拖到一半又觉得该调另一端；剪视频时在时间轴上来回拖动寻找最自然的切点；旋转三维模型寻找既看清轮廓又不遮挡细节的角度；在画布上挪动一行文字看它与旁边的配图是否挨得太近。人机交互研究把这种直接对着可见对象操作、做一点就能立刻看见画面反馈的方式称为<strong>直接操纵</strong>（direct manipulation）<a id="fnref:33-1" href="#fn:33" class="footnote-ref"><sup>33</sup></a>。在这类任务里，下一步怎么动取决于上一步刚刚看到的即时结果，决定本身就是在眼手协同的即时反馈里一步步调出来的。试图用“再往左上挪一点、稍微平滑一点”这类离散文字符号去遥控连续空间信号，无论模型推理速度多快，效率都远不如鼠标、触控板或压感笔的直接操纵。</p>
+<p>当然，两者同样可以接力配合：等用户亲手把第一张照片的色调调到满意，再让 Agent “照这组参数批量处理同组其余照片”，自然语言与批量执行立刻就接上了最顺手的那一段。</p>
+<h3 id="3-3-aci-不等于-hci-给-agent-顺手的工具-不等于给人顺手的界面">3.3 ACI 不等于 HCI：给 Agent 顺手的工具，不等于给人顺手的界面 <a class="heading-anchor" href="#3-3-aci-%E4%B8%8D%E7%AD%89%E4%BA%8E-hci-%E7%BB%99-agent-%E9%A1%BA%E6%89%8B%E7%9A%84%E5%B7%A5%E5%85%B7-%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%BB%99%E4%BA%BA%E9%A1%BA%E6%89%8B%E7%9A%84%E7%95%8C%E9%9D%A2" aria-label="链接到本节">#</a></h3>
+<p>“AI 加命令行”之所以听起来很有说服力，是因为它准确看到了架构的下半截。2024 年普林斯顿团队在提出 SWE-agent 的论文（NeurIPS 2024）中，正式界定了 <strong>ACI（Agent-Computer Interface，智机接口）</strong> 这一概念：语言模型代理是一类全新的软件使用者，它能执行哪些操作、每次操作后能看到什么反馈，直接决定了自动化工程任务的成败<a id="fnref:34-1" href="#fn:34" class="footnote-ref"><sup>34</sup></a>。</p>
+<p>论文在 SWE-bench Lite 上做过一组很有说服力的搜索工具对照实验<a id="fnref:35-1" href="#fn:35" class="footnote-ref"><sup>35</sup></a>。人类程序员在编辑器里搜代码，常常按几次“下一个”，扫一眼上下文找到目标就停手；研究团队起初给 Agent 设计了类似的逐条翻看界面（Iterative），允许用 <code>next</code> 或 <code>prev</code> 翻页查看匹配片段，结果匹配项一多，Agent 往往会一条条翻下去直到看完所有结果，还没开始改代码就耗掉了大量上下文和调用预算，任务解决率只有 <strong>12.0%</strong>。换成另一种设计（Summarized），先把搜索结果汇总呈现，匹配过多时提示 Agent 缩小查询条件，任务解决率便提升到了 <strong>18.0%</strong>。编辑工具也是同理：Agent 指定替换起止行后，工具在改完后连同行号回显相关片段，一旦检出语法错误就当场拒绝并标出出错位置，让 Agent 下一步直接修正<a id="fnref:35-2" href="#fn:35" class="footnote-ref"><sup>35</sup></a>。</p>
+<p>SWE-agent 的这组实验其实反过来证明了一件事：<strong>AI Agent 和人类根本不是同一种软件使用者。</strong> 模型处理线性 Token 序列、上下文预算有限，信息噪声一多就会迷失，因此它最需要紧凑、汇总、无头执行的命令行与结构化接口；人类依托二维视觉并行核验和连续直接操纵，最需要能一眼扫清全局、并排对比和局部撤销的图形界面。</p>
+<p>因此，<strong>面向机器的执行层（ACI）越来越 CLI 化、API 化、无头化，完全推不出面向人类的呈现层（HCI）也要退回纯文本。</strong> 把 ACI 当成 HCI，等于要求两种认知方式完全不同的使用者共用同一副接口。在更合理的 AI 时代交互架构里，Agent 扮演的是中间的语义编排层，将上下两层清晰解耦：</p>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">flowchart TB
+  Human[&quot;人类使用者（决策、核验、局部微调）&quot;]
+  HCI[&quot;HCI 人机接口层：图形界面 / 按需交互组件 / 直接操纵视口&quot;]
+  Agent[&quot;AI 语义编排层（LUI）：意图拆解、上下文裁剪、异常汇总&quot;]
+  ACI[&quot;ACI 智机接口层：无头 CLI / 结构化 API / MCP / 系统调用&quot;]
+  OS[&quot;操作系统内核与应用运行时&quot;]
+
+  Human &lt;--&gt;|&quot;二维视觉并行核验 / 连续空间操纵&quot;| HCI
+  HCI &lt;--&gt; Agent
+  Agent &lt;--&gt;|&quot;结构化参数 / JSON / 返回契约&quot;| ACI
+  ACI &lt;--&gt; OS
+</code></pre>
+</div>
+<p>放回照片备份场景，底层的逐项任务记录两头都用得上，但形态截然不同：向下交给 Agent 的可以是一份简短的 JSON（含任务编号、文件标识、状态和错误原因）与按标识重试的命令行或文件 API（不少应用也会通过 MCP 暴露这类工具），省去代理从滚动日志里猜文件名的麻烦；向上呈现给人的，则是一份能展开明细、并排看原图、勾选覆盖策略和单步撤销的视觉面板，哪怕最初那句自然语言指令和最后那两张缩略图就出现在同一个混合交互窗口里。事实上，就连传统终端生态本身，也在通过支持结构化表格流的 Nushell、支持内联图像协议的 Kitty 与 WezTerm，以及把代码、表格和图像放进同一画布的 Jupyter Notebook，主动突破纯字符流的边界。</p>
+<hr />
+<h2 id="4-ai-时代交互设计的重心转移">4 AI 时代交互设计的重心转移 <a class="heading-anchor" href="#4-ai-%E6%97%B6%E4%BB%A3%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E7%9A%84%E9%87%8D%E5%BF%83%E8%BD%AC%E7%A7%BB" aria-label="链接到本节">#</a></h2>
+<p>结合前面三部分的讨论，AI 时代真正变薄的是“为了替人组装命令而堆出来的繁琐菜单和样板表单”，而不是图形界面或 UI/UX 工程本身的价值。交互设计的重心，正在转向两项更难被自动化的核心职责。</p>
+<p>第一项职责，是<strong>定义不可妥协的交互与状态契约</strong>。无论是平台原生应用还是 AI 生成的前端原型，操作范围的界定（过滤还是全局搜索、跳过单张还是跳过后续同名冲突）、独立的后台任务状态机、异常恢复、无障碍路径和异步防竞态，都必须在写代码或写生成提示词之前由人类明确下来，并在真实用户手上跑通验收。</p>
+<p>第二项职责，是<strong>设计面向人机协作的核验、微调与分级撤销界面</strong>。当越来越多执行步骤由 Agent 在底层 ACI 上静默完成，用户的新难题不再是“某个功能藏在哪一级菜单里”，而是“怎样用最短时间确认 AI 改对了没有、越没越权，以及出了差错怎样局部修正或精准回退”。</p>
+<p>把文件复制再往前推一步，这个问题立刻变得具体：假设首次手动拷了 97 张，Agent 后来补拷了 2 张，现在点击“撤销刚才的操作”，究竟该撤销 Agent 刚补的那 2 张，还是撤销整批 99 张？如果用户后来还直接在移动硬盘上修过其中一张照片，撤销复制绝不能把刚修完的改动一并抹掉。要撑起这种局部可回退的信任感，后台明细不能只记文件的当前状态，还必须按操作批次记账（谁在什么时候拷了哪几张、落盘到了哪里、目标文件此后有没有被外部修改过）；前端则要把这份账本压缩成人类一眼能审阅、能按批次单独勾选撤销的确认视图。哪怕到了第二天，用户早就忘了当时跟 Agent 说的原话，依然能凭清晰的视觉操作记录精准兜底。</p>
+<p>沿着这套分层往前走一步，下一个问题也随之出现：既然面向 Agent 的 ACI 这一层确实偏爱命令行和结构化接口，那么技术圈紧跟着流行起来的另一句话（“所以 AI 时代更适合 Linux 命令行”）到底说对了哪一半，又混淆了哪几层？<a href="./04-toolchain.html">下一篇</a>将把操作系统、Shell 语法（Bash、<code>pwsh</code>、Nushell）、专业应用接口和返回给模型的上下文逐层拆开。</p>
+<hr />
+<h2 id="结语-界面没有消失-只是在重新分层">结语：界面没有消失，只是在重新分层 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E7%95%8C%E9%9D%A2%E6%B2%A1%E6%9C%89%E6%B6%88%E5%A4%B1-%E5%8F%AA%E6%98%AF%E5%9C%A8%E9%87%8D%E6%96%B0%E5%88%86%E5%B1%82" aria-label="链接到本节">#</a></h2>
+<p>回到开篇那次中断的文件复制，一个让人敢放心按下去的“重试”按钮，牵动的是后台逐项记录、任务状态机、冲突作用范围、无障碍焦点和三端平台控件的整套工程边界。Windows 的 Fluent 2 / WinUI 3、macOS 的 Apple HIG / SwiftUI、Linux 的 GNOME Libadwaita 与 KDE Kirigami，都在用设计变量和标准控件替开发者兜底公共交互基础设施，但业务契约与异常恢复仍须应用自己写实。</p>
+<p>AI 生成工具大幅压低了搭建前端原型的门槛，却没有替人省掉这些判断。抽离业务约束的模糊提示词叠加默认组件栈，只会产出外观雷同却经不起异常测试的界面壳子；只有把状态流转、操作范围和无障碍底线写进生成条件，再交给真实用户按目标任务实测修正，生成速度才能真正转化成软件质量。</p>
+<p>同样地，CLI、GUI 与自然语言对话从来不是谁淘汰谁的线性替代。<strong>受限于人类的二维视觉核验带宽与连续直接操纵对即时反馈的依赖，AI 擅长调用无头命令行不会让图形界面消亡，而是推动面向机器的 ACI 与面向人类的 HCI 清晰分层</strong>：向下把精确执行交给命令行与结构化 API，向上为人保留低负荷、可核验、可局部撤销的交互界面。</p>
+<hr />
+<h2 id="附录-wcag-2-2-易混条款与前端实现验收要点">附录：WCAG 2.2 易混条款与前端实现验收要点 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-wcag-2-2-%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E4%B8%8E%E5%89%8D%E7%AB%AF%E5%AE%9E%E7%8E%B0%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9" aria-label="链接到本节">#</a></h2>
+<h3 id="1-wcag-2-2-常见易混条款速查">1. WCAG 2.2 常见易混条款速查 <a class="heading-anchor" href="#1-wcag-2-2-%E5%B8%B8%E8%A7%81%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E9%80%9F%E6%9F%A5" aria-label="链接到本节">#</a></h3>
+<p>以下按 WCAG 2.2 整理桌面与跨平台开发中容易混淆的条款<a id="fnref:36-1" href="#fn:36" class="footnote-ref"><sup>36</sup></a>。评估桌面原生应用时，可对照 W3C WCAG2ICT 的说明，将网页操作映射到对应平台控件与窗口，并结合核心任务做端到端实测<a id="fnref:15-2" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>WCAG 2.2 条款与级别</th>
+<th>实践中容易混淆的边界与验收要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>键盘操作</td>
+<td>2.1.1（A）</td>
+<td>须覆盖全部核心功能（功能本身依赖特定输入轨迹等极少数例外），且无须限定按键时限；不能只测 <code>Tab</code> 能否移动焦点</td>
+</tr>
+<tr>
+<td>焦点顺序</td>
+<td>2.4.3（A）</td>
+<td><code>Tab</code> 与 <code>Shift+Tab</code> 须符合操作逻辑；重点验收关闭对话框或重排布局后，焦点能否准确回到原操作窗格</td>
+</tr>
+<tr>
+<td>焦点可见与防遮挡</td>
+<td>2.4.7、2.4.11（AA）</td>
+<td>焦点框视觉清晰，且底部进度条或悬浮面板弹出时不能完全遮住当前获得焦点的控件（2.4.11）</td>
+</tr>
+<tr>
+<td>状态消息</td>
+<td><a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">4.1.3（AA）</a></td>
+<td>后台任务完成或出错时，须在不抢走用户当前焦点的前提下让屏幕阅读器获知状态更新</td>
+</tr>
+<tr>
+<td>文本对比度</td>
+<td>1.4.3（AA）</td>
+<td>普通文本不低于 4.5∶1，大号文本不低于 3∶1；次要灰色路径与出错原因同样要测（大号文本字号、字重、CJK 等效尺寸及禁用控件例外见条款说明<a id="fnref:37-1" href="#fn:37" class="footnote-ref"><sup>37</sup></a>）</td>
+</tr>
+<tr>
+<td>文本放大</td>
+<td><a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html">1.4.4（AA）</a></td>
+<td>不借助辅助技术将文本放大至 200% 且不丢内容或功能（字幕与文字图像除外）；不等同于仅调整系统全局 DPI 缩放</td>
+</tr>
+<tr>
+<td>拖拽替代</td>
+<td>2.5.7（AA）</td>
+<td>依赖拖拽的功能须提供无需拖拽的单指针（点击或触摸）替代路径，如先点选再点“复制到”；仅提供键盘快捷键不一定满足<a id="fnref:16-2" href="#fn:16" class="footnote-ref"><sup>16</sup></a></td>
+</tr>
+<tr>
+<td>点击目标尺寸</td>
+<td>2.5.8（AA）</td>
+<td>默认至少 24 × 24 CSS 像素（满足特定间距、等效操作或行内链接等除外）；CSS 像素不等同物理像素，勿与 2.5.5（AAA，44 × 44）混用<a id="fnref:38-1" href="#fn:38" class="footnote-ref"><sup>38</sup></a></td>
+</tr>
+<tr>
+<td>交互触发动画</td>
+<td><a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">2.3.3（AAA）</a></td>
+<td>允许关闭非必要的交互触发运动动画；验收时可开启系统“减弱动态效果”观察面板展开与预览切换是否配合关闭</td>
+</tr>
+</tbody>
+</table>
+<p>实际验收时有两个容易漏测的环节最好分开检查：一是打开与关闭对话框时，焦点能不能准确进入并回到原位；二是后台任务结束时，正在别处操作的读屏用户能不能听到结果且不打断手头动作。</p>
+<h3 id="2-主题状态叠加与异步竞态验收要点">2. 主题状态叠加与异步竞态验收要点 <a class="heading-anchor" href="#2-%E4%B8%BB%E9%A2%98%E7%8A%B6%E6%80%81%E5%8F%A0%E5%8A%A0%E4%B8%8E%E5%BC%82%E6%AD%A5%E7%AB%9E%E6%80%81%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9" aria-label="链接到本节">#</a></h3>
+<p><strong>状态叠加时的对比度陷阱。</strong> 检查主题适配不能只看静止页面。应先选中一条带错误提示的记录并保持键盘聚焦，再连续切换浅色、深色与系统高对比度主题，同时核对文件名、错误说明和焦点框。最常见的问题出现在多个状态叠在一起时，例如深色或高对比度主题下，选中态高亮背景盖住了原本用于警示的红色或黄色文字。</p>
+<p><strong>输入绑定与异步防竞态。</strong> 以 WinUI 为例，双向绑定的 <code>TextBox.Text</code> 默认在失去焦点（<code>LostFocus</code>）时才更新数据源，做实时搜索时须将 <code>UpdateSourceTrigger</code> 显式设为 <code>PropertyChanged</code><a id="fnref:39-1" href="#fn:39" class="footnote-ref"><sup>39</sup></a>。在所有平台上，连续输入触发异步查询时都应故意制造“先发后至”的测试用例（先搜 <code>IMG_0</code> 并延迟返回，紧接着补成 <code>IMG_0042</code> 让后发结果先渲染，再放行旧查询），确认通过请求编号与 <code>CancellationToken</code> 拦截了过期结果。大列表快速滚动时的异步缩略图解码也是同理：虚拟化控件被复用后，图片解码完成写回界面前必须再次核对它当前绑定的文件对象，防止旧图串行贴到新条目上。</p>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Don Norman、Jakob Nielsen，<a href="https://www.nngroup.com/articles/definition-user-experience/">The Definition of User Experience (UX)</a>，1998-08-08，访问于 2026-10-07。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p><a href="https://www.iso.org/standard/63500.html">ISO 9241-11:2018</a>；<a href="https://csrc.nist.gov/glossary/term/usability">NIST: Usability</a>，访问于 2026-10-07。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p><a href="https://www.iso.org/standard/78176.html">ISO/IEC 25010:2023</a>，标准预览第 3.4 节及其子条目，访问于 2026-10-07。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p><a href="https://www.iso.org/standard/77520.html">ISO 9241-210:2019</a>，官方公开摘要，访问于 2026-10-07。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>Don Norman，<a href="https://jnd.org/signifiers-not-affordances/">Signifiers, not affordances</a>，2008-11-17，原刊于 <em>Interactions</em> 15(6)，访问于 2026-10-07。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p>Jakob Nielsen，<a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>，1994 年初刊，访问于 2026-10-07。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>Files Community，<a href="https://files.community/blog/posts/v4-0-0">Announcing Files v4.0</a>，2025-09-03，访问于 2026-10-07。发布说明记录了拆分过滤与搜索以及多栏布局焦点修复，不代表对当前最新版的整体评测。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:7-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>Jakob Nielsen，<a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive Disclosure</a>，2006-12-03，访问于 2026-10-07。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>KDE，<a href="https://develop.kde.org/hig/powerful_when_needed/">Powerful when needed</a>（KDE HIG），访问于 2026-10-07。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p>Microsoft，<a href="https://fluent2.microsoft.design/layout">Layout — Fluent 2</a>，访问于 2026-12-11。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p>Google Design，<a href="https://design.google/library/expressive-material-design-google-research">Better, Easier, Emotional UX</a>，访问于 2026-10-07。研究人员用眼动设备记录参与者在十款应用中找到关键控件的速度，“up to four times faster”针对邮件应用同时调整按钮大小、位置与颜色后的控件发现速度，不代表整体任务耗时缩减四倍。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p>Kate Moran，<a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">The Aesthetic-Usability Effect</a>（NN/g，页面标注复核于 2026-09-01），访问于 2026-10-07。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>Files Community，<a href="https://www.files.community/blog/posts/v4-2-0">Announcing Files v4.2</a>，2026-07-05，访问于 2026-10-07。记录在 File In Use 对话框增加 Skip 按钮。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>GNOME，<a href="https://developer.gnome.org/hig/patterns/feedback/dialogs.html">Dialogs</a>（GNOME HIG），访问于 2026-10-07。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p>W3C，<a href="https://www.w3.org/WAI/standards-guidelines/wcag/non-web-ict/">WCAG2ICT Overview</a>；<a href="https://www.w3.org/TR/2025/NOTE-wcag2ict-22-20251211/">Guidance on Applying WCAG 2 to Non-Web ICT</a>（2025-12-11 Group Note），访问于 2026-10-07。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:15-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>W3C，<a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">Understanding SC 2.5.7: Dragging Movements</a>，访问于 2026-10-07。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:16-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/develop/performance/keep-ui-thread-responsive">Keep the UI thread responsive</a> 与 <a href="https://learn.microsoft.com/en-us/windows/apps/develop/performance/optimize-gridview-and-listview">Optimize ListView and GridView performance for WinUI</a>，访问于 2026-10-07。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/xaml-theme-resources">XAML theme resources</a>，访问于 2026-10-07。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design">Screen sizes and breakpoints for responsive design</a>，访问于 2026-10-07。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/infobar">InfoBar</a> 与 <a href="https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/dialogs-and-flyouts/dialogs">Dialog controls</a>，访问于 2026-10-07。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:21">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/design/accessibility/accessibility-overview">Accessibility overview</a>，访问于 2026-10-07。<a href="#fnref:21-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:22">
+<p>Apple Developer，<a href="https://developer.apple.com/design/human-interface-guidelines/color">Human Interface Guidelines: Color</a>，访问于 2026-12-11。<a href="#fnref:22-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:23">
+<p>Apple Developer，<a href="https://developer.apple.com/documentation/swiftui/navigationsplitview">NavigationSplitView</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/sheets">Sheets</a> 和 <a href="https://developer.apple.com/design/human-interface-guidelines/alerts">Alerts</a>。<a href="#fnref:23-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:24">
+<p>Apple Developer，<a href="https://developer.apple.com/documentation/swiftui/accessibility-fundamentals">Accessibility fundamentals (SwiftUI)</a>，访问于 2026-12-11。<a href="#fnref:24-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:25">
+<p>GNOME，<a href="https://developer.gnome.org/hig/guidelines/ui-styling.html">UI Styling</a>（GNOME HIG），访问于 2026-10-07。<a href="#fnref:25-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:26">
+<p>GNOME，<a href="https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/">Libadwaita Documentation</a>，访问于 2026-12-11。<a href="#fnref:26-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:27">
+<p>KDE，<a href="https://develop.kde.org/frameworks/kirigami/">Kirigami Framework Documentation</a>，访问于 2026-12-11。<a href="#fnref:27-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:28">
+<p>GTK，<a href="https://docs.gtk.org/gtk4/section-accessibility.html">Accessibility</a>。GTK 4 的标准控件实现了 <code>GtkAccessible</code>，应用可以补充操作名称、状态和控件之间的关系；另见 Qt 的<a href="https://doc.qt.io/qt-6/accessible.html">无障碍接口说明</a>。<a href="#fnref:28-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:29">
+<p>Vercel，<a href="https://v0.app/docs/design-systems-legacy">Design systems — legacy</a>、<a href="https://v0.app/docs/text-prompting">Text Prompting</a> 与 <a href="https://v0.app/docs/design-systems-2">Design Systems 2.0</a>，访问于 2026-10-07。<a href="#fnref:29-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:29-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:30">
+<p>Tailwind CSS，<a href="https://tailwindcss.com/docs/styling-with-utility-classes">Styling with utility classes</a>，访问于 2026-10-07。<a href="#fnref:30-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:31">
+<p>Kate Moran，<a href="https://www.nngroup.com/articles/usability-testing-101/">Usability (User) Testing 101</a>（NN/g），访问于 2026-10-07。<a href="#fnref:31-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:32">
+<p>Raluca Budiu，<a href="https://www.nngroup.com/articles/true-score/">Why You Cannot Trust Numbers from Qualitative Usability Studies</a>（NN/g，2021-05-23），访问于 2026-10-07。<a href="#fnref:32-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:33">
+<p>Ben Shneiderman，<a href="https://www.cs.umd.edu/~ben/papers/Shneiderman1983Direct.pdf">Direct Manipulation: A Step Beyond Programming Languages</a>，<em>Computer</em>，1983 年。文中讨论了操作对象可见、可逐步调整和撤销，以及立即看见操作结果的设计原则。<a href="#fnref:33-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:34">
+<p>John Yang、Carlos E. Jimenez、Alexander Wettig、Kilian Lieret、Shunyu Yao、Karthik Narasimhan、Ofir Press，<a href="https://arxiv.org/abs/2405.15793">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</a>（NeurIPS 2024），访问于 2026-12-11。<a href="#fnref:34-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:35">
+<p>论文的<a href="https://arxiv.org/html/2405.15793v2">第 3 节、图 5、图 6、表 3 和第 5 节</a>分别对比了搜索界面（Iterative vs Summarized）、编辑工具设计与 SWE-bench Lite 上的任务解决率。<a href="#fnref:35-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:35-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:36">
+<p>W3C，<a href="https://www.w3.org/TR/2024/REC-WCAG22-20241212/">Web Content Accessibility Guidelines (WCAG) 2.2</a>（2024-12-12 Recommendation），访问于 2026-10-07。<a href="#fnref:36-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:37">
+<p>W3C，<a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">Understanding SC 1.4.3: Contrast (Minimum)</a>，访问于 2026-10-07。<a href="#fnref:37-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:38">
+<p>W3C，<a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">Understanding SC 2.5.8: Target Size (Minimum)</a>，访问于 2026-10-07。<a href="#fnref:38-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:39">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/windows/apps/develop/data-binding/data-binding-in-depth">Windows data binding in depth</a>，访问于 2026-10-07。<a href="#fnref:39-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="./01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="./02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+        <li>
+            <a href="./04-toolchain.html">AI Agent 如何衔接命令行与专业工具链</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./02-maintainers.html" rel="prev"><span>← 上一篇</span><strong>补丁越来越多，谁来维护开源软件？</strong></a>
+    <a href="./04-toolchain.html" rel="next"><span>下一篇 →</span><strong>AI Agent 如何衔接命令行与专业工具链</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc" data-folio="toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%B8%80%E6%AC%A1%E6%B2%A1%E6%9C%89%E8%A7%A3%E9%87%8A%E6%B8%85%E6%A5%9A%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%8D%E5%88%B6">导读：一次没有解释清楚的文件复制</a>
+    <a class="level-2" href="#1-%E4%B8%80%E6%AC%A1%E5%A4%8D%E5%88%B6%E5%A4%B1%E8%B4%A5%E8%83%8C%E5%90%8E-ui-ux-%E6%98%AF%E5%B7%A5%E7%A8%8B%E7%BA%A6%E6%9D%9F-%E4%B8%8D%E6%98%AF%E5%A4%96%E8%A7%82%E8%A3%85%E9%A5%B0">1 一次复制失败背后：UI/UX 是工程约束，不是外观装饰</a>
+    <a class="level-3" href="#1-1-%E5%8F%AF%E7%94%A8%E6%80%A7-%E6%93%8D%E4%BD%9C%E7%BA%BF%E7%B4%A2%E4%B8%8E%E6%B8%85%E6%99%B0%E7%9A%84%E6%93%8D%E4%BD%9C%E8%8C%83%E5%9B%B4">1.1 可用性、操作线索与清晰的操作范围</a>
+    <a class="level-3" href="#1-2-%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D-%E6%97%A0%E9%9A%9C%E7%A2%8D%E4%B8%8E%E5%BC%82%E6%AD%A5%E5%93%8D%E5%BA%94">1.2 任务状态机、异常恢复、无障碍与异步响应</a>
+    <a class="level-3" href="#1-3-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E5%AF%B9%E7%85%A7-%E8%AE%BE%E8%AE%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E6%A0%87%E5%87%86%E6%8E%A7%E4%BB%B6%E6%9B%BF%E5%BC%80%E5%8F%91%E8%80%85%E5%B0%81%E8%A3%85%E4%BA%86%E4%BB%80%E4%B9%88">1.3 三端对称对照：设计系统与标准控件替开发者封装了什么</a>
+    <a class="level-2" href="#2-ai-%E5%86%99%E5%AE%8C%E7%95%8C%E9%9D%A2%E4%B9%8B%E5%90%8E-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8D%E8%80%8C%E5%8D%83%E7%AF%87%E4%B8%80%E5%BE%8B-%E4%B8%94%E6%9B%B4%E9%9A%BE%E9%AA%8C%E6%94%B6">2 AI 写完界面之后：为什么反而千篇一律，且更难验收？</a>
+    <a class="level-3" href="#2-1-%E7%9B%B8%E4%BC%BC%E7%95%8C%E9%9D%A2%E6%80%8E%E6%A0%B7%E4%BA%A7%E7%94%9F">2.1 相似界面怎样产生</a>
+    <a class="level-3" href="#2-2-%E6%8A%8A%E4%B8%9A%E5%8A%A1%E7%BA%A6%E6%9D%9F%E5%86%99%E8%BF%9B%E6%9D%A1%E4%BB%B6-%E5%B9%B6%E7%94%A8%E7%9C%9F%E5%AE%9E%E7%94%A8%E6%88%B7%E6%A3%80%E9%AA%8C">2.2 把业务约束写进条件，并用真实用户检验</a>
+    <a class="level-2" href="#3-ai-%E6%93%85%E9%95%BF%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B9%8B%E5%90%8E-%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E8%BF%98%E6%9C%89%E5%BF%85%E8%A6%81%E5%90%97">3 AI 擅长命令行之后，图形界面还有必要吗？</a>
+    <a class="level-3" href="#3-1-%E8%BE%93%E5%85%A5%E5%8E%8B%E7%BC%A9%E6%88%90%E4%B8%80%E5%8F%A5%E8%AF%9D-%E4%B8%8D%E4%BB%A3%E8%A1%A8%E8%BE%93%E5%87%BA%E4%B9%9F%E8%83%BD%E5%8E%8B%E7%BC%A9%E6%88%90%E6%96%87%E6%9C%AC">3.1 输入压缩成一句话，不代表输出也能压缩成文本</a>
+    <a class="level-3" href="#3-2-%E6%9C%89%E4%BA%9B%E5%86%B3%E7%AD%96%E4%B8%8D%E6%98%AF%E5%85%88%E4%B8%8B%E4%BB%A4-%E8%80%8C%E6%98%AF%E5%9C%A8%E7%9B%B4%E6%8E%A5%E6%93%8D%E7%BA%B5%E4%B8%AD%E4%BA%A7%E7%94%9F%E7%9A%84">3.2 有些决策不是先下令，而是在直接操纵中产生的</a>
+    <a class="level-3" href="#3-3-aci-%E4%B8%8D%E7%AD%89%E4%BA%8E-hci-%E7%BB%99-agent-%E9%A1%BA%E6%89%8B%E7%9A%84%E5%B7%A5%E5%85%B7-%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%BB%99%E4%BA%BA%E9%A1%BA%E6%89%8B%E7%9A%84%E7%95%8C%E9%9D%A2">3.3 ACI 不等于 HCI：给 Agent 顺手的工具，不等于给人顺手的界面</a>
+    <a class="level-2" href="#4-ai-%E6%97%B6%E4%BB%A3%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E7%9A%84%E9%87%8D%E5%BF%83%E8%BD%AC%E7%A7%BB">4 AI 时代交互设计的重心转移</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E7%95%8C%E9%9D%A2%E6%B2%A1%E6%9C%89%E6%B6%88%E5%A4%B1-%E5%8F%AA%E6%98%AF%E5%9C%A8%E9%87%8D%E6%96%B0%E5%88%86%E5%B1%82">结语：界面没有消失，只是在重新分层</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-wcag-2-2-%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E4%B8%8E%E5%89%8D%E7%AB%AF%E5%AE%9E%E7%8E%B0%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9">附录：WCAG 2.2 易混条款与前端实现验收要点</a>
+    <a class="level-3" href="#1-wcag-2-2-%E5%B8%B8%E8%A7%81%E6%98%93%E6%B7%B7%E6%9D%A1%E6%AC%BE%E9%80%9F%E6%9F%A5">1. WCAG 2.2 常见易混条款速查</a>
+    <a class="level-3" href="#2-%E4%B8%BB%E9%A2%98%E7%8A%B6%E6%80%81%E5%8F%A0%E5%8A%A0%E4%B8%8E%E5%BC%82%E6%AD%A5%E7%AB%9E%E6%80%81%E9%AA%8C%E6%94%B6%E8%A6%81%E7%82%B9">2. 主题状态叠加与异步竞态验收要点</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.b0e4f861e824a998.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.04be63eccea8dc49.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer" data-folio="footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

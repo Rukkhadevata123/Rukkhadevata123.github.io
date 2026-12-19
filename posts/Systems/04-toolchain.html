@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="zh-CN" class="frame-raised feed-cards custom-leading" data-seed="hanabi" data-seeds="atri yoimiya forest gentoo hanabi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <title>AI Agent 如何衔接命令行与专业工具链 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/x-icon" sizes="any" href="../../favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="把操作系统、Shell 语法、专业应用接口与模型上下文四层拆开：承认 POSIX CLI 的生态红利，平行对比 macOS、Windows、Linux 三端专业工具链与 Bash、pwsh、Nushell 三种 Shell 的真实取舍，并梳理四类桌面与执行环境组合。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/Systems/04-toolchain.html">
+    <meta property="og:title" content="AI Agent 如何衔接命令行与专业工具链">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/Systems/04-toolchain.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="把操作系统、Shell 语法、专业应用接口与模型上下文四层拆开：承认 POSIX CLI 的生态红利，平行对比 macOS、Windows、Linux 三端专业工具链与 Bash、pwsh、Nushell 三种 Shell 的真实取舍，并梳理四类桌面与执行环境组合。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <script>
+        try {
+            const root = document.documentElement;
+            root.dataset.pendingControls = "";
+            document.addEventListener("DOMContentLoaded", () => delete root.dataset.pendingControls);
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+            if (mode === "system") delete root.dataset.theme;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed && root.dataset.seeds.split(" ").includes(seed)) root.dataset.seed = seed;
+        } catch { }
+    </script>
+    <link rel="stylesheet" href="../../assets/razorfolio.57897d253e74c997.css">
+    <link rel="stylesheet" href="../../assets/code.7e2d57292d51b48a.css">
+    <link rel="stylesheet" href="../../assets/search.b89e7fe9c89aa190.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4395b7f7ba03727a.css">
+    <link rel="stylesheet" href="../../assets/math.9903527c76f4c4c1.css">
+    <link rel="stylesheet" href="../../assets/images.3d8fc0a0a2cef391.css">
+    <link rel="stylesheet" href="../../assets/print.d5a4af5e0a36c05c.css">
+    <link rel="stylesheet" href="../../assets/theme.7b35bcf09680eee9.css">
+    <link rel="stylesheet" href="../../styles/hanabi.50c9f0d488f20558.css">
+    <link rel="stylesheet" href="../../styles/home.d48fdb1c612d7f11.css">
+    <script src="../../assets/theme.6be8f44b7df92e83.js" defer></script>
+    <script src="../../assets/search.db74b1f51dca2672.js" defer></script>
+    <script src="../../assets/pagination.28f6f1a92601681d.js" defer></script>
+    <script src="../../scripts/cover.bad514ee30f1f805.js" defer></script>
+</head>
+<body data-folio-page="article">
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header" data-folio="header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../images/hanabi.svg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-label="站内搜索" aria-haspopup="dialog" aria-controls="rf-search" inert>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker inert>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-controls="rf-palettes" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" id="rf-palettes" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="atri">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>松林绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>鸢尾紫</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="true" data-seed-option="hanabi">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>花火</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" inert>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="mode-system" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4"/>
+                        <path class="mode-light" d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        <path class="mode-dark" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b43e55fde98d39aa.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔多个关键词，结果须全部匹配。↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card" data-folio="sidebar">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html" aria-current="page">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar" data-folio="sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../AI/mcp.html">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="./02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="./03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="./04-toolchain.html" aria-current="page">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="./05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="./06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article data-folio="article">
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>AI Agent 如何衔接命令行与专业工具链</h1>
+        <p class="article-lead">把操作系统、Shell 语法、专业应用接口与模型上下文四层拆开：承认 POSIX CLI 的生态红利，平行对比 macOS、Windows、Linux 三端专业工具链与 Bash、pwsh、Nushell 三种 Shell 的真实取舍，并梳理四类桌面与执行环境组合。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-e7b3bbe7bb9fe4b88ee5b7a5e7a88b">系统与工程</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-12-11">2026-12-11</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-11">2026-12-11</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 36 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+            <li><a class="tag-chip" href="../../tags/11b39c93777e8f1f3983bdba7c72b22fe68cfea20c677e9de53e17cb7dbfb19f.html">#Agent</a></li>
+            <li><a class="tag-chip" href="../../tags/e759793341ff3757eaa76e814db0170ec13b6b0a988a742d9a81240c505f48ec.html">#CLI</a></li>
+            <li><a class="tag-chip" href="../../tags/a733285486d5438327c37af6e6e84a69a6c6f22aae74b94d33cf88c6eeda93cc.html">#Shell</a></li>
+            <li><a class="tag-chip" href="../../tags/53f13ae99ed53bd346eb8e1c8cefb7ef8260683b50401caf101360967ea052aa.html">#MCP</a></li>
+            <li><a class="tag-chip" href="../../tags/f9f9595e5abb085e851339c947d04ebc39a9b924600e1b5a42b1fee16b30427f.html">#WSL</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc" data-folio="toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E%E4%B8%80%E4%BB%BD-gpu-%E5%B8%A7%E6%8D%95%E8%8E%B7%E8%AF%B4%E8%B5%B7">导读：从一份 GPU 帧捕获说起</a>
+    <a class="level-2" href="#1-%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%E5%8F%98%E9%87%8F-%E5%86%8D%E6%89%BF%E8%AE%A4-linux-cli-%E8%AF%B4%E5%AF%B9%E4%BA%86%E5%93%AA%E4%B8%80%E5%8D%8A">1 先分清四层变量，再承认 Linux CLI 说对了哪一半</a>
+    <a class="level-3" href="#1-1-ai-%E6%9B%B4%E9%80%82%E5%90%88-linux-%E5%91%BD%E4%BB%A4%E8%A1%8C-%E5%AF%B9%E5%9C%A8%E5%93%AA%E4%B8%80%E5%8D%8A">1.1 “AI 更适合 Linux 命令行”对在哪一半</a>
+    <a class="level-3" href="#1-2-%E6%8A%8A%E8%A2%AB%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88%E7%9A%84%E5%9B%9B%E5%B1%82%E6%8B%86%E5%BC%80">1.2 把被混为一谈的四层拆开</a>
+    <a class="level-2" href="#2-%E5%86%B3%E5%AE%9A%E4%BB%BB%E5%8A%A1%E8%83%BD%E4%B8%8D%E8%83%BD%E5%AE%8C%E6%88%90%E7%9A%84-%E5%BE%80%E5%BE%80%E6%98%AF%E4%B8%93%E4%B8%9A%E8%BD%AF%E4%BB%B6%E6%8E%A5%E5%8F%A3%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%83%BD%E5%8A%9B">2 决定任务能不能完成的，往往是专业软件接口与验证能力</a>
+    <a class="level-3" href="#2-1-%E5%9B%9B%E7%B1%BB%E6%8E%A5%E5%8F%A3%E5%A6%82%E4%BD%95%E9%85%8D%E5%90%88-%E4%BB%A5%E5%8F%8A%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E5%B8%A7%E6%8D%95%E8%8E%B7%E7%9A%84%E5%8C%BA%E5%88%AB">2.1 四类接口如何配合，以及时间线与帧捕获的区别</a>
+    <a class="level-3" href="#2-2-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E7%9A%84%E4%B8%93%E4%B8%9A%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%A1%88%E4%BE%8B">2.2 三端对称的专业工作流案例</a>
+    <a class="level-3" href="#2-3-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%BA%A6%E6%9D%9F-%E5%88%AB%E6%8A%8A%E5%8E%9F%E5%A7%8B%E8%B0%83%E8%AF%95%E8%BE%93%E5%87%BA%E7%9B%B4%E6%8E%A5%E7%81%8C%E8%BF%9B%E6%A8%A1%E5%9E%8B">2.3 上下文约束：别把原始调试输出直接灌进模型</a>
+    <a class="level-2" href="#3-%E6%8C%89%E4%B8%89%E4%B8%AA%E5%85%B1%E6%80%A7%E7%8E%AF%E8%8A%82%E5%B9%B3%E8%A1%8C%E6%8B%86%E8%A7%A3-bash-pwsh-%E4%B8%8E-nushell">3 按三个共性环节平行拆解：Bash、pwsh 与 Nushell</a>
+    <a class="level-3" href="#3-1-%E8%B0%83%E5%BA%A6%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7-%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E4%B8%8E%E5%AE%B9%E6%98%93%E8%A2%AB%E5%90%9E%E6%8E%89%E7%9A%84%E9%80%80%E5%87%BA%E7%A0%81">3.1 调度外部工具：参数传递与容易被吞掉的退出码</a>
+    <a class="level-3" href="#3-2-%E4%BC%A0%E9%80%92%E7%BB%93%E6%9E%84%E5%8C%96%E6%95%B0%E6%8D%AE-%E5%B9%B6%E8%B6%8A%E8%BF%87-%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C-%E4%BA%A4%E7%BB%99-llm">3.2 传递结构化数据，并越过“序列化边界”交给 LLM</a>
+    <a class="level-3" href="#3-3-%E8%AF%AD%E6%B3%95%E4%BB%A3%E9%99%85%E4%B8%8E%E5%AD%98%E9%87%8F%E7%94%9F%E6%80%81-%E5%91%BD%E4%BB%A4%E7%B2%98%E5%90%88%E4%B9%8B%E5%A4%96-ai-%E4%B9%9F%E5%9C%A8%E8%BD%AC%E5%90%91%E7%8E%B0%E4%BB%A3%E8%84%9A%E6%9C%AC">3.3 语法代际与存量生态：命令粘合之外，AI 也在转向现代脚本</a>
+    <a class="level-2" href="#4-%E6%A1%8C%E9%9D%A2%E7%B3%BB%E7%BB%9F-agent-%E6%89%A7%E8%A1%8C%E7%8E%AF%E5%A2%83-%E5%9B%9B%E7%A7%8D%E7%8E%B0%E5%AE%9E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BB%84%E5%90%88">4 桌面系统 ≠ Agent 执行环境：四种现实工作流组合</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E4%BB%8E%E7%BB%88%E7%AB%AF%E8%AF%AD%E6%B3%95%E8%BD%AC%E5%90%91%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%8E%A5%E5%8F%A3">结语：从终端语法转向可观测接口</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-%E4%B8%89%E7%A7%8D-shell-%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E4%B8%8E%E8%B7%A8%E8%BE%B9%E7%95%8C%E5%AE%9E%E6%B5%8B">附录：三种 Shell 的底层机制与跨边界实测</a>
+    <a class="level-3" href="#1-bash-%E8%BF%9B%E7%A8%8B%E6%9B%BF%E6%8D%A2%E4%B8%8E-pipefail-%E7%9B%B2%E5%8C%BA">1. Bash：进程替换与 pipefail 盲区</a>
+    <a class="level-3" href="#2-powershell-net-%E9%9B%86%E6%88%90%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C">2. PowerShell：.NET 集成与版本边界</a>
+    <a class="level-3" href="#3-nushell-%E5%8E%9F%E7%94%9F%E7%BB%93%E6%9E%84%E5%8C%96%E8%A1%A8%E6%A0%BC%E6%B5%81">3. Nushell：原生结构化表格流</a>
+    <a class="level-3" href="#4-%E8%B7%A8%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C%E7%9A%84%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C-0-1-2-%E6%9D%A1%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%BC%82%E5%B8%B8%E9%80%80%E5%87%BA%E7%A0%81">4. 跨序列化边界的可复现实验：0/1/2 条匹配与异常退出码</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body" data-folio="prose"><h2 id="导读-从一份-gpu-帧捕获说起">导读：从一份 GPU 帧捕获说起 <a class="heading-anchor" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E%E4%B8%80%E4%BB%BD-gpu-%E5%B8%A7%E6%8D%95%E8%8E%B7%E8%AF%B4%E8%B5%B7" aria-label="链接到本节">#</a></h2>
+<p><a href="./03-interface.html">上一篇</a>拆解了人机界面（HCI）与智机接口（ACI）的分层：面向 AI Agent 的执行面确实偏爱无头命令行和结构化接口。顺着这个观察，技术圈里流行起一句更进一步的判断：“AI 时代更适合 Linux 命令行。”</p>
+<p>把这句话放到具体工程任务里检验，很快就会发现它过于笼统。假设一款游戏里某一帧渲染突然卡顿（比如镜头第一次切到复杂水面时画面顿了一下，再看一次又恢复流畅），团队让 AI Agent 排查。在终端里搜索源码很快能找到水面着色器，可源码仓库里并没有那一帧几毫秒内究竟发生了什么：是 GPU 绘制通道变慢了，还是 CPU 停下来临时加载纹理让 GPU 空等？要找到真正原因，Agent 必须读取真实的 GPU 帧捕获和时间线，分析硬件执行记录，修改代码并重新构建，再用同一复现路径抓取新记录做前后对照<a id="fnref:1-1" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。在这一连串动作里，Shell 只负责启动程序；决定任务能不能跑通的，是专业工具链是否开放了可读取的运行时状态，以及目标硬件和软件环境是否就绪。</p>
+<p><strong>“AI 更适合 Linux 命令行”之所以总吵成口水战，是因为它把四个完全可以独立变化的层次混成了一团：操作系统与目标硬件、Shell 语法、专业应用接口，以及跨越工具边界返回给模型的上下文。</strong></p>
+<p>下文把这四层逐一拆开，先看清 Linux 命令行到底说对了哪一半，再对照 macOS、Windows、Linux 三端专业工具链以及 Bash、<code>pwsh</code>、Nushell 三种 Shell 的真实取舍，最后梳理日常桌面与 Agent 执行环境的四种现实组合。</p>
+<!-- more -->
+<hr />
+<h2 id="1-先分清四层变量-再承认-linux-cli-说对了哪一半">1 先分清四层变量，再承认 Linux CLI 说对了哪一半 <a class="heading-anchor" href="#1-%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%E5%8F%98%E9%87%8F-%E5%86%8D%E6%89%BF%E8%AE%A4-linux-cli-%E8%AF%B4%E5%AF%B9%E4%BA%86%E5%93%AA%E4%B8%80%E5%8D%8A" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-ai-更适合-linux-命令行-对在哪一半">1.1 “AI 更适合 Linux 命令行”对在哪一半 <a class="heading-anchor" href="#1-1-ai-%E6%9B%B4%E9%80%82%E5%90%88-linux-%E5%91%BD%E4%BB%A4%E8%A1%8C-%E5%AF%B9%E5%9C%A8%E5%93%AA%E4%B8%80%E5%8D%8A" aria-label="链接到本节">#</a></h3>
+<p>拆解任何流行判断前，先要如实承认它成立的那一部分。如果任务是改函数参数、搜调用处、编代码、跑单测或排线上日志，Linux 与 POSIX 命令行在当前的 AI 编程代理生态里确实握有三项扎实优势。</p>
+<p>首先是大模型的训练先验充足。开源代码库、系统文档、持续集成（CI）脚本和运维手册里积累了海量 Bash 与 POSIX 工具链用例，模型对 <code>grep</code>/<code>rg</code>、<code>sed</code>、<code>awk</code>、管道和重定向的熟悉度极高，零样本拼出可用命令的成功率稳定。例如 <code>mini-SWE-agent</code> 只给模型提供 Bash 这一个操作入口，复用了执行环境里现成的命令行工具，就能完成大量开源软件仓库的修复任务<a id="fnref:2-1" href="#fn:2" class="footnote-ref"><sup>2</sup></a>。</p>
+<p>其次是与云原生生产环境高度一致。绝大多数服务端应用、CI 流水线和容器镜像运行在 Linux 上。本地或容器里的 Agent 直接使用项目 CI 选好的镜像，编译器版本、依赖库、路径分隔符和构建脚本与线上完全对齐，碰到“本地能过、CI 报错”的排查任务尤为顺手。</p>
+<p>第三是成熟的无头执行传统。Unix 工具链长期强调标准输入、标准输出、标准错误、退出码和非交互批处理，天然符合上一篇讨论的智机接口（ACI）形态，极易被外层调度程序封装。</p>
+<p>问题在于，软件工程并不只有纯文本源码和 Linux 后端。一旦任务涉及特定操作系统的图形管线、商业软件内部运行态或特定硬件驱动，单靠终端命令顺手，就无法独立完成修改后的验证。</p>
+<h3 id="1-2-把被混为一谈的四层拆开">1.2 把被混为一谈的四层拆开 <a class="heading-anchor" href="#1-2-%E6%8A%8A%E8%A2%AB%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88%E7%9A%84%E5%9B%9B%E5%B1%82%E6%8B%86%E5%BC%80" aria-label="链接到本节">#</a></h3>
+<p>模型根据上下文决定下一步，外层调度程序（常称为 harness）负责把意图转成工具调用，再把裁剪后的输出送回模型，而真正执行动作的是底层编译器、调试器或专业软件。比如一次 <code>rg</code> 搜索命中了数千行，执行工具只截断前几十行交回模型，排在末尾的关键调用就会漏掉；此时换一种 Shell 再搜一遍，结果还是会截在同一个地方。</p>
+<p>要在不同平台之间做有意义的比较，必须把四层独立变量拆开定位：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>负责回答的核心问题</th>
+<th>能否独立替换</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统与目标硬件</td>
+<td>哪些内核特性、驱动、GPU API 和专有软件能真正运行？</td>
+<td>受目标软件与验证设备硬性约束</td>
+</tr>
+<tr>
+<td>Shell 语法与解释器</td>
+<td>引号、路径空格、管道与退出码怎样解析和传递？</td>
+<td>可跨平台安装（如跨平台 <code>pwsh</code>、Nushell、WSL 内 Bash）</td>
+</tr>
+<tr>
+<td>专业应用接口与验证链路</td>
+<td>Agent 能否读到符号索引、运行时断点变量、GPU 帧或成图？</td>
+<td>取决于目标软件开放的 CLI、API、MCP 与视觉接口</td>
+</tr>
+<tr>
+<td>Harness 与模型上下文</td>
+<td>工具定义占多少预算？返回结果怎样筛选降噪再送进模型？</td>
+<td>取决于代理编排与执行环境的序列化契约</td>
+</tr>
+</tbody>
+</table>
+<p>划清这四层，排查失败才能找对地方：路径被空格拆错归 Shell，报告过长被截断归 harness，写入目录被拒绝属于操作系统权限边界（内核权限与沙箱机制将在<a href="./05-kernels.html">第五篇</a>专门拆解），而压根没采集到那一帧的运行态数据，则是专业工具链的入口问题。评价平台时，也只有先确认备选环境都能跑通“修改并验证结果”的完整链路，再比较配置耗时才有意义。</p>
+<hr />
+<h2 id="2-决定任务能不能完成的-往往是专业软件接口与验证能力">2 决定任务能不能完成的，往往是专业软件接口与验证能力 <a class="heading-anchor" href="#2-%E5%86%B3%E5%AE%9A%E4%BB%BB%E5%8A%A1%E8%83%BD%E4%B8%8D%E8%83%BD%E5%AE%8C%E6%88%90%E7%9A%84-%E5%BE%80%E5%BE%80%E6%98%AF%E4%B8%93%E4%B8%9A%E8%BD%AF%E4%BB%B6%E6%8E%A5%E5%8F%A3%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%83%BD%E5%8A%9B" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-四类接口如何配合-以及时间线与帧捕获的区别">2.1 四类接口如何配合，以及时间线与帧捕获的区别 <a class="heading-anchor" href="#2-1-%E5%9B%9B%E7%B1%BB%E6%8E%A5%E5%8F%A3%E5%A6%82%E4%BD%95%E9%85%8D%E5%90%88-%E4%BB%A5%E5%8F%8A%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E5%B8%A7%E6%8D%95%E8%8E%B7%E7%9A%84%E5%8C%BA%E5%88%AB" aria-label="链接到本节">#</a></h3>
+<p>不同任务的完成条件决定了 Agent 需要采集哪一维度的证据。修编译错误看编译器诊断即可；查“游戏角色走进水里却仍在播陆地跑步动画”时，源码里两段逻辑都在，先查状态切换还是先查动画播放，取决于运行时那个变量的真实值；调整三维场景构图时，脚本退出码为 0 只说明代码没报错，物体有没有遮挡屋顶还得看最终渲染成图。</p>
+<p>为了拿到这些不同维度的状态，现代代理工作流通常会混编四类接口：CLI 用命令行参数触发操作，应用 API 提供细粒度编程能力，MCP（Model Context Protocol，2026-07-28 Tools 规范）约定客户端怎样发现工具、按 schema 提交参数并接收文本或结构化返回<a id="fnref:3-1" href="#fn:3" class="footnote-ref"><sup>3</sup></a>，图像输入则让视觉模型或人类审阅最终画面。四者可以自由嵌套，一个 MCP 服务完全可以在后端调用 CLI，一条 CLI 命令也能经由应用 API 抽出摘要。</p>
+<p>以 Windows 上排查 Direct3D 12 画面卡顿为例，更能看出“采集什么状态”本身的技术门道。微软的 PIX 区分了两种截然不同的捕获方式：Timing Capture 把 CPU 和 GPU 的活动放在同一条时间轴上，开全选项还能看到命令提交、文件读写和内存分配，用来判断卡顿究竟是 CPU 迟迟没提交命令（比如临时读一张新纹理）让 GPU 空等，还是 GPU 渲染本身变慢<a id="fnref:4-1" href="#fn:4" class="footnote-ref"><sup>4</sup></a>；GPU Capture 则记录 Direct3D 12 调用与参数，通过重放测量逐个绘制事件的耗时并检查着色器与资源<a id="fnref:5-1" href="#fn:5" class="footnote-ref"><sup>5</sup></a>。如果卡顿其实是 CPU 首次加载纹理引起的，单拿 GPU Capture 重放，画水面的耗时很可能一直都很快。而且哪怕找出这一帧里耗时最长的步骤，也必须和正常的第二次渲染对照才能定责：<strong>查一帧里哪一步最慢，和查这一帧为什么比另一帧慢，问的是两个问题。</strong></p>
+<h3 id="2-2-三端对称的专业工作流案例">2.2 三端对称的专业工作流案例 <a class="heading-anchor" href="#2-2-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E7%9A%84%E4%B8%93%E4%B8%9A%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%A1%88%E4%BE%8B" aria-label="链接到本节">#</a></h3>
+<p>从 macOS、Windows 游戏开发与 Linux 服务端及跨平台创作中各取一组典型专业工作流，就能看清“软件开放了什么内部状态”如何超越 Shell 语法，成为决定平台适用性的首要门槛。</p>
+<p><strong>macOS：Apple Metal 命令行工具与 Xcode MCP。</strong> 在 Apple 平台上，Metal 为图形性能排查提供了按职责拆分的原生命令行工具：<code>metalperftrace</code> 记录性能跟踪并生成摘要，<code>gpucapture</code> 连接目标进程捕获 GPU 工作负载，<code>gpudebug</code> 检查捕获中的绘制命令、资源和性能数据<a id="fnref:1-2" href="#fn:1" class="footnote-ref"><sup>1</sup></a>。与此同时，Xcode 从 26.3 起通过 MCP 向外部 Agent 开放了工程检索与项目构建能力<a id="fnref:6-1" href="#fn:6" class="footnote-ref"><sup>6</sup></a>。两者衔接后，代理可以先读摘要锁定异常渲染通道，再回到 Xcode 修改代码、触发构建，并按固定场景、分辨率和画质设置重跑采集做前后对照。这套组合把静态搜源码拿不到的硬件运行态接进了自动排查流程；代价则是严格受限于 Apple 硬件、Xcode 版本以及用户的显式授权配置。</p>
+<p><strong>Windows 与跨平台游戏开发：Rider MCP、Unreal PIE 调试与 PIX。</strong> 面对 Unreal Engine 里角色运行时状态异常的问题，JetBrains Rider 2026.2 推出了 <code>ue-code-authoring</code>、<code>ue-live-debugging</code> 和 <code>ue-test-authoring</code> 三项面向 UE C++ 的 Agent Skills，2026.2.1 又补充了通用的 <code>debugging-code</code> 技能<a id="fnref:7-1" href="#fn:7" class="footnote-ref"><sup>7</sup></a><a id="fnref:8-1" href="#fn:8" class="footnote-ref"><sup>8</sup></a>。执行时，Rider MCP Server 提供外部调用入口，IDE 索引负责查符号和调用关系，UnrealLink 与 RiderLink 插件打通编辑器日志和运行控制<a id="fnref:9-1" href="#fn:9" class="footnote-ref"><sup>9</sup></a>。按照 <code>ue-live-debugging</code> 路径，代理可以在 PIE（Play In Editor）运行期查询游戏状态或下断点读调用栈与变量<a id="fnref:8-2" href="#fn:8" class="footnote-ref"><sup>8</sup></a>；若下探到 Direct3D 12 图形性能，则由微软 PIX 接手时间线与帧捕获分析<a id="fnref:10-1" href="#fn:10" class="footnote-ref"><sup>10</sup></a>。这套链路让代理能直接透视运行中的大型引擎对象；前提也很具体：IDE 必须打开工程并维持与编辑器的连接，C++ 调试须使用 <code>DebugGame Editor</code> 或 <code>Debug Editor</code> 构建配置并确认断点成功绑定（防止编译器优化内联导致断点永不命中），PIX 也强依赖 Windows 与受支持 GPU 驱动<a id="fnref:10-2" href="#fn:10" class="footnote-ref"><sup>10</sup></a>。</p>
+<p><strong>Linux 服务端观测与跨平台创作：<code>perf</code> / eBPF / GDB 与 Blender 无头脚本。</strong> 排查服务端慢请求或崩溃时，Linux 依托内核原生观测体系提供了极强的无头诊断工具链：CPU 核心打满时用 <code>perf</code> 采集函数热点和硬件性能计数器<a id="fnref:11-1" href="#fn:11" class="footnote-ref"><sup>11</sup></a>，CPU 空闲却响应缓慢时用 eBPF 动态挂载探针跟踪系统调用与内核等待事件<a id="fnref:12-1" href="#fn:12" class="footnote-ref"><sup>12</sup></a>，进程崩溃则配合调试符号用 GDB 查 core dump 栈帧<a id="fnref:13-1" href="#fn:13" class="footnote-ref"><sup>13</sup></a>，再结合与线上一致的容器镜像复现相同负载，完整跑通定位、修补与延迟复测。跨平台三维创作领域，Blender 开放了完整的 Python API（<code>bpy</code>）并支持无界面后台渲染<a id="fnref:14-1" href="#fn:14" class="footnote-ref"><sup>14</sup></a>：代理可以写脚本微调物体位置、批量出几张同视角小图供挑选，但透视相机下沿世界坐标挪动物体可能让它离镜头更近反而遮挡更多画面，因此“坐标改对了、脚本正常退出”并不算完工，构图与光照仍需并排对比渲染成图或人工复核。</p>
+<table>
+<thead>
+<tr>
+<th>平台与领域</th>
+<th>核心专业接口与验证工具</th>
+<th>替 Agent 打开的关键能力</th>
+<th>落地前提与约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS 图形开发</td>
+<td>Metal CLI（<code>gpucapture</code>/<code>gpudebug</code>/<code>metalperftrace</code>）+ Xcode MCP</td>
+<td>读取真实 GPU 捕获资源并联动工程重构建</td>
+<td>依赖 Apple 硬件、Xcode 版本与显式授权</td>
+</tr>
+<tr>
+<td>Windows / 游戏开发</td>
+<td>Rider MCP + UE Skills / PIE 调试 + PIX</td>
+<td>联合源码符号索引、实时断点变量与 D3D12 时间线/帧剖析</td>
+<td>需维持 IDE/编辑器连接、调试构建配置与受支持 GPU</td>
+</tr>
+<tr>
+<td>Linux 服务端与三维创作</td>
+<td><code>perf</code> / eBPF / GDB / 容器 + Blender <code>bpy</code> 无头渲染</td>
+<td>无头内核观测、线上环境复现与脚本化渲染视觉验收</td>
+<td>受限宿主机内核权限与符号表；视觉目标须成图复核</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-3-上下文约束-别把原始调试输出直接灌进模型">2.3 上下文约束：别把原始调试输出直接灌进模型 <a class="heading-anchor" href="#2-3-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%BA%A6%E6%9D%9F-%E5%88%AB%E6%8A%8A%E5%8E%9F%E5%A7%8B%E8%B0%83%E8%AF%95%E8%BE%93%E5%87%BA%E7%9B%B4%E6%8E%A5%E7%81%8C%E8%BF%9B%E6%A8%A1%E5%9E%8B" aria-label="链接到本节">#</a></h3>
+<p>打通专用接口之后，还要算清上下文账。工具参数定义过多，或把整份帧捕获的命令列表、纹理信息和着色器源码直接塞给模型，都会迅速耗尽上下文窗口。更务实的做法是把完整捕获留在分析工具里，先在本地把两次渲染对应的通道按名称配对，只把耗时差异最大的几项连同帧号与事件编号摘要交回模型，需要深入时再按编号追查具体资源。Anthropic 在 2025 年 11 月发表的 <em>Code execution with MCP</em> 中也展示了同类思路：让 Agent 在执行环境里写代码组合调用 MCP 工具，先在本地完成筛选和聚合，只把下一步真正需要的结果送回模型<a id="fnref:15-1" href="#fn:15" class="footnote-ref"><sup>15</sup></a>。而本地执行脚本、筛选数据，正落到下一层变量：Shell。</p>
+<hr />
+<h2 id="3-按三个共性环节平行拆解-bash-pwsh-与-nushell">3 按三个共性环节平行拆解：Bash、<code>pwsh</code> 与 Nushell <a class="heading-anchor" href="#3-%E6%8C%89%E4%B8%89%E4%B8%AA%E5%85%B1%E6%80%A7%E7%8E%AF%E8%8A%82%E5%B9%B3%E8%A1%8C%E6%8B%86%E8%A7%A3-bash-pwsh-%E4%B8%8E-nushell" aria-label="链接到本节">#</a></h2>
+<p>讨论 Shell 前先要打破两个常见误区。第一是“一种 Shell 绑定一个操作系统”：基于现代 .NET 的跨平台 PowerShell（<code>pwsh</code>）运行在 Windows、Linux 和 macOS 上<a id="fnref:16-1" href="#fn:16" class="footnote-ref"><sup>16</sup></a>；Windows 既能跑原生 CLI，也能通过 Git Bash 或 WSL 运行完整 Bash；用 Rust 编写的跨平台结构化 Shell <strong>Nushell</strong> 则跳出传统 Unix 与 Windows 阵营，把表格和记录做成了内置一等类型<a id="fnref:17-1" href="#fn:17" class="footnote-ref"><sup>17</sup></a>。</p>
+<p>第二是把“Shell 语法”和“外部核心工具集（coreutils）”混为一谈。很多人说“Bash 好用”，实际依赖的是 <code>ls</code>、<code>cp</code>、<code>cat</code>、<code>find</code>、<code>grep</code> 这类独立外部程序（在 Linux 上通常由 GNU Coreutils 或 Rust 重写的 <code>uutils/coreutils</code> 提供，在 macOS 上则是 BSD 工具），并非 Bash 解释器自带。Unix 这套“薄 Shell 加独立外部小工具”的拆分方式，好处是极易局部替换（比如随手把 <code>grep</code> 换成 <code>rg</code>），代价是工具行为分散在不同发行版与系统实现中；相对地，<code>pwsh</code> 和 Nushell 把常见文件与数据操作直接做进了内置命令，跨平台语义更一致，但自身运行时更重。即便在 Windows 上想沿用 Unix 命令习惯，除了 Git Bash 与 WSL，微软也在维护基于 <code>uutils/coreutils</code> 的原生多调用工具包 <code>Microsoft.Coreutils</code>（打包了 <code>coreutils</code>、<code>findutils</code> 与兼容 GNU 的 <code>grep</code>，不过启用时需留意与 PowerShell 别名或 CMD 内部命令的重名冲突）<a id="fnref:18-1" href="#fn:18" class="footnote-ref"><sup>18</sup></a>。把外部工具集和 Shell 解释器拆开后，下面三个环节比较的才是语言与执行边界本身。</p>
+<h3 id="3-1-调度外部工具-参数传递与容易被吞掉的退出码">3.1 调度外部工具：参数传递与容易被吞掉的退出码 <a class="heading-anchor" href="#3-1-%E8%B0%83%E5%BA%A6%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7-%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E4%B8%8E%E5%AE%B9%E6%98%93%E8%A2%AB%E5%90%9E%E6%8E%89%E7%9A%84%E9%80%80%E5%87%BA%E7%A0%81" aria-label="链接到本节">#</a></h3>
+<p>在日常搜代码、看 Git 历史和跑编译时，真正干重活的是 <code>rg</code>、Git 和编译器，Shell 负责参数展开、重定向与状态回报。这一环节上三者的权衡点非常具体：</p>
+<ul>
+<li><strong>Bash</strong> 沿用成熟的 Unix 进程调度与标准流，启动轻量、调用开源 CLI 几乎零转译<a id="fnref:19-1" href="#fn:19" class="footnote-ref"><sup>19</sup></a>；代价是未加双引号的变量（如带空格的 <code>build logs/procs.json</code>）容易触发意外分词和通配符展开，管道默认只反映最后一条命令的退出码（需显式加 <code>pipefail</code>），跨 Linux 与 macOS 时 GNU 与 BSD 同名工具的选项也常有细微差异<a id="fnref:20-1" href="#fn:20" class="footnote-ref"><sup>20</sup></a>。</li>
+<li><strong><code>pwsh</code></strong> 同样能直接调用原生程序，7.3 修正了向原生程序传递带引号参数的规则，7.4 改进了原生重定向与管道中的字节流保留<a id="fnref:21-1" href="#fn:21" class="footnote-ref"><sup>21</sup></a>；代价是 .NET 运行时启动开销高于 Bash，且 Windows 默认自带的旧版 Windows PowerShell 5.1 沿用较早的参数解析与编码行为，脚本作者和模型一不留神就会混用 5.1 与 7.x 特性<a id="fnref:16-2" href="#fn:16" class="footnote-ref"><sup>16</sup></a>。</li>
+<li><strong>Nushell</strong> 明确区分内置命令与外部程序（可用 <code>^</code> 显式调用外部二进制），静态语法报错直观<a id="fnref:17-2" href="#fn:17" class="footnote-ref"><sup>17</sup></a>；代价是刻意放弃 POSIX 语法兼容<a id="fnref:22-1" href="#fn:22" class="footnote-ref"><sup>22</sup></a>，海量现存 Makefile 片段与 CI 单行命令无法直接粘贴运行，大模型在训练语料中见过的 Nushell 示例也远少于 Bash 和 <code>pwsh</code>。</li>
+</ul>
+<p>面向 Agent 封装命令时，最容易踩的坑藏在退出码里。假设 <code>procs.json</code> 里有 <code>compiler</code>，另一份 <code>missing.json</code> 还没生成，Agent 执行：</p>
+<div class="code-block" data-language="text">
+<div class="code-toolbar"><span class="code-language">text</span></div>
+<pre><code class="language-text">rg -n --fixed-strings -- &quot;compiler&quot; procs.json missing.json
+</code></pre>
+</div>
+<p>标准输出里确实找到了一行匹配，但标准错误报了打不开 <code>missing.json</code>。此时 <code>rg</code> 的退出码不是 <code>0</code>（有匹配）也不是 <code>1</code>（无匹配），而是 <code>2</code>（搜索出错）<a id="fnref:23-1" href="#fn:23" class="footnote-ref"><sup>23</sup></a>。Bash 用 <code>$?</code>、PowerShell 用 <code>$LASTEXITCODE</code>、Nushell 用 <code>do { ^rg ... } | complete</code> 取 <code>exit_code</code> 都能拿到这个 <code>2</code><a id="fnref:24-1" href="#fn:24" class="footnote-ref"><sup>24</sup></a>。但外层执行工具如果通过 <code>pwsh -Command</code> 启动 PowerShell，子命令返回 <code>2</code> 时 <code>pwsh</code> 进程默认往外报告的是 <code>1</code>，必须在脚本末尾显式加上 <code>exit $LASTEXITCODE</code> 才能保留原退出码<a id="fnref:25-1" href="#fn:25" class="footnote-ref"><sup>25</sup></a>。对 Agent 来说，能不能分清“全部查完无结果”和“第二个文件根本没打开”，直接决定下一步是换关键词还是先修上游产物。</p>
+<h3 id="3-2-传递结构化数据-并越过-序列化边界-交给-llm">3.2 传递结构化数据，并越过“序列化边界”交给 LLM <a class="heading-anchor" href="#3-2-%E4%BC%A0%E9%80%92%E7%BB%93%E6%9E%84%E5%8C%96%E6%95%B0%E6%8D%AE-%E5%B9%B6%E8%B6%8A%E8%BF%87-%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C-%E4%BA%A4%E7%BB%99-llm" aria-label="链接到本节">#</a></h3>
+<p>当脚本需要筛选内存占用超过 200 MiB 的进程并只保留 <code>pid</code>、<code>name</code>、<code>mem_bytes</code> 三个字段时，三种 Shell 采用了不同的内部数据模型：</p>
+<ul>
+<li><strong>Bash</strong> 用字节流串联外部程序，上游输出 JSON 后交给 <code>jq</code> 或 Python 处理，解释器耦合极低，但格式与错误处理分散在多个独立进程间<a id="fnref:20-2" href="#fn:20" class="footnote-ref"><sup>20</sup></a>；</li>
+<li><strong><code>pwsh</code></strong> 在 cmdlet 管道内部直接传递强类型 .NET 对象（例如按 <code>WorkingSet64</code> 属性筛选、用 <code>Select-Object</code> 投影），省去解析文本列宽的麻烦<a id="fnref:26-1" href="#fn:26" class="footnote-ref"><sup>26</sup></a>，代价是跨出原生命令或远程会话后仍会退化为文本或失去方法的反序列化副本，且终止错误、非终止错误与原生退出码分属不同捕获机制<a id="fnref:27-1" href="#fn:27" class="footnote-ref"><sup>27</sup></a>；</li>
+<li><strong>Nushell</strong> 把列表、记录和表格作为原生类型，直接用 <code>where</code>、<code>select</code>、<code>from json</code>、<code>to json</code> 跨平台处理 JSON、YAML、TOML 和 CSV<a id="fnref:17-3" href="#fn:17" class="footnote-ref"><sup>17</sup></a>，但要留意它严格区分十进制 <code>200mb</code>（<code>200,000,000</code> 字节）与二进制 <code>200mib</code>（<code>209,715,200</code> 字节）<a id="fnref:28-1" href="#fn:28" class="footnote-ref"><sup>28</sup></a>，而 <code>pwsh</code> 里的 <code>200MB</code> 本身就是二进制 <code>200 MiB</code>。</li>
+</ul>
+<p>不过，切换到 AI Agent 场景下，一条容易被忽略的底层边界会大幅拉平许多纸面争论：<strong>无论 Shell 进程内部传递的是纯文本流、.NET 对象还是 Nushell 表格，只要结果越过工具执行边界送入大模型上下文，最终都必须序列化成文本或 JSON。</strong> 模型收到的永远是一段静态文本切片（例如 <code>[{&quot;pid&quot;:303,&quot;name&quot;:&quot;browser&quot;,&quot;mem_bytes&quot;:350000000}]</code>），而不是内存里的活体对象引用；后续若想追问未返回的 <code>user</code> 字段，代理仍需发起新一轮工具调用。</p>
+<p>因此，面向 Agent 设计命令时，真正决定稳定性的不是“进程内传不传对象”，而是两项务实能力：第一，在本地就地裁剪字段，避免把数万行原始日志灌进模型上下文；第二，锁死返回结构与退出码契约，明确区分“合法空结果 <code>[]</code>”“单条/多条结果”和“文件读取或解析报错”。例如在 <code>pwsh 7.7.1</code> 上直接把筛选管道接给 <code>ConvertTo-Json</code>，0 条时无输出、1 条时丢掉数组方括号、2 条才成数组，哪怕加 <code>-AsArray</code> 在 0 条时依然无输出<a id="fnref:29-1" href="#fn:29" class="footnote-ref"><sup>29</sup></a>；更隐蔽的是若未设严格错误处理，文件不存在时脚本甚至可能静默吐出 <code>[]</code> 并返回退出码 <code>0</code>（完整跨 Shell 实测与加固写法见附录）。</p>
+<h3 id="3-3-语法代际与存量生态-命令粘合之外-ai-也在转向现代脚本">3.3 语法代际与存量生态：命令粘合之外，AI 也在转向现代脚本 <a class="heading-anchor" href="#3-3-%E8%AF%AD%E6%B3%95%E4%BB%A3%E9%99%85%E4%B8%8E%E5%AD%98%E9%87%8F%E7%94%9F%E6%80%81-%E5%91%BD%E4%BB%A4%E7%B2%98%E5%90%88%E4%B9%8B%E5%A4%96-ai-%E4%B9%9F%E5%9C%A8%E8%BD%AC%E5%90%91%E7%8E%B0%E4%BB%A3%E8%84%9A%E6%9C%AC" aria-label="链接到本节">#</a></h3>
+<p>把内部数据模型与序列化边界看清后，还有一个常被情绪化争论掩盖的客观维度：语言设计代际。POSIX 与 Bash 语法诞生于上世纪七八十年代，首要目标是用最少击键完成交互式命令输入和进程粘合，为此保留了空白分词、多层引号转义、<code>[ ]</code> 与 <code>[[ ]]</code> 混用、弱类型数组等历史设计。串联几条构建命令时它足够轻快，可一旦脚本逻辑超出十几行，涉及嵌套数据结构、复杂分支、编码处理或精细异常恢复，继续用传统 Shell 语法硬写就会迅速变得晦涩易错。一个很直白的侧面证据是：哪怕在原生 Linux 环境里，现代 AI Coding Agent 往往也只用 Bash 探查目录、跑编译器或串起现成命令；只要任务需要稍复杂的数据清洗、批量改写或结果校验，模型自己就会倾向写一段临时 <strong>Python</strong> 或 <strong>Node.js</strong> 脚本来接手。</p>
+<p>从现代脚本语言的设计标准来看，拥有强类型对象与异常处理机制的 <code>pwsh</code>、内置结构化表格的 Nushell，以及跨平台通用的 Python、Node.js，走的是同一条演进方向：用显式数据类型、一致的函数抽象和结构化错误处理，取代脆弱的纯文本拼接。过去大模型写 Bash 更稳，很大程度上吃的是存量开源代码与运维脚本的语料红利；但随着跨平台工程与企业自动化用例增长，模型对 <code>pwsh</code>、Python 和 Node.js 的熟练度都在持续上升，单纯靠“语料先验”拉开的差距正在缩小。反过来，现代脚本方案也有实打实的工程代价：需要目标环境预装对应运行时（极简容器镜像里未必自带 Python、Node 或 .NET），冷启动与内存开销高于最小 POSIX Shell，单纯拼装一两行外部命令调用时也不如传统命令行简洁。</p>
+<p>因此，在真实工程里脱离团队已有脚本资产与运行环境给几种 Shell 排座次并没有意义。仓库里跑了多年的构建脚本往往沉淀着环境变量、依赖路径和测试顺序，让 Agent 直接复用远比换壳重写稳妥。</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Bash</th>
+<th>PowerShell（<code>pwsh</code>）</th>
+<th>Nushell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管道与数据模型</td>
+<td>外部程序字节流、文件描述符 + <code>jq</code>/脚本</td>
+<td>进程内强类型 .NET 对象管道</td>
+<td>跨平台原生结构化表与统一格式转换</td>
+</tr>
+<tr>
+<td>语法定位与生态先验</td>
+<td>传统命令粘合，POSIX 脚本存量最大、极简容器默认</td>
+<td>现代对象脚本，直调 .NET 与云管理模块，模型语料持续增长</td>
+<td>现代结构化脚本，跨平台统一但刻意放弃 POSIX 兼容</td>
+</tr>
+<tr>
+<td>典型摩擦与代价</td>
+<td>分词/引号与复杂逻辑脆弱、<code>pipefail</code> 及 GNU/BSD 差异</td>
+<td>运行时启动较重、5.1 与 7.x 参数编码历史包袱</td>
+<td>无法复用既有脚本、模型训练语料偏少</td>
+</tr>
+<tr>
+<td>最划算的适用条件</td>
+<td>云原生、极简 Linux 容器与轻量外部命令串联</td>
+<td>深度依赖 .NET 程序集（如 <code>Add-Type</code>）或现成模块<a id="fnref:30-1" href="#fn:30" class="footnote-ref"><sup>30</sup></a></td>
+<td>需跨平台统一处理多种结构化数据且无历史包袱</td>
+</tr>
+</tbody>
+</table>
+<p>不同工具也完全可以按各自长板分工串联：让 Bash 跑既有构建脚本，复杂文本处理或测试汇总交给 Python、Node.js、<code>pwsh</code> 或 Nushell 完成，只要约定好输出路径、单位口径和异常退出码即可。</p>
+<hr />
+<h2 id="4-桌面系统-agent-执行环境-四种现实工作流组合">4 桌面系统 ≠ Agent 执行环境：四种现实工作流组合 <a class="heading-anchor" href="#4-%E6%A1%8C%E9%9D%A2%E7%B3%BB%E7%BB%9F-agent-%E6%89%A7%E8%A1%8C%E7%8E%AF%E5%A2%83-%E5%9B%9B%E7%A7%8D%E7%8E%B0%E5%AE%9E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BB%84%E5%90%88" aria-label="链接到本节">#</a></h2>
+<p>拆开专业应用与 Shell 之后，最后一层常见混淆也随之解开：开发者日常办公用的桌面操作系统，和让某项 AI Agent 任务实际执行编译、调试和验证的运行环境，并不必绑在同一套系统里。工程实践中常见的组合大致分四类，每一种都有明确的收益与维护税：</p>
+<p><strong>组合一：原生 Linux 桌面。</strong> 本地桌面、终端、容器运行时、<code>perf</code>/eBPF 内核观测工具与线上生产服务器处于同一原生环境，没有虚拟化中间层，也没有跨系统路径与权限转换，对于云原生后端、嵌入式交叉编译与本地 Linux AI 训练尤为直接。代价是必须面对前两篇讨论过的消费桌面生态边界，且无法本地验证 Metal 或 Direct3D 12 专属工作流。</p>
+<p><strong>组合二：macOS。</strong> 具备完整的 Unix/POSIX 终端体验，独占 Xcode 与 Metal 开发验证生态，同时覆盖主流商业软件并拥有统一的笔记本续航与屏幕体验。代价是底层内核并非 Linux：使用 Docker Desktop 运行 Linux 容器需经由轻量级 Linux 虚拟机<a id="fnref:31-1" href="#fn:31" class="footnote-ref"><sup>31</sup></a>，BSD 命令行选项与线上 Linux 服务器仍有出入，系统权限弹窗与签名限制对重度自动化也存在一定摩擦。</p>
+<p><strong>组合三：原生 Windows。</strong> 直接运行广谱商业桌面软件、PC 游戏、Unreal/Unity 引擎、Direct3D 12 与 PIX 图形分析以及完整 Visual Studio/.NET 生态，本地也有原生 Git、<code>rg</code> 与 <code>pwsh</code>。代价是依赖 Linux 内核接口（如 <code>/proc</code>）或原生容器的开源后端脚本无法直跑，面向开放工具链配置细粒度沙箱也比 Linux 更重（详见<a href="./05-kernels.html">第五篇</a>）。</p>
+<p><strong>组合四：混合架构（Windows + WSL2/<code>wslc.exe</code>，或 macOS/Windows + SSH/DevContainer）。</strong> 这类方案把日常桌面与 Linux 执行环境拆开：例如在 Windows 上保留编辑器和专有软件，在 WSL2 的真实 Linux 内核中跑 Codex CLI 与构建工具链<a id="fnref:32-1" href="#fn:32" class="footnote-ref"><sup>32</sup></a>；2026 年 9 月 29 日，微软将 <strong>WSL containers（<code>wslc.exe</code>）</strong> 推向通用可用（GA），允许从 Windows 侧直接构建运行 Linux 容器并向桌面应用开放原生 API（<code>wslc compose</code> 列在后续计划）<a id="fnref:33-1" href="#fn:33" class="footnote-ref"><sup>33</sup></a>。同样地，macOS 或 Windows 开发者也常通过 SSH 直连 Linux 测试机，或用 <strong>Dev Containers</strong> 把开发环境声明进仓库<a id="fnref:34-1" href="#fn:34" class="footnote-ref"><sup>34</sup></a>。</p>
+<p>但混合架构并非零成本。WSL2 经由 <code>/mnt/c</code> 跨文件系统读写海量小文件会产生明显 I/O 开销，因此微软与 OpenAI 均建议将主力 Linux 仓库存放在 WSL 内部文件系统<a id="fnref:32-2" href="#fn:32" class="footnote-ref"><sup>32</sup></a>；如果同一份跨平台代码在两边各克隆了一份，一侧改完测试通过、另一侧 IDE 编的却还是旧代码，排查起来极费精力；跨边界连接 IDE MCP 服务、映射路径和传递凭据也需要长期维护双重心智模型。远程 SSH 与 DevContainer 则相应引入了网络依赖、远端主机运维与本机 GPU/外设调试不便的成本。</p>
+<table>
+<thead>
+<tr>
+<th>工作流组合</th>
+<th>核心收益</th>
+<th>必须承担的维护税或边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生 Linux 桌面</td>
+<td>与 Linux 生产/容器零中间层，观测工具直通内核</td>
+<td>商业软件与部分专有图形工具链缺口，消费外设长尾适配</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>兼顾 Unix 终端、主流商业桌面、独占 Apple 生态与硬件体验</td>
+<td>非原生 Linux 内核（容器需虚拟机），权限与签名约束较强</td>
+</tr>
+<tr>
+<td>原生 Windows</td>
+<td>覆盖最广的商业软件、游戏引擎、D3D12/PIX 与 .NET 生态</td>
+<td>POSIX/Linux 后端工具链不原生，开放工具沙箱配置更重</td>
+</tr>
+<tr>
+<td>混合组合（WSL2/<code>wslc</code>、SSH/DevContainer）</td>
+<td>保留既有桌面同时复用完整 Linux 代理工具链</td>
+<td>跨文件系统 I/O 开销、双侧同步与路径/凭据桥接成本</td>
+</tr>
+</tbody>
+</table>
+<p>回到开篇那句“AI 时代更适合 Linux 命令行”：<strong>随着 CLI、MCP、本地代码执行、Agent Skill 与视觉验收走向混编，平台竞争的重心正在从“谁的终端语法更顺手”，转向“谁能把专业软件的内部状态以低噪声、可验证的方式开放给代理”。</strong> 至于个人桌面该选哪套组合，取决于核心专业软件和验证硬件跑在哪里，以及你愿意把维护时间花在桥接跨系统边界，还是适配另一套桌面生态上。</p>
+<hr />
+<h2 id="结语-从终端语法转向可观测接口">结语：从终端语法转向可观测接口 <a class="heading-anchor" href="#%E7%BB%93%E8%AF%AD-%E4%BB%8E%E7%BB%88%E7%AB%AF%E8%AF%AD%E6%B3%95%E8%BD%AC%E5%90%91%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%8E%A5%E5%8F%A3" aria-label="链接到本节">#</a></h2>
+<p>“AI 更适合 Linux 命令行”说对了纯文本代码检索、云原生一致性和模型语料先验这一半，但忽略了专业工程任务的真实验证门槛。无论 macOS 上的 Metal CLI 与 Xcode MCP，Windows 游戏开发中的 Rider MCP、Unreal PIE 调试与 PIX，还是 Linux 上的 <code>perf</code>/eBPF/GDB 与 Blender 无头视觉验收，应用能否把运行时内部状态低噪声地开放出来，都比 Shell 语法本身更能决定任务成败。</p>
+<p>在本地编排与筛选数据时，先把 Shell 解释器与外部核心工具集拆开，再区分轻量命令粘合与现代脚本语言，很多阵营争论就会回到具体的工程取舍：Bash 胜在极简环境下的轻量进程组合，<code>pwsh</code>、Nushell 以及 Python、Node.js 则提供了更现代的数据类型与错误处理。但面向大模型工作时，所有内部结构越过工具边界后终究要序列化成文本或 JSON，因此本地裁剪降噪与严守空结果、单条和异常退出码契约，比争论管道里是不是对象更有实际意义；日常桌面与执行环境也可以按真实验证需求灵活拆分。</p>
+<p>不过，当 AI Agent 经由 CLI、MCP 和本地脚本拿到的权限越来越广，既能改代码、跑编译器和调试器，还能联网调用远端服务，紧随其后的问题就不再只是“能不能调用”，而是“怎样确保它只改允许改的目录，不越权、不失控、任务结束可审计可清理”。<a href="./05-kernels.html">下一篇</a>切入 Windows NT、Linux 与 macOS/XNU 三大内核，拆解它们的设计哲学、历史演化以及在 AI 权限沙箱落地上的现实反差。</p>
+<hr />
+<h2 id="附录-三种-shell-的底层机制与跨边界实测">附录：三种 Shell 的底层机制与跨边界实测 <a class="heading-anchor" href="#%E9%99%84%E5%BD%95-%E4%B8%89%E7%A7%8D-shell-%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E4%B8%8E%E8%B7%A8%E8%BE%B9%E7%95%8C%E5%AE%9E%E6%B5%8B" aria-label="链接到本节">#</a></h2>
+<p>把脚本交给 Agent 执行前，先确认实际启动的解释器：依赖数组或进程替换的 Bash 脚本不能交给极简容器里的最小 POSIX <code>sh</code><a id="fnref:20-3" href="#fn:20" class="footnote-ref"><sup>20</sup></a>；跨平台的现代 <code>pwsh</code>（7+）与 Windows 自带旧版 <code>powershell.exe</code>（5.1）在参数和编码上有差异<a id="fnref:16-3" href="#fn:16" class="footnote-ref"><sup>16</sup></a>；Nushell 则采用独立的表格与记录语法<a id="fnref:22-2" href="#fn:22" class="footnote-ref"><sup>22</sup></a>。下面对照三者的几个关键底层机制，并用同一份数据验证跨序列化边界的返回契约。</p>
+<h3 id="1-bash-进程替换与-pipefail-盲区">1. Bash：进程替换与 <code>pipefail</code> 盲区 <a class="heading-anchor" href="#1-bash-%E8%BF%9B%E7%A8%8B%E6%9B%BF%E6%8D%A2%E4%B8%8E-pipefail-%E7%9B%B2%E5%8C%BA" aria-label="链接到本节">#</a></h3>
+<p>比较两份未排序清单是否一致时，常用进程替换 <code>&lt;(...)</code> 让 Bash 经由 <code>/dev/fd</code> 或命名管道把两条 <code>sort</code> 输出喂给 <code>diff</code><a id="fnref:20-4" href="#fn:20" class="footnote-ref"><sup>20</sup></a>：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">diff &lt;(sort left.txt) &lt;(sort right.txt)
+</code></pre>
+</div>
+<p>但这里藏着一个隐蔽盲区：如果目录里只有空文件 <code>right.txt</code> 而缺少 <code>left.txt</code>，左边 <code>sort</code> 在标准错误里报错、标准输出为空，右边也为空，<code>diff</code> 读到两份空输入后返回退出码 <code>0</code>。普通 <code>a | b</code> 管道可以靠 <code>set -o pipefail</code> 捕获前置失败<a id="fnref:19-2" href="#fn:19" class="footnote-ref"><sup>19</sup></a>，但进程替换里运行的 <code>sort</code> 不在主管道退出链上，即使开了 <code>pipefail</code>，<code>diff</code> 返回的依然是 <code>0</code>。给 Agent 封装这类检查时，更稳妥的做法是分开排序、逐一检查退出码后再比对。</p>
+<h3 id="2-powershell-net-集成与版本边界">2. PowerShell：.NET 集成与版本边界 <a class="heading-anchor" href="#2-powershell-net-%E9%9B%86%E6%88%90%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>需要直接调用 .NET 类库时，<code>pwsh</code> 可以省去外部包装层（通过 <code>Get-Member</code> 查成员，<code>Add-Type</code> 加载程序集或内联编译 C#，必要时走 P/Invoke）<a id="fnref:30-2" href="#fn:30" class="footnote-ref"><sup>30</sup></a>：</p>
+<div class="code-block" data-language="powershell">
+<div class="code-toolbar"><span class="code-language">powershell</span></div>
+<pre><code class="language-powershell">$uri = [System.Uri]::new(&#x27;https://example.com/docs?id=7&#x27;)
+$uri.Host
+$uri.Query
+</code></pre>
+</div>
+<p>若对象来自远程 PowerShell 会话，本机拿到的多为反序列化数据副本，属性可读但原对象方法往往失效，需在远端调用完再传结果<a id="fnref:35-1" href="#fn:35" class="footnote-ref"><sup>35</sup></a>。跨机器运行脚本时常踩的三处边界如下：</p>
+<table>
+<thead>
+<tr>
+<th>异常现象</th>
+<th>优先检查项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数带引号或空字符串时外部程序收到内容变化</td>
+<td>核对是否为 PowerShell 7.3+ 以及 <code>$PSNativeCommandArgumentPassing</code> 设置<a id="fnref:36-1" href="#fn:36" class="footnote-ref"><sup>36</sup></a></td>
+</tr>
+<tr>
+<td>重定向到文件后内容与原输出有出入</td>
+<td>7.4 起原生 stdout 直写文件或传给另一原生命令时保留字节流<a id="fnref:21-2" href="#fn:21" class="footnote-ref"><sup>21</sup></a>；传给文本命令仍须查编码</td>
+</tr>
+<tr>
+<td>屏幕报错但脚本继续执行</td>
+<td><code>try</code>/<code>catch</code> 仅拦终止错误；cmdlet 非终止错误需设 <code>-ErrorAction Stop</code><a id="fnref:27-2" href="#fn:27" class="footnote-ref"><sup>27</sup></a>，外部程序须及时查 <code>$LASTEXITCODE</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-nushell-原生结构化表格流">3. Nushell：原生结构化表格流 <a class="heading-anchor" href="#3-nushell-%E5%8E%9F%E7%94%9F%E7%BB%93%E6%9E%84%E5%8C%96%E8%A1%A8%E6%A0%BC%E6%B5%81" aria-label="链接到本节">#</a></h3>
+<p>Nushell 内置命令直接返回带类型的表格（例如 <code>mem</code> 列为文件大小类型，可直接与二进制 <code>200mib</code> 比较），需要调用操作系统同名外部命令时加 <code>^</code> 前缀（如 <code>^ps</code>）<a id="fnref:22-3" href="#fn:22" class="footnote-ref"><sup>22</sup></a>：</p>
+<div class="code-block" data-language="nu">
+<div class="code-toolbar"><span class="code-language">nu</span></div>
+<pre><code class="language-nu">ps | where mem &gt; 200mib | select pid name mem | to json
+</code></pre>
+</div>
+<h3 id="4-跨序列化边界的可复现实验-0-1-2-条匹配与异常退出码">4. 跨序列化边界的可复现实验：0/1/2 条匹配与异常退出码 <a class="heading-anchor" href="#4-%E8%B7%A8%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C%E7%9A%84%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C-0-1-2-%E6%9D%A1%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%BC%82%E5%B8%B8%E9%80%80%E5%87%BA%E7%A0%81" aria-label="链接到本节">#</a></h3>
+<p>为避免实时进程变动，将以下示例保存为 <code>procs.json</code>（故意将 <code>compiler</code> 设为 <code>205,000,000</code> 字节，落在十进制 <code>200 MB</code> 与二进制 <code>200 MiB</code> 之间）：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">[
+  {&quot;pid&quot;: 101, &quot;name&quot;: &quot;editor&quot;,   &quot;mem_bytes&quot;: 120000000, &quot;user&quot;: &quot;dev&quot;},
+  {&quot;pid&quot;: 202, &quot;name&quot;: &quot;compiler&quot;, &quot;mem_bytes&quot;: 205000000, &quot;user&quot;: &quot;dev&quot;},
+  {&quot;pid&quot;: 303, &quot;name&quot;: &quot;browser&quot;,  &quot;mem_bytes&quot;: 350000000, &quot;user&quot;: &quot;dev&quot;}
+]
+</code></pre>
+</div>
+<p>三组脚本统一按<strong>二进制阈值</strong>筛选：<code>400 MiB</code>（<code>419,430,400</code>，0 条）、<code>200 MiB</code>（<code>209,715,200</code>，1 条）和 <code>150 MiB</code>（<code>157,286,400</code>，2 条），裁剪为 <code>{pid, name, mem_bytes}</code> 并要求始终返回紧凑 JSON 数组，同时在输入异常时返回非零退出码。</p>
+<p><strong>Bash 与 <code>jq</code></strong>（<code>-c</code> 紧凑单行，<code>-e</code> 依据结果设置退出码；合法空清单输出 <code>[]</code> 并返回 <code>0</code>，零字节空文件返回 <code>4</code><a id="fnref:37-1" href="#fn:37" class="footnote-ref"><sup>37</sup></a>）：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash"># 按需替换 LIMIT: 419430400 (0 条) / 209715200 (1 条) / 157286400 (2 条)
+LIMIT=209715200
+jq -ce --argjson limit &quot;$LIMIT&quot; \
+    &#x27;[.[] | select(.mem_bytes &gt; $limit) | {pid, name, mem_bytes}]&#x27; procs.json
+</code></pre>
+</div>
+<p><strong>PowerShell 7</strong>（直接管道接 <code>ConvertTo-Json</code> 在 0 条时无输出、1 条时丢方括号，加 <code>-AsArray</code> 在 0 条时仍无输出<a id="fnref:29-2" href="#fn:29" class="footnote-ref"><sup>29</sup></a>；此外若不加 <code>$ErrorActionPreference = &#x27;Stop&#x27;</code> 与 <code>-NoEnumerate</code> 类型校验，文件不存在时会报错但继续吐出 <code>[]</code> 且进程退出码为 <code>0</code><a id="fnref:38-1" href="#fn:38" class="footnote-ref"><sup>38</sup></a>）：</p>
+<div class="code-block" data-language="powershell">
+<div class="code-toolbar"><span class="code-language">powershell</span></div>
+<pre><code class="language-powershell"># 按需替换 $limit: 400MB (0 条) / 200MB (1 条) / 150MB (2 条)
+&amp; {
+    $ErrorActionPreference = &#x27;Stop&#x27;
+    $limit = 200MB
+    $procs = Get-Content procs.json -Raw | ConvertFrom-Json -NoEnumerate
+    if ($procs -isnot [array]) { throw &#x27;Expected a JSON array&#x27; }
+
+    $rows = @(
+        $procs | Where-Object mem_bytes -gt $limit |
+            Select-Object pid, name, mem_bytes
+    )
+    ConvertTo-Json -InputObject $rows -Compress
+}
+</code></pre>
+</div>
+<p><strong>Nushell</strong>（使用二进制 <code>200mib</code> 与前两者对齐；若误写十进制 <code>200mb</code> 会多选出 <code>compiler</code><a id="fnref:28-2" href="#fn:28" class="footnote-ref"><sup>28</sup></a>）：</p>
+<div class="code-block" data-language="nu">
+<div class="code-toolbar"><span class="code-language">nu</span></div>
+<pre><code class="language-nu"># 按需替换阈值: 400mib (0 条) / 200mib (1 条) / 150mib (2 条)
+let limit = (200mib | into int)
+open procs.json | where mem_bytes &gt; $limit | select pid name mem_bytes | to json --raw
+</code></pre>
+</div>
+<p><strong>三种匹配数量下的输出对照：</strong></p>
+<table>
+<thead>
+<tr>
+<th>阈值（匹配数）</th>
+<th><code>pwsh</code> 直接管道（未包裹 <code>@(...)</code>）</th>
+<th>上述三套加固写法统一输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400 MiB</code>（0 条）</td>
+<td>无输出（<code>$null</code>）</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>200 MiB</code>（1 条）</td>
+<td><code>{&quot;pid&quot;:303,&quot;name&quot;:&quot;browser&quot;,&quot;mem_bytes&quot;:350000000}</code></td>
+<td><code>[{&quot;pid&quot;:303,&quot;name&quot;:&quot;browser&quot;,&quot;mem_bytes&quot;:350000000}]</code></td>
+</tr>
+<tr>
+<td><code>150 MiB</code>（2 条）</td>
+<td><code>[{&quot;pid&quot;:202,...},{&quot;pid&quot;:303,...}]</code></td>
+<td><code>[{&quot;pid&quot;:202,&quot;name&quot;:&quot;compiler&quot;,&quot;mem_bytes&quot;:205000000},{&quot;pid&quot;:303,&quot;name&quot;:&quot;browser&quot;,&quot;mem_bytes&quot;:350000000}]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>固定 200 MiB 阈值、替换异常输入文件的 Windows 本机退出码实测</strong>（独立进程运行，Git Bash 5.3.20 + <code>jq</code> 1.8.2、<code>pwsh 7.7.1</code>、Nushell 0.117.0）：</p>
+<table>
+<thead>
+<tr>
+<th>输入文件状态</th>
+<th style="text-align: right;">Bash + <code>jq</code></th>
+<th style="text-align: right;"><code>pwsh</code></th>
+<th style="text-align: right;">Nushell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合法空数组 <code>[]</code>（输出 <code>[]</code>）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>零字节空文件（无清单输出）</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>截断内容 <code>{&quot;pid&quot;:</code>（无清单输出）</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>指定文件不存在（无清单输出）</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>只有把单位口径、空数组包裹和异常退出码同时锁死，Agent 才能仅凭退出码和标准输出准确区分“正常无匹配”与“必须排查错误”。</p>
+<div class="footnotes">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Apple，<a href="https://developer.apple.com/metal/tools/">Metal Developer Tools</a> 与 <a href="https://developer.apple.com/documentation/xcode/investigating-gpu-issues-with-ai-agents">Investigating GPU issues with AI agents</a>，访问于 2026-09-28。说明 Metal 命令行工具职责及面向 AI Agent 的 GPU 排查路径。<a href="#fnref:1-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:1-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>mini-SWE-agent，<a href="https://mini-swe-agent.com/latest/">官方项目文档</a>，访问于 2026-09-28。展示以 Bash 为核心的简洁 Agent 工具设计。<a href="#fnref:2-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p>Model Context Protocol，<a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">Tools 规范</a>（协议版本 2026-07-28），访问于 2026-09-28。规范定义了 <code>tools/list</code>、<code>tools/call</code>、参数 <code>inputSchema</code> 与结构化返回 <code>structuredContent</code>。<a href="#fnref:3-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/windows/pix/timing-captures/timing-captures-overview">Profile the CPU and GPU with timing captures</a>。时间线可同时记录 CPU 与 GPU 活动、文件 I/O 等事件。<a href="#fnref:4-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>Microsoft，<a href="https://devblogs.microsoft.com/pix/gpu-captures/">GPU Captures</a> 与 <a href="https://learn.microsoft.com/en-us/windows/pix/gpu-captures/collect-timing-data">Collect timing data in GPU Captures</a>。PIX 通过重放捕获工作采集逐事件耗时。<a href="#fnref:5-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p>Apple，<a href="https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode">Giving external agents access to Xcode</a>；<a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-26_3-release-notes">Xcode 26.3 Release Notes</a>，访问于 2026-09-28。<a href="#fnref:6-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>JetBrains，<a href="https://blog.jetbrains.com/dotnet/2026/08/19/rider-resharper-2026-2-1/">Rider 2026.2.1 and ReSharper 2026.2.1 Are Here!</a>，2026-08-19。<a href="#fnref:7-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>JetBrains，<a href="https://www.jetbrains.com/help/rider/AI_skills_ue.html">Unreal Engine Agent Skills</a>；<a href="https://github.com/JetBrains/rider-skills/blob/master/skills/ue-live-debugging/SKILL.md">ue-live-debugging 技能源码</a>，访问于 2026-09-28。<a href="#fnref:8-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:8-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>JetBrains，<a href="https://www.jetbrains.com/help/rider/Unreal_Engine__UnrealLink_RiderLink.html">UnrealLink and RiderLink</a>，访问于 2026-09-28。<a href="#fnref:9-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p>Microsoft，<a href="https://devblogs.microsoft.com/pix/requirements/">PIX Requirements</a>，访问于 2026-09-28。<a href="#fnref:10-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:10-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p>Linux Kernel Perf Wiki，<a href="https://perfwiki.github.io/main/">perf: Linux profiling with performance counters</a>，访问于 2026-12-11。<a href="#fnref:11-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p>Linux Kernel Documentation，<a href="https://docs.kernel.org/bpf/index.html">BPF Documentation</a>，访问于 2026-12-11。<a href="#fnref:12-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>GNU，<a href="https://sourceware.org/gdb/documentation/">GDB: The GNU Project Debugger Documentation</a>，访问于 2026-12-11。<a href="#fnref:13-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>Blender，<a href="https://github.com/blender/blender/blob/main/doc/python_api/rst/info_api_reference.rst">Python API 文档源码</a>、<a href="https://github.com/blender/blender/blob/main/doc/python_api/rst/info_advanced_blender_as_bpy.rst">Blender as a Python Module</a> 与<a href="https://docs.blender.org/manual/en/3.6/advanced/command_line/render.html">命令行后台渲染说明</a>，访问于 2026-09-28。<a href="#fnref:14-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:15">
+<p>Anthropic，<a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP: building more efficient AI agents</a>，2025-11-04，访问于 2026-09-28。文中性能与 Token 示例受实验设计限定，不作为通用平均值。<a href="#fnref:15-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:16">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/scripting/overview?view=powershell-7.5">What is PowerShell?</a>；<a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/migrating-from-windows-powershell-51-to-powershell-7?view=powershell-7.5">Migrating from Windows PowerShell 5.1 to PowerShell 7</a>；<a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/unix-support?view=powershell-7.6">PowerShell differences on non-Windows platforms</a>，访问于 2026-09-28。<a href="#fnref:16-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:16-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:16-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:17">
+<p>Nushell，<a href="https://www.nushell.sh/book/thinking_in_nu.html">Thinking in Nu</a>，访问于 2026-12-11。<a href="#fnref:17-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:17-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:17-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:18">
+<p>Microsoft，<a href="https://github.com/microsoft/coreutils">microsoft/coreutils（Coreutils for Windows）</a>，访问于 2026-12-17。项目基于 Rust 实现的 <code>uutils/coreutils</code>，将 <code>coreutils</code>、<code>findutils</code> 与兼容 GNU 的 <code>grep</code> 打包为 Windows 原生多调用二进制，当前为预览版，文档注明需搭配 PowerShell 7.4+（建议 7.6+）并提醒注意与 PowerShell 别名及 CMD 内部命令的重名冲突。<a href="#fnref:18-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:19">
+<p>GNU，<a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Bash Reference Manual: Pipelines</a>，访问于 2026-09-28。<a href="#fnref:19-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:19-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:20">
+<p>GNU，<a href="https://www.gnu.org/software/bash/manual/bash.html">Bash Reference Manual</a>，访问于 2026-09-28。<a href="#fnref:20-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:20-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:20-3" class="footnote-back-ref">&#8617;</a><a href="#fnref:20-4" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:21">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/what-s-new-in-powershell-74?view=powershell-7.4">What&#x27;s new in PowerShell 7.4</a>，访问于 2026-09-28。<a href="#fnref:21-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:21-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:22">
+<p>Nushell，<a href="https://www.nushell.sh/book/coming_from_bash.html">Coming from Bash</a>，访问于 2026-12-11。<a href="#fnref:22-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:22-2" class="footnote-back-ref">&#8617;</a><a href="#fnref:22-3" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:23">
+<p>ripgrep 的 <a href="https://github.com/BurntSushi/ripgrep/blob/master/CHANGELOG.md">CHANGELOG</a> 记录了对“无匹配”与“搜索出错”使用不同退出码的改动（#853），本例核验版本为 ripgrep 15.2.0。<a href="#fnref:23-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:24">
+<p>Nushell，<a href="https://www.nushell.sh/commands/docs/complete.html">complete</a>。<a href="#fnref:24-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:25">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.5">about_Pwsh</a>，见 <code>-Command</code> 的进程退出码说明。<a href="#fnref:25-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:26">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-7.4">about_Pipelines</a>，访问于 2026-09-28。<a href="#fnref:26-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:27">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally?view=powershell-7.6">about_Try_Catch_Finally</a>，访问于 2026-09-28。<a href="#fnref:27-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:27-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:28">
+<p>Nushell，<a href="https://www.nushell.sh/lang-guide/chapters/types/basic_types/filesize.html">Filesize</a>，访问于 2026-12-12。明确区分十进制 <code>mb</code>（1,000² 字节）与二进制 <code>mib</code>（1,024² 字节）。<a href="#fnref:28-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:28-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:29">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json">ConvertTo-Json</a>，访问于 2026-12-12。<a href="#fnref:29-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:29-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:30">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/add-type?view=powershell-7.5">Add-Type</a>；<a href="https://github.com/MicrosoftDocs/PowerShell-Docs/blob/main/reference/docs-conceptual/samples/Using-Static-Classes-and-Methods.md">Using Static Classes and Methods</a>，访问于 2026-09-28。<a href="#fnref:30-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:30-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:31">
+<p>Docker，<a href="https://docs.docker.com/desktop/features/networking/">Networking in Docker Desktop</a>，说明 Docker Desktop 中 Linux 虚拟机、文件共享与网络连接机制。<a href="#fnref:31-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:32">
+<p>OpenAI，<a href="https://learn.chatgpt.com/docs/windows/wsl">WSL: Run and troubleshoot Codex in Windows Subsystem for Linux</a>，访问于 2026-09-28。<a href="#fnref:32-1" class="footnote-back-ref">&#8617;</a><a href="#fnref:32-2" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:33">
+<p>Microsoft，<a href="https://blogs.windows.com/windowsdeveloper/2026/09/29/wsl-containers-now-generally-available/">WSL containers is now generally available</a>；<a href="https://devblogs.microsoft.com/commandline/wslc-architecture-deep-dive/">WSLC Architecture deep dive</a>，均发布于 2026-09-29，访问于 2026-10-03。公告说明 <code>wslc.exe</code> 与原生应用 API 达到 GA，<code>wslc compose</code> 列入后续计划。<a href="#fnref:33-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:34">
+<p>Development Containers，<a href="https://containers.dev/">Development Containers Specification</a>，访问于 2026-12-11。<a href="#fnref:34-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:35">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_output?view=powershell-7.6">about_Remote_Output</a>，访问于 2026-09-28。<a href="#fnref:35-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:36">
+<p>Microsoft，<a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/what-s-new-in-powershell-73">What&#x27;s new in PowerShell 7.3</a> 与 <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing?view=powershell-7.5">about_Parsing</a>，访问于 2026-09-28。<a href="#fnref:36-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:37">
+<p><a href="https://jqlang.org/manual/v1.8/">jq 1.8 手册</a>，见 <code>--exit-status</code> 与 <code>--argjson</code>。<a href="#fnref:37-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+<li id="fn:38">
+<p>Microsoft Learn，<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json?view=powershell-7.5">ConvertFrom-Json</a> 说明 <code>-NoEnumerate</code> 如何保留输入数组；<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters?view=powershell-7.5">about_CommonParameters</a> 介绍 <code>ErrorAction</code> 与错误处理偏好。<a href="#fnref:38-1" class="footnote-back-ref">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="../AI/mcp.html">MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台</a>
+        </li>
+        <li>
+            <a href="./01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="./02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="./03-interface.html" rel="prev"><span>← 上一篇</span><strong>当软件同时面对人与 AI，交互界面该如何分工</strong></a>
+    <a href="./05-kernels.html" rel="next"><span>下一篇 →</span><strong>三大主流内核的架构取舍与 AI 权限沙箱</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc" data-folio="toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#%E5%AF%BC%E8%AF%BB-%E4%BB%8E%E4%B8%80%E4%BB%BD-gpu-%E5%B8%A7%E6%8D%95%E8%8E%B7%E8%AF%B4%E8%B5%B7">导读：从一份 GPU 帧捕获说起</a>
+    <a class="level-2" href="#1-%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%E5%8F%98%E9%87%8F-%E5%86%8D%E6%89%BF%E8%AE%A4-linux-cli-%E8%AF%B4%E5%AF%B9%E4%BA%86%E5%93%AA%E4%B8%80%E5%8D%8A">1 先分清四层变量，再承认 Linux CLI 说对了哪一半</a>
+    <a class="level-3" href="#1-1-ai-%E6%9B%B4%E9%80%82%E5%90%88-linux-%E5%91%BD%E4%BB%A4%E8%A1%8C-%E5%AF%B9%E5%9C%A8%E5%93%AA%E4%B8%80%E5%8D%8A">1.1 “AI 更适合 Linux 命令行”对在哪一半</a>
+    <a class="level-3" href="#1-2-%E6%8A%8A%E8%A2%AB%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88%E7%9A%84%E5%9B%9B%E5%B1%82%E6%8B%86%E5%BC%80">1.2 把被混为一谈的四层拆开</a>
+    <a class="level-2" href="#2-%E5%86%B3%E5%AE%9A%E4%BB%BB%E5%8A%A1%E8%83%BD%E4%B8%8D%E8%83%BD%E5%AE%8C%E6%88%90%E7%9A%84-%E5%BE%80%E5%BE%80%E6%98%AF%E4%B8%93%E4%B8%9A%E8%BD%AF%E4%BB%B6%E6%8E%A5%E5%8F%A3%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%83%BD%E5%8A%9B">2 决定任务能不能完成的，往往是专业软件接口与验证能力</a>
+    <a class="level-3" href="#2-1-%E5%9B%9B%E7%B1%BB%E6%8E%A5%E5%8F%A3%E5%A6%82%E4%BD%95%E9%85%8D%E5%90%88-%E4%BB%A5%E5%8F%8A%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8E%E5%B8%A7%E6%8D%95%E8%8E%B7%E7%9A%84%E5%8C%BA%E5%88%AB">2.1 四类接口如何配合，以及时间线与帧捕获的区别</a>
+    <a class="level-3" href="#2-2-%E4%B8%89%E7%AB%AF%E5%AF%B9%E7%A7%B0%E7%9A%84%E4%B8%93%E4%B8%9A%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%A1%88%E4%BE%8B">2.2 三端对称的专业工作流案例</a>
+    <a class="level-3" href="#2-3-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%BA%A6%E6%9D%9F-%E5%88%AB%E6%8A%8A%E5%8E%9F%E5%A7%8B%E8%B0%83%E8%AF%95%E8%BE%93%E5%87%BA%E7%9B%B4%E6%8E%A5%E7%81%8C%E8%BF%9B%E6%A8%A1%E5%9E%8B">2.3 上下文约束：别把原始调试输出直接灌进模型</a>
+    <a class="level-2" href="#3-%E6%8C%89%E4%B8%89%E4%B8%AA%E5%85%B1%E6%80%A7%E7%8E%AF%E8%8A%82%E5%B9%B3%E8%A1%8C%E6%8B%86%E8%A7%A3-bash-pwsh-%E4%B8%8E-nushell">3 按三个共性环节平行拆解：Bash、pwsh 与 Nushell</a>
+    <a class="level-3" href="#3-1-%E8%B0%83%E5%BA%A6%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7-%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E4%B8%8E%E5%AE%B9%E6%98%93%E8%A2%AB%E5%90%9E%E6%8E%89%E7%9A%84%E9%80%80%E5%87%BA%E7%A0%81">3.1 调度外部工具：参数传递与容易被吞掉的退出码</a>
+    <a class="level-3" href="#3-2-%E4%BC%A0%E9%80%92%E7%BB%93%E6%9E%84%E5%8C%96%E6%95%B0%E6%8D%AE-%E5%B9%B6%E8%B6%8A%E8%BF%87-%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C-%E4%BA%A4%E7%BB%99-llm">3.2 传递结构化数据，并越过“序列化边界”交给 LLM</a>
+    <a class="level-3" href="#3-3-%E8%AF%AD%E6%B3%95%E4%BB%A3%E9%99%85%E4%B8%8E%E5%AD%98%E9%87%8F%E7%94%9F%E6%80%81-%E5%91%BD%E4%BB%A4%E7%B2%98%E5%90%88%E4%B9%8B%E5%A4%96-ai-%E4%B9%9F%E5%9C%A8%E8%BD%AC%E5%90%91%E7%8E%B0%E4%BB%A3%E8%84%9A%E6%9C%AC">3.3 语法代际与存量生态：命令粘合之外，AI 也在转向现代脚本</a>
+    <a class="level-2" href="#4-%E6%A1%8C%E9%9D%A2%E7%B3%BB%E7%BB%9F-agent-%E6%89%A7%E8%A1%8C%E7%8E%AF%E5%A2%83-%E5%9B%9B%E7%A7%8D%E7%8E%B0%E5%AE%9E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BB%84%E5%90%88">4 桌面系统 ≠ Agent 执行环境：四种现实工作流组合</a>
+    <a class="level-2" href="#%E7%BB%93%E8%AF%AD-%E4%BB%8E%E7%BB%88%E7%AB%AF%E8%AF%AD%E6%B3%95%E8%BD%AC%E5%90%91%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%8E%A5%E5%8F%A3">结语：从终端语法转向可观测接口</a>
+    <a class="level-2" href="#%E9%99%84%E5%BD%95-%E4%B8%89%E7%A7%8D-shell-%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E4%B8%8E%E8%B7%A8%E8%BE%B9%E7%95%8C%E5%AE%9E%E6%B5%8B">附录：三种 Shell 的底层机制与跨边界实测</a>
+    <a class="level-3" href="#1-bash-%E8%BF%9B%E7%A8%8B%E6%9B%BF%E6%8D%A2%E4%B8%8E-pipefail-%E7%9B%B2%E5%8C%BA">1. Bash：进程替换与 pipefail 盲区</a>
+    <a class="level-3" href="#2-powershell-net-%E9%9B%86%E6%88%90%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C">2. PowerShell：.NET 集成与版本边界</a>
+    <a class="level-3" href="#3-nushell-%E5%8E%9F%E7%94%9F%E7%BB%93%E6%9E%84%E5%8C%96%E8%A1%A8%E6%A0%BC%E6%B5%81">3. Nushell：原生结构化表格流</a>
+    <a class="level-3" href="#4-%E8%B7%A8%E5%BA%8F%E5%88%97%E5%8C%96%E8%BE%B9%E7%95%8C%E7%9A%84%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C-0-1-2-%E6%9D%A1%E5%8C%B9%E9%85%8D%E4%B8%8E%E5%BC%82%E5%B8%B8%E9%80%80%E5%87%BA%E7%A0%81">4. 跨序列化边界的可复现实验：0/1/2 条匹配与异常退出码</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.b0e4f861e824a998.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.04be63eccea8dc49.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer" data-folio="footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>

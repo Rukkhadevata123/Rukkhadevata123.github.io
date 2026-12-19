@@ -1,0 +1,302 @@
+/* Edge-to-edge Bing photograph, with a local evening scene until it loads. */
+@media screen {
+    [data-folio-page="home"] .home-content {
+        --rail: clamp(272px, 24vw, 318px);
+        --edge: max(var(--gutter), (100% - var(--page-width)) / 2);
+        --gap: clamp(2.5rem, 5vw, 4.5rem);
+        display: grid;
+        grid-template-columns: var(--edge) minmax(0, 1fr) var(--gap) var(--rail) var(--edge);
+        grid-template-rows: auto auto 1fr;
+        max-width: none;
+        padding: 0 0 4rem;
+    }
+    .hero {
+        grid-column: 1 / -1;
+        /* Reserve the photo controls even before Bing returns its credit. */
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 40px;
+        grid-template-rows: 1fr minmax(40px, auto);
+        gap: 1.2rem .85rem;
+        align-items: center;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: clamp(440px, 55svh, 680px);
+        margin: calc(-1 * var(--header-size)) 0 clamp(1.8rem, 3vw, 3rem);
+        padding: calc(var(--header-size) + 2rem) var(--edge) 1.2rem;
+        background: #23335e;
+        color: white;
+    }
+    .hero > .hero-background { object-position: 50% 48%; }
+    .hero:has(> .hero-background)::before {
+        background:
+            linear-gradient(180deg, rgb(12 15 28 / .74), transparent 37%, transparent 63%, rgb(8 13 26 / .68)),
+            linear-gradient(90deg, rgb(9 13 24 / .68), rgb(11 16 32 / .36) 43%, rgb(11 16 32 / .04) 78%);
+    }
+    .hero-content {
+        grid-area: 1 / 1 / 2 / -1;
+        display: grid;
+        justify-items: start;
+        gap: 1.7rem;
+        text-shadow: 0 2px 18px rgb(0 0 0 / .32);
+    }
+    .hero-kicker {
+        display: flex;
+        align-items: center;
+        font-size: .98rem;
+        font-weight: 550;
+        gap: .75rem;
+        margin: 0 0 .65rem;
+        opacity: 1;
+    }
+    .hero-kicker::before {
+        content: "";
+        width: 2.1rem;
+        height: 3px;
+        background: #ff955d;
+    }
+    .hero h1 {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: clamp(2.25rem, 6.1vw, 5.65rem);
+        line-height: 1.12;
+        letter-spacing: -.07em;
+        margin: 0 0 .87rem -.05em;
+    }
+    .hero h1::after {
+        content: "";
+        display: inline-block;
+        width: .38em;
+        height: .105em;
+        margin-left: .1em;
+        background: #ff955d;
+    }
+    .hero-desc {
+        font-size: clamp(1rem, 1.47vw, 1.24rem);
+        line-height: 1.5;
+        opacity: 1;
+        text-wrap: balance;
+    }
+    .hero .hero-cta {
+        border: 1px solid #fff9;
+        padding-inline: 1.18rem;
+        min-height: 44px;
+        word-spacing: .5rem;
+        background: rgb(21 24 35 / .21);
+        font-size: .9rem;
+        text-shadow: none;
+    }
+    .hero .hero-cta:hover { background: white; color: #202532; }
+    .hero .hero-credit {
+        grid-area: 2 / 1;
+        place-self: center end;
+        margin: 0;
+        max-width: 46rem;
+        padding: .2rem 0;
+        background: none;
+        border-radius: 0;
+        backdrop-filter: none;
+        text-align: right;
+        text-shadow: 0 1px 4px #000;
+        line-height: 1.55;
+        color: #fff;
+        font-size: .76rem;
+    }
+    .hero .hero-credit a { text-decoration: none; }
+    .hero .hero-credit a:hover { text-decoration: underline; }
+    .hero:not(.has-background) .cover-expand { display: none; }
+    .cover-expand, .cover-close {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        color: white;
+        padding: 0;
+        border: 1px solid #ffffff80;
+        background: rgb(10 18 34 / .35);
+    }
+    .cover-expand { grid-area: 2 / 2; }
+    .cover-expand:hover, .cover-close:hover { background: #202532; }
+    .cover-view {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        border: 0;
+        padding: 0;
+        background: #0e1018;
+        color: white;
+    }
+    .cover-view img { width: 100%; height: 100%; object-fit: contain; }
+    .cover-close { position: absolute; top: 1.25rem; right: 1.25rem; }
+    .cover-view p {
+        position: absolute;
+        inset: auto 0 0;
+        margin: 0;
+        padding: 2rem 1rem .9rem;
+        font-size: .85rem;
+        text-align: center;
+        background: linear-gradient(transparent, #000a);
+    }
+    .cover-view a { color: inherit; }
+    .hero :focus-visible, .cover-view :focus-visible { outline-color: white; }
+
+    /* Keep menus on a solid surface even over the photograph. */
+    .site-header.over-photo {
+        --nav-ink: white;
+        background: transparent;
+        box-shadow: none;
+    }
+    .over-photo .header-inner { border-bottom: 1px solid #ffffff38; }
+    .over-photo .kbd { border-color: #ffffff75; }
+    .over-photo .palette-indicator { box-shadow: 0 0 0 2px #2c243144, 0 0 0 3px #fffe; }
+    .over-photo :is(.brand, .desktop-navigation a, .header-actions > button, .palette-trigger, summary):focus-visible {
+        outline-color: white;
+    }
+
+    /* Place the heading and feed together, with a postcard in the margin. */
+    .home-content > .section-heading {
+        grid-column: 2;
+        margin: 0;
+        align-self: start;
+        padding-bottom: 1.15rem;
+        border-bottom: 2px solid var(--ink);
+    }
+    .home-content > .section-heading h2 {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-size: 1.42rem;
+        letter-spacing: .03em;
+    }
+    .home-content > .section-heading h2::before {
+        content: "";
+        width: 1.2em;
+        height: 1.2em;
+        background: var(--spark);
+        mask: url("../images/hanabi.svg") center / contain no-repeat;
+    }
+    .section-heading .browse-links { gap: .35rem; }
+    .section-heading .browse-links a {
+        padding: .35rem .7rem;
+        background: none;
+        border: 1px solid transparent;
+        box-shadow: none;
+        color: var(--quiet);
+    }
+    .section-heading .browse-links a:is(:hover, :focus-visible) {
+        background: var(--md-secondary-container);
+        color: var(--md-primary);
+    }
+    .home-content > .home-grid { display: contents; }
+    .home-feed { grid-column: 2; }
+    .home-sidebar {
+        grid-column: 4;
+        grid-row: 2 / span 2;
+        align-self: start;
+        position: static;
+        gap: 1.4rem;
+    }
+    .profile-banner {
+        height: 116px;
+        background: #354068 url("../images/evening.svg") center / cover;
+    }
+    .profile img {
+        width: 86px;
+        height: 86px;
+        margin-top: -43px;
+        border-color: var(--panel);
+        margin-bottom: .5rem;
+    }
+    .profile h2 { font-size: 1.38rem; }
+    .profile .profile-desc {
+        font-size: .84rem;
+        font-weight: 500;
+        padding: 0;
+        color: var(--md-primary);
+        background: none;
+        margin-top: .2rem;
+    }
+    .profile-desc::before { content: "$ "; }
+    .profile-bio {
+        font-size: .9rem;
+        margin-bottom: 1.05rem;
+        color: var(--quiet);
+    }
+    .profile nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .55rem;
+    }
+    .profile nav a, .side-cat-chips a {
+        min-height: 38px;
+        border: 1px solid var(--surface-edge);
+        box-shadow: inset 0 1px var(--control-highlight);
+    }
+    .profile nav a {
+        justify-content: center;
+        background: var(--paper);
+        font-size: .81rem;
+    }
+    .profile nav a:is(:hover, :focus-visible) { color: var(--md-primary); border-color: currentColor; }
+    .home-sidebar .side-panel {
+        border: 0;
+        background: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: .6rem .15rem;
+    }
+    .side-panel-title {
+        gap: 0;
+        font-size: 1.03rem;
+        padding-bottom: .7rem;
+        border-bottom: 1px solid var(--line);
+    }
+    .side-panel-title svg { display: none; }
+    .side-panel-list { margin-inline: -.6rem; }
+    .side-panel-list a { min-height: 38px; line-height: 1.6; }
+    .side-cat-chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+        gap: .5rem;
+    }
+    .side-cat-chips a {
+        width: 100%;
+        justify-content: space-between;
+        color: var(--ink);
+        background: var(--panel);
+    }
+    .side-cat-chips .count { color: var(--md-primary); font-weight: 600; }
+    .side-cat-chips a:is(:hover, :focus-visible) {
+        background: var(--md-secondary-container);
+        border-color: var(--spark);
+    }
+}
+@media screen and (width < 960px) {
+    .home-page .home-content {
+        grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
+    }
+    .home-sidebar { grid-column: 2; grid-row: auto; margin-top: 2rem; }
+    .profile { max-width: 26rem; justify-self: center; width: 100%; }
+}
+@media screen and (max-width: 620px) {
+    .hero {
+        padding-block: calc(var(--header-size) + 2rem) 1rem;
+        min-height: clamp(400px, 53svh, 520px);
+    }
+    .hero:has(> .hero-background)::before {
+        background: linear-gradient(180deg, rgb(12 16 32 / .72), rgb(12 16 32 / .46) 45%, rgb(12 16 32 / .69));
+    }
+    .hero h1 { font-size: clamp(2.35rem, 11vw, 3.75rem); }
+    .hero-kicker { font-size: .83rem; }
+    .hero-content { gap: 1.4rem; }
+    .hero .hero-credit {
+        justify-self: start;
+        font-size: .7rem;
+        text-align: left;
+    }
+    .home-content > .section-heading { gap: .25rem; padding-bottom: .9rem; }
+    .home-content > .section-heading h2 { gap: .35rem; font-size: 1.18rem; }
+    .section-heading .browse-links { gap: 0; font-size: .78rem; }
+    .section-heading .browse-links a { padding-inline: .32rem; }
+}

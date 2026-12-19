@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AI 降低了实现成本，却替不了维护、验证、治理、安全与判断。从 Ubuntu 过渡包到 Agent 工作区权限，六篇文章的 15 页合讲。">
+    <title>AI 写完代码，谁来收尾？｜系统与工程 · Yoimiya</title>
+    <link rel="icon" type="image/x-icon" sizes="any" href="../../favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <main aria-label="系统与工程系列演示" id="deck">
+      <section class="slide cover blue" id="1" aria-label="01　AI 写完代码，谁来收尾？" data-title="AI 写完代码，谁来收尾？" data-section="开场">
+        <div class="sheet">
+          <div class="content">
+            <div class="cover-copy">
+              <div class="series">系统与工程 <span>/</span> 六篇合讲</div>
+              <h1>AI 写完代码，<br><em>谁来收尾？</em></h1>
+              <p>AI 压低了实现成本，却没有消灭维护、验证与判断。</p>
+              <div class="credit">Yoimiya <span>2026.12</span></div>
+            </div>
+            <svg class="computer" viewBox="0 0 610 640" aria-hidden="true" fill="none" stroke="#101e49" stroke-width="4" stroke-linejoin="round">
+              <defs>
+                <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                  <circle cx="2.4" cy="2.4" r="1.3" fill="#122861" stroke="none"/>
+                </pattern>
+                <pattern id="lines" width="8" height="6" patternUnits="userSpaceOnUse">
+                  <path d="M0 0H8" stroke="#c0e5ef" stroke-opacity=".16" stroke-width="2"/>
+                </pattern>
+              </defs>
+              <circle cx="321" cy="321" r="249" fill="#ffbe46" stroke="none"/>
+              <g stroke="#ffecd0" stroke-width="1.6" opacity=".72">
+                <path d="M32 468 557 198M41 301 563 508M326 15V622M75 462v-14m-7 7h14M536 103V79m-12 12h24"/>
+                <circle cx="321" cy="321" r="281" stroke-dasharray="2 7" stroke-width="3"/>
+              </g>
+              <g fill="#111f47">
+                <path d="m56 490 241-111 271 90-219 141z" stroke="none" opacity=".6"/>
+                <path d="M455 414Q608 416 558 511Q537 550 473 549T423 582" fill="none" stroke-width="14"/>
+                <path d="M455 411Q608 413 558 508Q537 547 473 546T423 579" stroke="#99b9f8" stroke-width="5" fill="none"/>
+              </g>
+              <path fill="#a3c0fd" d="M132 353v62l210 83 157-87v-62Z"/>
+              <path fill="url(#dots)" d="m342 426 157-77v62l-157 87Z"/>
+              <path fill="#fff4d9" d="m132 353 210 79v66l-210-83z"/>
+              <path fill="#fff9eb" d="m132 353 156-71 211 67-157 83z"/>
+              <path d="m155 392 63 24m-63-16 63 24" stroke-width="3"/>
+              <path d="m246 414 78 30v19l-78-30z" fill="#193375"/>
+              <path d="m289 442 24 9" stroke="#a7e4ff"/>
+              <ellipse cx="232" cy="422" rx="4.5" ry="6" stroke-width="2" fill="#fd6039"/>
+              <path fill="#7896eb" d="m168 343 120-53 157 56-122 61-155-56z"/>
+              <path fill="#f9eece" d="M199 311v35l134 46v-38z"/>
+              <path fill="#4b64af" d="M333 354v38l92-44v-34z"/>
+              <path fill="#a3c0fd" d="M118 138 284 79q6-3 15 0l208 49q23 6 23 29v137q0 18-18 27l-146 67Z"/>
+              <path fill="url(#dots)" d="m369 192 151-56q10 7 10 21v137q0 18-18 27l-146 67z"/>
+              <path fill="#fff7e2" d="M118 138 284 79q6-3 15 0l208 49q8 2 13 8l-152 57Z"/>
+              <path d="m370 192 8 183m6-187 6 184"/>
+              <path d="m128 135 223 55q22 5 22 31v144q0 31-25 22l-222-75q-23-7-23-33V158q0-28 25-23Z" fill="#fff4d8"/>
+              <path d="m140 157 188 49q20 5 20 26v94q0 20-22 14l-186-60q-17-5-17-26v-82q0-20 17-15Z" fill="#a2b6dc"/>
+              <path d="M153 175q51 7 152 41 24 9 25 32v61q-2 19-20 15l-157-49q-19-6-19-28v-59q0-15 19-13Z" fill="#101e49"/>
+              <path fill="url(#lines)" d="m149 180 165 46 6 92-178-55Z" stroke="none"/>
+              <path d="m168 206 22 23-22 10m36 13 37 11" stroke="#e3ff83" stroke-width="9"/>
+              <path d="m135 295 53 17" stroke-width="6"/>
+              <path d="m304 349 24 8" stroke="#2343c1" stroke-width="6"/>
+              <path fill="#ffbe46" d="m334 356 15 5v11l-15-5Z" stroke-width="2"/>
+              <path d="m415 204 89-34m-89 45 89-34m-89 45 89-34m-89 45 89-34m-89 45 89-34m-89 45 89-34" stroke-width="5"/>
+              <path fill="#89aaf6" d="m38 458 90-34 226 86v21l-87 48-229-97z"/>
+              <path fill="#fff4d8" d="m38 458 90-42 226 90-87 49Z"/>
+              <path fill="#243c7e" d="m62 458 67-30 201 79-64 35Z"/>
+              <g transform="matrix(1 .4 -1 .5 128 425)" fill="#fff4d8" stroke-width="2.5">
+                <rect x="0" y="0" width="15" height="14"/><rect x="17" y="0" width="15" height="14"/><rect x="34" y="0" width="15" height="14"/><rect x="51" y="0" width="15" height="14"/><rect x="68" y="0" width="15" height="14"/><rect x="85" y="0" width="15" height="14"/><rect x="102" y="0" width="15" height="14"/><rect x="119" y="0" width="15" height="14"/><rect x="136" y="0" width="15" height="14"/><rect x="153" y="0" width="15" height="14"/><rect x="170" y="0" width="15" height="14"/><rect x="187" y="0" width="15" height="14"/>
+                <rect x="0" y="16" width="15" height="14"/><rect x="17" y="16" width="15" height="14"/><rect x="34" y="16" width="15" height="14"/><rect x="51" y="16" width="15" height="14"/><rect x="68" y="16" width="15" height="14"/><rect x="85" y="16" width="15" height="14"/><rect x="102" y="16" width="15" height="14"/><rect x="119" y="16" width="15" height="14"/><rect x="136" y="16" width="15" height="14"/><rect x="153" y="16" width="15" height="14"/><rect x="170" y="16" width="15" height="14"/><rect x="187" y="16" width="15" height="14"/>
+                <rect x="0" y="32" width="15" height="14"/><rect x="17" y="32" width="15" height="14"/><rect x="34" y="32" width="15" height="14"/><rect x="51" y="32" width="15" height="14"/><rect x="68" y="32" width="15" height="14"/><rect x="85" y="32" width="15" height="14"/><rect x="102" y="32" width="15" height="14"/><rect x="119" y="32" width="15" height="14"/><rect x="136" y="32" width="15" height="14"/><rect x="153" y="32" width="15" height="14"/><rect x="170" y="32" width="15" height="14"/><rect x="187" y="32" width="15" height="14" fill="#ff7545"/>
+                <rect x="0" y="48" width="15" height="14"/><rect x="17" y="48" width="15" height="14"/><rect x="34" y="48" width="15" height="14"/><rect x="51" y="48" width="15" height="14"/><rect x="68" y="48" width="15" height="14"/><rect x="85" y="48" width="15" height="14"/><rect x="102" y="48" width="15" height="14"/><rect x="119" y="48" width="15" height="14"/><rect x="136" y="48" width="15" height="14"/><rect x="153" y="48" width="15" height="14"/><rect x="170" y="48" width="15" height="14"/><rect x="187" y="48" width="15" height="14"/>
+                <rect y="48" x="51" width="100" height="14"/>
+              </g>
+              <path d="m38 458 229 97v24" stroke-width="3"/>
+              <g fill="#e2fd85" stroke="none">
+                <path d="m78 79 7 21 20 4-20 7-6 22-7-23-20-5 20-6zm431 293 9 23 24 7-24 8-9 26-8-26-24-8 24-7zM416 33l4 13 14 4-14 5-4 14-5-14-13-5 13-4z"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <aside hidden>这六篇文章追问的是同一件事：AI 大幅降低了写代码和调工具的成本，但软件工程的复杂性并没有消失，只是被重新分配。从软件分发、开源维护、交互界面、专业工具链、操作系统内核，一直到技术社区的争论，每次自动化之后都要问清：哪些工作转交给了别人，哪些验证、维护和判断终究省不掉？</aside>
+      </section>
+
+      <section class="slide apt" id="2" aria-label="02　卸载成功，Firefox 怎么还在？" data-title="卸载成功，Firefox 怎么还在？" data-section="01　软件分发">
+        <div class="sheet">
+          <header class="mast"><span>01　软件分发</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>卸载成功，Firefox 怎么还在？</h2>
+            <div class="pair">
+              <div class="terminal">
+                <div class="term-top">Ubuntu <span>22.04 LTS 起 · 官方仓库</span></div>
+                <code>sudo apt install firefox</code>
+                <p>安装过渡包，由它触发 Snap 安装。</p>
+                <code>sudo apt remove firefox</code>
+                <p>APT 移除了过渡包。</p>
+                <div class="still"><i></i> Firefox Snap 仍可启动</div>
+              </div>
+              <div class="essay">
+                <h3>同一个包名，<br>两套管理工具。</h3>
+                <p>Mozilla 从 Snap Store 直接发布浏览器，后续由 <code>snapd</code> 接手更新。要卸载浏览器本体，得执行 <code>snap remove firefox</code>。</p>
+                <p>换渠道有合理的工程动机，但静默重定向打断了用户预期，也把渠道账单藏了起来。</p>
+              </div>
+            </div>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/01-distribution.html#1-3-工程动机与渠道透明度必须分开评价" target="_blank" rel="noopener">第一篇　/　Ubuntu 过渡包与渠道告知 <span aria-hidden="true">↗</span></a>
+            <span>02　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>本例限定在通过 Ubuntu 官方仓库的 firefox 过渡包装入 Snap；自行配置 Mozilla 官方 APT 源走的是另一条路。两条命令都返回成功，但管理的对象与用户以为的对象已经错位。把工程动机和渠道透明度拆开看，下一页再看四家发行版为何殊途同归。</aside>
+      </section>
+
+      <section class="slide routes" id="3" aria-label="03　浏览器按周更新，系统要稳好几年" data-title="浏览器按周更新，系统要稳好几年" data-section="01　软件分发">
+        <div class="sheet">
+          <header class="mast"><span>01　软件分发</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>浏览器按周更新，系统要稳好几年</h2>
+            <p class="lede">任何打包格式都消灭不了工作量，只是在发行版、上游与用户之间重新分配维护责任。</p>
+            <table>
+              <thead><tr><th>发行版</th><th>系统如何交付</th><th>应用从哪里来</th><th>代价落在哪里</th></tr></thead>
+              <tbody>
+                <tr><th>Ubuntu</th><td>传统桌面用 deb</td><td>Firefox 等高频应用走 Snap</td><td>静默重定向带来渠道预期落差</td></tr>
+                <tr><th>RHEL 10.2</th><td>RPM 稳定底座</td><td>GNOME 默认用 Flatpak 装浏览器</td><td>离线部署仍须保留 RPM 路径</td></tr>
+                <tr><th>Universal Blue</th><td>bootc 不可变镜像</td><td>桌面应用交给 Flatpak</td><td>部分开发工具需另进容器</td></tr>
+                <tr><th>deepin 25</th><td>磐石保护系统目录</td><td>deb 与如意玲珑并行</td><td>跨发行版适配仍须逐项验证</td></tr>
+              </tbody>
+            </table>
+            <p class="punch">可回滚系统镜像能兜住系统层，但 Agent 改坏主目录配置，镜像回滚也救不回来。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/01-distribution.html#2-2-四家解耦路线的平行对照" target="_blank" rel="noopener">第一篇　/　四种发行版的交付方式 <span aria-hidden="true">↗</span></a>
+            <span>03　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>系统底座追求数年稳定，浏览器追求按周修复，两者天然冲突；四家路线本质上都是在把高频应用和系统底座解耦。应用独立更新、系统镜像回滚、商店由谁治理，是三件可以分别评价的事，不能混为一谈。</aside>
+      </section>
+
+      <section class="slide nix" id="4" aria-label="04　谁愿意接手下一次发布？" data-title="谁愿意接手下一次发布？" data-section="02　开源维护">
+        <div class="sheet">
+          <header class="mast"><span>02　开源维护</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>谁愿意接手下一次发布？</h2>
+            <p class="lede">Nixpkgs 的核心团队要协调一个收录了 12 万多个包的仓库。第一届只维持了约十个月。</p>
+            <div class="twofig">
+              <div><strong>19</strong><h3>名开发者获得提交权限</h3><p>团队改进了授权流程，并扩展了合并机器人。</p></div>
+              <div><strong>1</strong><h3>份加入核心团队的申请</h3><p>倦怠之外，民选委员会的微观管理让团队有责无权。</p></div>
+            </div>
+            <div class="chronology"><span>2025.09　团队成立</span><span>2026.08　宣布解散</span><span>2026.12　五人新团队接手</span></div>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/02-maintainers.html#3-2-从推翻-bdfl-到民选委员会微管理-nixpkgs-核心团队的解散与重建" target="_blank" rel="noopener">第二篇　/　Nixpkgs 核心团队的两次交接 <span aria-hidden="true">↗</span></a>
+            <span>04　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>两组数字对应两种完全不同的投入：写补丁、拿提交权限是一回事，长期扛下仓库发布与授权争议是另一回事。开源的瓶颈不只是缺钱，还有维护者精力上限与治理权责错位。许可证允许分叉，但分叉本身解决不了长期放权与组织边界问题。</aside>
+      </section>
+
+      <section class="slide triage" id="5" aria-label="05　26,502 条线索，最后交了 59 份报告" data-title="26,502 条线索，最后交了 59 份报告" data-section="02　开源维护">
+        <div class="sheet">
+          <header class="mast"><span>02　开源维护</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>26,502 条线索，最后交了 59 份报告</h2>
+            <p class="lede">微软 FORGE Lab 扫描 Linux 内核用了约两周。复核、去重、修补和沟通耗费了超过四个人月。</p>
+            <div class="funnel">
+              <div><strong>26,502</strong>原始线索</div><div><strong>11,769</strong>初筛候选</div><div><strong>621</strong>有复现材料的案例</div><div><strong>59</strong>公开报告</div>
+            </div>
+            <figure class="bar-chart">
+              <figcaption>这 621 个案例最后去了哪里？</figcaption>
+              <div class="bar" role="img" aria-label="合并处理 266 个，安全影响有限 163 个，已上报或已修复 133 个，提交上游 59 个"><i style="flex:266">266</i><i style="flex:163">163</i><i style="flex:133">133</i><i style="flex:59">59</i></div>
+              <div class="legend"><span>同一根因，合并处理</span><span>安全影响有限</span><span>已上报或已修复</span><span>提交上游</span></div>
+            </figure>
+            <p class="punch">AI 让生成近乎免费，真正变贵的是复核、去重与长期承责。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/02-maintainers.html#4-4-从-26-502-条线索到-59-份报告-生成免费-验证与承责变得最贵" target="_blank" rel="noopener">第二篇　/　FORGE Lab 的 59 份报告 <span aria-hidden="true">↗</span></a>
+            <span>05　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>两周是机器扫描的墙上时间，超过四个人月是人工累计投入，两者不能直接相除算效率。条形图展示的是 621 个已有复现材料案例的最终去向：大量线索属于同一根因或影响有限。同样在 2026 年，curl 关停漏洞赏金、内核维护者面临 AI 报告审阅过载，说明上游最稀缺的从来不是“再多交几百份报告”，而是可验证的复核与承责。</aside>
+      </section>
+
+      <section class="slide photos" id="6" aria-label="06　“重试”会再拷哪几张照片？" data-title="“重试”会再拷哪几张照片？" data-section="03　交互界面">
+        <div class="sheet">
+          <header class="mast"><span>03　交互界面</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>“重试”会再拷哪几张照片？</h2>
+            <div class="pair">
+              <div class="contact">
+                <div class="photo-grid" aria-hidden="true"></div>
+                <div class="key"><span>已复制 <b id="copied">97</b></span><span>失败 <b id="failed">2</b></span><span>跳过 <b>1</b></span></div>
+              </div>
+              <div class="exceptions">
+                <p class="micro">UI/UX 是状态契约，不只是外观　/　共 100 张</p>
+                <dl class="files">
+                  <div><dt>IMG_0042.JPG</dt><dd>同名，用户主动跳过</dd></div>
+                  <div><dt>IMG_0078.JPG</dt><dd>被占用，读取失败</dd></div>
+                  <div><dt>IMG_0100.JPG</dt><dd>空间不足，写入中断</dd></div>
+                </dl>
+                <p id="copyStatus" aria-live="polite">假设占用已解除、空间已腾出，且源文件未变。</p>
+                <button id="retry" class="action" type="button">重试失败的 2 张</button>
+                <p class="paper-note">只补拷失败的 2 张：最终复制 99 张，仍尊重主动跳过的 1 张。</p>
+              </div>
+            </div>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/03-interface.html#1-2-任务状态机-异常恢复-无障碍与异步响应" target="_blank" rel="noopener">第三篇　/　复制任务的状态与恢复 <span aria-hidden="true">↗</span></a>
+            <span>06　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>先让听众猜只写着“重试”的按钮会怎么干。点下按钮后，两张失败项补拷成功，用户主动跳过的第 42 张原样保留。UI/UX 不是换皮肤，而是把状态机、操作范围与异常恢复讲清楚：要是接着点“撤销”，程序还得知道是撤刚补拷的 2 张还是全部 99 张，以及落盘后文件有没有被外部修改。</aside>
+      </section>
+
+      <section class="slide curve" id="7" aria-label="07　曲线弯到哪儿，拖一下才知道" data-title="曲线弯到哪儿，拖一下才知道" data-section="03　交互界面">
+        <div class="sheet">
+          <header class="mast"><span>03　交互界面</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>曲线弯到哪儿，拖一下才知道</h2>
+            <div class="pair">
+              <div class="essay">
+                <p class="quote">“再往上抬一点。”</p>
+                <p>很多决定不是先想好再下令，而是在拖动与即时反馈中产生的；定下参数后，才适合交给 Agent 批量执行。</p>
+                <p><b>给人（HCI）</b>　可直观核验、直接操纵的图形界面。</p>
+                <p><b>给 Agent（ACI）</b>　可重放的参数、结构化状态与可验证接口。</p>
+              </div>
+              <figure class="curvebox">
+                <svg id="curve" viewBox="0 0 440 270" aria-label="二次贝塞尔曲线，可拖动橙色控制点">
+                  <path class="guide" d="M36 230 L225 48 L404 199"/>
+                  <path class="arc" d="M36 230 Q225 48 404 199"/>
+                  <circle cx="36" cy="230" r="7"/><circle cx="404" cy="199" r="7"/>
+                  <g id="handle" transform="translate(225 48)">
+                    <circle r="25" fill="transparent"/><circle r="12" class="knob"/>
+                  </g>
+                </svg>
+                <label for="height">控制点高度 <input type="range" id="height" min="24" max="246" value="222"></label>
+                <output for="height" id="point">Q 225 48</output>
+              </figure>
+            </div>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/03-interface.html#3-2-有些决策不是先下令-而是在直接操纵中产生的" target="_blank" rel="noopener">第三篇　/　直接操纵与批量执行 <span aria-hidden="true">↗</span></a>
+            <span>07　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>拖动橙色控制点或用滑块微调，体会“边看边定”的过程。AI 时代消失的不是 GUI，而是繁琐的填表找菜单界面。SWE-agent 的实证也说明 ACI 不等于 HCI（搜索摘要化可把解决率从 12.0% 提到 18.0%）：执行层越 CLI 化、API 化，呈现层越需要低成本的视觉核验与微调界面。</aside>
+      </section>
+
+      <section class="slide gpu night" id="8" aria-label="08　这一帧卡了，GPU 在忙还是在等？" data-title="这一帧卡了，GPU 在忙还是在等？" data-section="04　专业工具链">
+        <div class="sheet">
+          <header class="mast"><span>04　专业工具链</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>这一帧卡了，GPU 在忙还是在等？</h2>
+            <p class="lede">两次绘制水面的 GPU 工作量完全相同，首次却晚了很久才开工：真正拖慢的不是渲染，而是 CPU 读纹理。</p>
+            <figure class="trace">
+              <figcaption>执行时间线示意　·　同一时间尺度，无实测耗时</figcaption>
+              <div class="trace-row"><b>首次经过</b><span>CPU</span><div><i class="load">加载纹理</i><i class="submit">提交</i></div></div>
+              <div class="trace-row"><b></b><span>GPU</span><div><i class="wait">等待提交</i><i class="draw">绘制水面</i></div></div>
+              <div class="trace-row replay"><b>再次经过</b><span>CPU</span><div><i class="submit">提交</i></div></div>
+              <div class="trace-row"><b></b><span>GPU</span><div><i class="wait short"></i><i class="draw">绘制水面</i></div></div>
+            </figure>
+            <p class="punch">查一帧里哪一步最慢，和查这一帧为什么比另一帧慢，问的是两个问题。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/04-toolchain.html#2-1-四类接口如何配合-以及时间线与帧捕获的区别" target="_blank" rel="noopener">第四篇　/　PIX 时间线与 GPU 捕获 <span aria-hidden="true">↗</span></a>
+            <span>08　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>单靠纯文本搜源码找不到硬件运行态卡顿。微软 PIX 区分了两种采集：先用 Timing Capture 对比两帧的 CPU/GPU 时间线，确认是提交延迟还是绘制变慢；若绘制本身变慢，再用 GPU Capture 查着色器和资源。同样，把完整捕获留在本地做摘要配对，只把关键差异和事件编号喂给模型。</aside>
+      </section>
+
+      <section class="slide search" id="9" aria-label="09　搜到了匹配，为什么还报错？" data-title="搜到了匹配，为什么还报错？" data-section="04　专业工具链">
+        <div class="sheet">
+          <header class="mast"><span>04　专业工具链</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>搜到了匹配，为什么还报错？</h2>
+            <div class="terminal">
+              <code>rg -n --fixed-strings -- "compiler" procs.json missing.json</code>
+              <dl>
+                <div><dt>stdout</dt><dd>procs.json:2:  {"name":"compiler"}</dd></div>
+                <div><dt>stderr</dt><dd>missing.json　系统找不到指定的文件。</dd></div>
+                <div><dt>exit code</dt><dd>2</dd></div>
+              </dl>
+            </div>
+            <div class="exit-list">
+              <div><strong>0</strong><p>有匹配<br>继续检查命中行</p></div>
+              <div><strong>1</strong><p>没有匹配<br>考虑更换关键词</p></div>
+              <div><strong>2</strong><p>搜索出错<br>先查缺失的文件</p></div>
+            </div>
+            <p class="punch">跨过工具边界终究要序列化成文本；守住退出码契约，比争论用哪种 Shell 更关键。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/04-toolchain.html#3-1-调度外部工具-参数传递与容易被吞掉的退出码" target="_blank" rel="noopener">第四篇　/　ripgrep 的输出与退出码 <span aria-hidden="true">↗</span></a>
+            <span>09　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>先拆清四层：系统与硬件决定能跑什么，Shell 与外部 coreutils 负责调度，专业软件接口产出运行态证据，harness 管上下文裁剪。哪怕在 Linux 上，逻辑一复杂 AI 也常切去写 Python 或 Node；而跨出任何 Shell 边界都要序列化成文本或 JSON。特别要注意 pwsh -Command 默认会把子命令退出码 2 吞成 1，必须显式 exit $LASTEXITCODE。</aside>
+      </section>
+
+      <section class="slide handles" id="10" aria-label="10　同一个文件，两次写入，两种结果" data-title="同一个文件，两次写入，两种结果" data-section="05　内核与权限">
+        <div class="sheet">
+          <header class="mast"><span>05　内核与权限</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>同一个文件，两次写入，两种结果</h2>
+            <div class="pair">
+              <div class="essay">
+                <p class="micro">Windows 11　/　CreateFileW 双句柄实测</p>
+                <h3>权限附着在具体句柄上。</h3>
+                <p>同一进程对同一临时文件分别申请读、写权限，再用两个句柄各写一次 <code>new</code>。NT 对象模型按本次句柄获授的权限裁决。</p>
+              </div>
+              <div class="handle-map">
+                <div><code>GENERIC_READ</code><strong>0 <small>字节</small></strong><p>拒绝访问　·　错误码 5</p></div>
+                <div><code>GENERIC_WRITE</code><strong>3 <small>字节</small></strong><p>写入成功　·　old → new</p></div>
+              </div>
+            </div>
+            <p class="punch">底层对象模型规整，不等于拿来就能管住子进程；架构理念与历史生态、落地成本是三回事。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/05-kernels.html#1-1-windows-nt-统一对象模型与长期兼容契约" target="_blank" rel="noopener">第五篇　/　Windows NT 的对象与句柄 <span aria-hidden="true">↗</span></a>
+            <span>10　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>这是 Windows 11 上的真实双句柄实验（两次均用 OPEN_EXISTING 且共享读写）。它直观体现了 NT 统一对象模型的规整，但只递给子进程只读句柄还不够，还要看它能否按路径重开文件。评价三大内核，必须拆开三层：设计图纸是否规整、历史上为何是 Linux 靠维护经济账与 GPLv2 凝聚主线，以及今天落地沙箱的实际成本。</aside>
+      </section>
+
+      <section class="slide scope" id="11" aria-label="11　“只改这个项目”要管到哪一步？" data-title="“只改这个项目”要管到哪一步？" data-section="05　内核与权限">
+        <div class="sheet">
+          <header class="mast"><span>05　内核与权限</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>“只改这个项目”要管到哪一步？</h2>
+            <div class="pair">
+              <div class="tree">
+                <div class="host">Agent 宿主</div>
+                <div class="branch"><b>本地构建脚本</b>
+                  <span>编译器、链接器、测试进程</span>
+                  <small>核对读写范围、联网和取消后的残留</small>
+                </div>
+                <div class="branch"><b>远端 MCP 服务</b>
+                  <span>给指定仓库的工单发评论</span>
+                  <small>服务端再核对身份、权限和目标工单</small>
+                </div>
+              </div>
+              <div class="platforms">
+                <h3>三端落地反差</h3>
+                <dl class="rows">
+                  <div><dt>Windows NT</dt><dd>对象权限统一，但开放工具链封装直到 MXC 才补齐。</dd></div>
+                  <div><dt>Linux</dt><dd>原语分代拼合，靠十年容器与 bubblewrap 沉淀落地最快。</dd></div>
+                  <div><dt>macOS / XNU</dt><dd>现成 Seatbelt 起步快，但面临私有策略与 TCC 摩擦。</dd></div>
+                </dl>
+              </div>
+            </div>
+            <p class="punch">单机内核管不住跨网络调用链：本地沙箱、宿主清理与远端 MCP 授权必须贯通。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/05-kernels.html#3-4-跨网络调用链-任何单机内核都管不住边界之外" target="_blank" rel="noopener">第五篇　/　本机限制与远程授权 <span aria-hidden="true">↗</span></a>
+            <span>11　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>纸面理念与落地成本恰恰相反：NT 抽象统一，但 Codex 直到微软推出 MXC 前不得不手拼专用账号与防火墙；Linux 原语零散，却借 bubblewrap 和容器生态最快跑通；macOS 的 sandbox-exec 已被标为弃用。更关键的是，即使本地构建已断网，联网宿主仍可能经由远端 MCP 写工单或推代码，三家内核都只是完整端云治理链条中的本机一环。</aside>
+      </section>
+
+      <section class="slide polls" id="12" aria-label="12　开发者最常用哪个系统？" data-title="开发者最常用哪个系统？" data-section="06　技术讨论">
+        <div class="sheet">
+          <header class="mast"><span>06　技术讨论</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>开发者最常用哪个系统？</h2>
+            <p class="lede">两份调查排在第一的系统截然相反：看数字前，先看谁在答题、每人能选几项。</p>
+            <div class="poll-pair">
+              <figure>
+                <h3>Stack Overflow</h3>
+                <figcaption>2025 · 专业开发 · 31,569 份有效回答 · 多选</figcaption>
+                <div class="poll"><span>Windows</span><i style="--p:49.5%"></i><b>49.5%</b></div>
+                <div class="poll"><span>macOS</span><i style="--p:32.9%"></i><b>32.9%</b></div>
+                <div class="poll"><span>Ubuntu</span><i style="--p:27.7%"></i><b>27.7%</b></div>
+              </figure>
+              <figure>
+                <h3>Gergely Orosz 在 X 的投票</h3>
+                <figcaption>2026.09 · 读者投票 · 约 4,000 票 · 单选</figcaption>
+                <div class="poll"><span>macOS</span><i style="--p:61.6%"></i><b>61.6%</b></div>
+                <div class="poll"><span>Linux</span><i style="--p:24.2%"></i><b>24.2%</b></div>
+                <div class="poll"><span>Windows</span><i style="--p:12.8%"></i><b>12.8%</b></div>
+              </figure>
+            </div>
+            <p class="punch">图中各取前三项，左侧 Ubuntu 只是单一发行版；样本与题型不同，两组比例不能拿来推算迁移。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/06-discourse.html#导读-两份结果倒转的开发者调查" target="_blank" rel="noopener">第六篇　/　两份开发者调查的样本和题型 <span aria-hidden="true">↗</span></a>
+            <span>12　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>一个人在 Windows 编辑、用 WSL 编译，可以在多选题中同时出现。换成单选题，他只能报一个主力系统。Orosz 还提到读者更偏向初创公司和大型科技企业。单凭这两张图，分不出题型和样本各解释了多少差距。</aside>
+      </section>
+
+      <section class="slide bias" id="13" aria-label="13　一半留言在抱怨，故障率有多高？" data-title="一半留言在抱怨，故障率有多高？" data-section="06　技术讨论">
+        <div class="sheet">
+          <header class="mast"><span>06　技术讨论</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <h2>一半留言在抱怨，故障率有多高？</h2>
+            <p class="lede">100 人里 10 人遇到故障、其中 9 人留言；拖动滑块，只改变另外 90 位正常用户中有多少人发声。</p>
+            <div class="populations">
+              <div class="population"><h3>全体用户</h3><div class="dots" id="everyone" aria-hidden="true"></div><p>10 / 100 人遇到故障</p></div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="population"><h3>公开留言</h3><div class="dots" id="comments" aria-hidden="true"></div><p id="commentCount">9 / 18 条提到故障</p></div>
+              <div class="fraction"><output id="share" for="speakers">50%</output><p>留言中的故障反馈占比</p></div>
+            </div>
+            <label class="slider" for="speakers">使用正常且留言的人数 <input type="range" id="speakers" min="0" max="90" value="9"><output for="speakers" id="speakerCount">9 人</output></label>
+            <p class="punch">AI 把评论区总结得再平静，喂进去的依然只是“愿意发声”的那一小撮样本。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/06-discourse.html#a-4-可见性分布-互信息与整体传导路径" target="_blank" rel="noopener">第六篇　/　可见性偏差的假设算例 <span aria-hidden="true">↗</span></a>
+            <span>13　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>这个算例假设每人至多留一条且每条都可见。把正常用户中的留言人数从 9 调到 81，抱怨占比会从 50% 降至 10%，遇到故障的人一直是 10 个。平台排序和重复转发还会改变我们能看到的样本。模型把同一批帖子总结得再平静，也没有增加独立证据。</aside>
+      </section>
+
+      <section class="slide voice blue" id="14" aria-label="14　选工具，还是选阵营？" data-title="选工具，还是选阵营？" data-section="06　技术讨论">
+        <div class="sheet">
+          <header class="mast"><span>06　技术讨论</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <blockquote>我用 Linux 开发 C++ 软件，<br>别人用 Windows 玩网游。<br><em>我玩一款二游是为了看美少女，<br>别人玩另一款二游是为了享受 PvP。</em></blockquote>
+            <p>如果我愿意给喜欢的模型补上下文、再试一次，<br>换个模型，我还会给它同样的机会吗？</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/06-discourse.html#2-2-聊游戏和聊操作系统" target="_blank" rel="noopener">第六篇　/　原文节选 · 聊游戏和聊操作系统 <span aria-hidden="true">↗</span></a>
+            <span>14　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>一个人愿意折腾系统，另一个人只想尽快把项目交付，两人即便对事实毫无分歧，也会做出不同选择。进入 AI 时代，工具自带人格与情绪价值，更容易让人产生身份忠诚。检验自己是否掉进阵营陷阱的尺子很朴素：保持技术偏好，但别产生技术忠诚；越是听起来像在替自己说话的 AI 总结，越值得点开一手出处查反例。</aside>
+      </section>
+
+      <section class="slide finish" id="15" aria-label="15　一份安装回执" data-title="一份安装回执" data-section="收尾">
+        <div class="sheet">
+          <header class="mast"><span>收尾</span><span>系统与工程　 /　 2026.12</span></header>
+          <div class="content">
+            <div class="pair">
+              <div>
+                <h2>如果让 Agent <br>装 Firefox，<br><em>你想收到<br>怎样的回复？</em></h2>
+              </div>
+              <div class="receipt">
+                <div class="term-top">安装结果示例 <span>Ubuntu / Firefox</span></div>
+                <h3>Firefox 已能正常启动。</h3>
+                <dl>
+                  <div><dt>安装来源</dt><dd>Mozilla 在 Snap Store 发布的版本</dd></div>
+                  <div><dt>后续更新</dt><dd><code>snapd</code> 自动更新</dd></div>
+                  <div><dt>卸载本体</dt><dd><code>snap remove firefox</code></dd></div>
+                </dl>
+                <p><code>apt remove firefox</code> 只移除过渡包。</p>
+              </div>
+            </div>
+            <p class="punch">AI 压低了实现成本，却替不了维护、验证与安全；把账单写清，往往是留给几个月后的自己。</p>
+          </div>
+          <footer class="source">
+            <a href="https://yoimiyalove.top/posts/Systems/01-distribution.html#4-2-代理接管安装命令后-隐式重定向会把账单藏得更深" target="_blank" rel="noopener">第一篇　/　回到开头的安装命令 <span aria-hidden="true">↗</span></a>
+            <span>15　/　15</span>
+          </footer>
+        </div>
+        <aside hidden>回到开头的 Ubuntu 安装回执，串联起全部六篇文章的同一条底线：AI 可以降低实现的成本，却不能自动解决维护、验证、治理、安全与判断的问题；技术的意义在于解决问题和创造价值，而非成为人们的身份认同。每次自动化执行后都值得核对三件事：实际改了什么、用什么证据验证过、出问题时下一个人怎么接手。</aside>
+      </section>
+    </main>
+
+    <nav class="controls" aria-label="演示工具栏">
+      <div class="options">
+        <button id="overview" title="总览（O）" aria-label="总览" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          <span>总览</span>
+        </button>
+        <button id="notes" title="讲稿（N）" aria-label="讲稿" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M4 3h16v14l-4 4H4zM8 8h8M8 12h8M8 16h4"/></svg>
+          <span>讲稿</span>
+        </button>
+      </div>
+      <div class="pager">
+        <button id="prev" title="上一页（←）" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <span id="counter" aria-hidden="true"></span>
+        <button id="next" title="下一页（→）" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div class="settings">
+        <button id="theme" title="切换深浅色（T）" aria-label="深色模式" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+        </button>
+        <button id="full" title="全屏（F）" aria-label="全屏" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="sr-only" role="status" id="status"></div>
+    <dialog aria-labelledby="panelTitle" id="panel">
+      <header><h2 id="panelTitle"></h2><button id="close" aria-label="关闭（Esc）">×</button></header>
+      <div id="topics"></div>
+      <div id="script"></div>
+    </dialog>
+  </body>
+</html>

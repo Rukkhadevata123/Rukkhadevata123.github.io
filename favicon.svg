@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>花火</title>
+  <defs>
+    <linearGradient id="dusk" x1=".25" y1="0" x2=".68" y2="1">
+      <stop stop-color="#ffad48"/>
+      <stop offset=".47" stop-color="#fc5a31"/>
+      <stop offset="1" stop-color="#bd2356"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#dusk)" d="M27.7 4.5Q32 2 36.3 4.5L53.7 14.5Q58 17 58 22V42Q58 47 53.7 49.5L36.3 59.5Q32 62 27.7 59.5L10.3 49.5Q6 47 6 42V22Q6 17 10.3 14.5Z"/>
+  <path fill="none" stroke="#fff3c7" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"
+        d="M19.5 24.5 11.5 32.5l8 8M44.5 24.5l8 8-8 8"/>
+  <path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4.6" d="M27.8 46Q32 37.5 33 29.5"/>
+  <path fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="1.6"
+        d="M33 14.8Q34.1 18.3 37.4 19.4Q34.1 20.5 33 24Q31.9 20.5 28.6 19.4Q31.9 18.3 33 14.8Z"/>
+</svg>

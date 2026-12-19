@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN" class="frame-raised feed-cards custom-leading" data-seed="hanabi" data-seeds="atri yoimiya forest gentoo hanabi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <title>MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台 — Ciallo～(∠・ω&lt; )⌒☆</title>
+    <link rel="icon" type="image/x-icon" sizes="any" href="../../favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <meta name="description" content="基于 formlight-minimcp v2.0.0，记录一个跨平台本机 MCP 运行时的架构演进与工程细节：无状态 HTTP 上的多工作区会话绑定、工作区级并发排队与 Git worktree、先备份后安装的事务化补丁恢复、两段式 Bash 进程组清理以及回环隔离的 Blazor 管理台。">
+    <link rel="canonical" href="https://yoimiyalove.top/posts/AI/mcp.html">
+    <meta property="og:title" content="MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://yoimiyalove.top/posts/AI/mcp.html">
+    <meta property="og:site_name" content="Ciallo～(∠・ω&lt; )⌒☆">
+    <meta property="og:description" content="基于 formlight-minimcp v2.0.0，记录一个跨平台本机 MCP 运行时的架构演进与工程细节：无状态 HTTP 上的多工作区会话绑定、工作区级并发排队与 Git worktree、先备份后安装的事务化补丁恢复、两段式 Bash 进程组清理以及回环隔离的 Blazor 管理台。">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="https://yoimiyalove.top/feed.xml">
+    <script>
+        try {
+            const root = document.documentElement;
+            root.dataset.pendingControls = "";
+            document.addEventListener("DOMContentLoaded", () => delete root.dataset.pendingControls);
+            const mode = localStorage.getItem("razorfolio-color-mode");
+            if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+            if (mode === "system") delete root.dataset.theme;
+            const seed = localStorage.getItem("razorfolio-color-seed");
+            if (seed && root.dataset.seeds.split(" ").includes(seed)) root.dataset.seed = seed;
+        } catch { }
+    </script>
+    <link rel="stylesheet" href="../../assets/razorfolio.57897d253e74c997.css">
+    <link rel="stylesheet" href="../../assets/code.7e2d57292d51b48a.css">
+    <link rel="stylesheet" href="../../assets/search.b89e7fe9c89aa190.css">
+    <link rel="stylesheet" href="../../assets/mermaid.4395b7f7ba03727a.css">
+    <link rel="stylesheet" href="../../assets/math.9903527c76f4c4c1.css">
+    <link rel="stylesheet" href="../../assets/images.3d8fc0a0a2cef391.css">
+    <link rel="stylesheet" href="../../assets/print.d5a4af5e0a36c05c.css">
+    <link rel="stylesheet" href="../../assets/theme.7b35bcf09680eee9.css">
+    <link rel="stylesheet" href="../../styles/hanabi.50c9f0d488f20558.css">
+    <link rel="stylesheet" href="../../styles/home.d48fdb1c612d7f11.css">
+    <script src="../../assets/theme.6be8f44b7df92e83.js" defer></script>
+    <script src="../../assets/search.db74b1f51dca2672.js" defer></script>
+    <script src="../../assets/pagination.28f6f1a92601681d.js" defer></script>
+    <script src="../../scripts/cover.bad514ee30f1f805.js" defer></script>
+</head>
+<body data-folio-page="article">
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+<a class="skip" href="#rf-main">跳至正文</a>
+<header class="site-header" data-folio="header">
+    <div class="header-rail">
+        <div class="header-inner">
+            <a class="brand" href="../../index.html">
+                    <img src="../../images/hanabi.svg" width="32" height="32" alt="">
+                <span>Ciallo～</span>
+            </a>
+                <nav class="site-navigation desktop-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                </nav>
+            <div class="header-actions">
+                <button class="search-trigger" type="button" data-search-open aria-label="站内搜索" aria-haspopup="dialog" aria-controls="rf-search" inert>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span class="search-trigger-text">搜索</span>
+                    <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+                <div class="palette-wrap" data-seed-picker inert>
+                    <button class="icon-circle palette-trigger" type="button" data-seed-trigger aria-haspopup="menu" aria-controls="rf-palettes" aria-expanded="false" aria-label="切换主题色" title="切换主题色">
+                        <span class="palette-indicator" aria-hidden="true"></span>
+                    </button>
+                    <div class="palette-menu" id="rf-palettes" data-seed-menu role="menu" aria-label="主题色方案" hidden>
+                        <div class="palette-menu-title">动态主题色</div>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="atri">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>晴空蓝</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="yoimiya">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>绯霞红</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="forest">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>松林绿</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="false" data-seed-option="gentoo">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>鸢尾紫</span>
+                        </button>
+                        <button type="button" class="seed-option" role="menuitemradio" tabindex="-1" aria-checked="true" data-seed-option="hanabi">
+                            <span class="swatch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span>花火</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-circle theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换明暗模式" inert>
+                    <svg data-theme-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="mode-system" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4"/>
+                        <path class="mode-light" d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        <path class="mode-dark" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+                <details class="mobile-navigation">
+                    <summary>导航</summary>
+                    <nav class="site-navigation" aria-label="主导航">
+<ul>
+    <li><a href="../../index.html">首页</a></li>
+    <li><a href="../../favorites.html">收藏夹</a></li>
+    <li><a href="../../categories.html">分类</a></li>
+    <li><a href="../../tags.html">标签</a></li>
+    <li><a href="../../archives.html">归档</a></li>
+    <li><a href="../../games.html">小游戏</a></li>
+    <li><a href="../../intro.html">关于</a></li>
+</ul>
+                    </nav>
+                </details>
+        </div>
+    </div>
+</header>
+<dialog id="rf-search" class="search-dialog" aria-labelledby="rf-search-title" data-index-url="../../search-index.b43e55fde98d39aa.json">
+    <div class="search-heading">
+        <h2 id="rf-search-title">站内搜索</h2>
+        <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <form class="search-form" role="search">
+        <label class="sr-only" for="rf-search-query">搜索关键词</label>
+        <div class="search-input-row">
+            <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rf-search-query" type="search" name="q" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="搜索文章标题、标签或正文…" aria-describedby="rf-search-help" autofocus>
+            <button type="submit">搜索</button>
+        </div>
+        <p id="rf-search-help">用空格分隔多个关键词，结果须全部匹配。↑↓ 选择，Enter 打开，Esc 关闭。</p>
+    </form>
+    <div class="search-feedback">
+        <p data-search-status role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+        <button type="button" data-search-retry hidden>重试</button>
+    </div>
+    <ol class="search-results" aria-label="搜索结果" aria-busy="false"></ol>
+</dialog>
+<main id="rf-main" tabindex="-1" class="article-page">
+<div class="article-grid">
+    <aside class="site-sidebar card" data-folio="sidebar">
+        <h2>浏览</h2>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./mcp.html" aria-current="page">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+    </aside>
+    <div class="article-surface card">
+        <details class="mobile-sidebar" data-folio="sidebar">
+            <summary>浏览文章</summary>
+<nav class="sidebar-navigation" aria-label="文章浏览">
+    <section class="sidebar-starred" aria-label="精选文章">
+        <h3>精选文章 <span class="sidebar-count" aria-label="5 篇文章">5</span></h3>
+<ul>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </section>
+    <details class="sidebar-category" open>
+        <summary class="is-current">
+            <span class="sidebar-category-name">AI 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="./mcp.html" aria-current="page">
+            MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Android 实践</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/8gen2.html">
+            小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Linux 使用</span>
+            <span class="sidebar-count" aria-label="11 篇文章">11</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Linux/godot.html">
+            Ubuntu 从源码构建 Godot .NET，使用 Clang、Wayland 与 Rider
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/podman.html">
+            用 Podman 和 Dev Containers 管理 C++ 开发环境
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ue.html">
+            Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/genshin.html">
+            Arch Linux 运行原神
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/wsl.html">
+            Arch Linux WSL 硬件视频加速 + 硬件图形加速
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/arch.html">
+            Arch Linux 配置记录：shim + systemd-boot + UKI + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/deb.html">
+            Debian 打包完整流程参考
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/sb.html">
+            Gentoo Secure Boot 配置记录：shim + GRUB + MOK
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/dev.html">
+            Linux 效率工具
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ovmf.html">
+            KVM显卡/固态盘直通
+        </a>
+    </li>
+    <li>
+        <a href="../Linux/ubuntu.html">
+            Ubuntu Tips
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">Windows 使用</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Windows/clang-cl-vcpkg.html">
+            用 clang-cl、vcpkg 和 CMake Presets 配置 Windows C++ 工程
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/msvc.html">
+            Windows配置MSVC环境
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/oh-my-posh.html">
+            使用oh-my-posh美化Windows和WSL终端
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/tips.html">
+            小技巧合集
+        </a>
+    </li>
+    <li>
+        <a href="../Windows/dev.html">
+            Windows11 开发环境配置
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">游戏</span>
+            <span class="sidebar-count" aria-label="1 篇文章">1</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Android/sf2.html">
+            Shadow Fight 2.46.0 修改记录
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">系统与工程</span>
+            <span class="sidebar-count" aria-label="6 篇文章">6</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../Systems/01-distribution.html">
+            从 apt install firefox 说起：软件分发解耦与责任转移
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/02-maintainers.html">
+            补丁越来越多，谁来维护开源软件？
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/03-interface.html">
+            当软件同时面对人与 AI，交互界面该如何分工
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/04-toolchain.html">
+            AI Agent 如何衔接命令行与专业工具链
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/05-kernels.html">
+            三大主流内核的架构取舍与 AI 权限沙箱
+        </a>
+    </li>
+    <li>
+        <a href="../Systems/06-discourse.html">
+            当工具选型变成身份认同，AI 正在怎样改写技术讨论
+        </a>
+    </li>
+</ul>
+    </details>
+    <details class="sidebar-category">
+        <summary>
+            <span class="sidebar-category-name">英语学习</span>
+            <span class="sidebar-count" aria-label="5 篇文章">5</span>
+        </summary>
+<ul>
+    <li>
+        <a href="../English/belobog.html">
+            Today Is Yesterday&#39;s Tomorrow
+        </a>
+    </li>
+    <li>
+        <a href="../English/the-hungry-lamb.html">
+            The Hungry Lamb: Traveling in the Late Ming Dynasty
+        </a>
+    </li>
+    <li>
+        <a href="../English/yupanqui.html">
+            Yupanqui&#39;s Turnfire
+        </a>
+    </li>
+    <li>
+        <a href="../English/ATRI.html">
+            ATRI -My Dear Moments-
+        </a>
+    </li>
+    <li>
+        <a href="../English/cafestella.html">
+            Café Stella and the Reaper&#39;s Butterflies
+        </a>
+    </li>
+</ul>
+    </details>
+</nav>
+        </details>
+<article data-folio="article">
+    <header class="article-header">
+        <div class="article-tools">
+            <nav class="breadcrumb" aria-label="站点导航">
+                <a class="tonal-btn back-btn" href="../../index.html">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>返回首页</span>
+                </a>
+            </nav>
+            <button class="tonal-btn" type="button" data-print-article hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>打印文章</span>
+            </button>
+        </div>
+        <p class="print-status" data-print-status role="status" hidden></p>
+        <h1>MiniMcp 2.0 实现记录：多工作区会话、并发排队、事务化补丁与本机管理台</h1>
+        <p class="article-lead">基于 formlight-minimcp v2.0.0，记录一个跨平台本机 MCP 运行时的架构演进与工程细节：无状态 HTTP 上的多工作区会话绑定、工作区级并发排队与 Git worktree、先备份后安装的事务化补丁恢复、两段式 Bash 进程组清理以及回环隔离的 Blazor 管理台。</p>
+        <div class="article-meta-bar">
+            <ul class="article-categories" aria-label="文章分类">
+                <li><a class="tonal-badge" href="../../categories.html#category-414920e5ae9ee8b7b5">AI 实践</a></li>
+            </ul>
+            <span class="article-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <time datetime="2026-10-19">2026-10-19</time>
+            </span>
+            <span class="article-date article-updated">更新于 <time datetime="2026-12-18">2026-12-18</time></span>
+            <span class="article-date article-reading-time">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                预计阅读 35 分钟
+            </span>
+        </div>
+        <ul class="article-tags" aria-label="文章标签">
+            <li><a class="tag-chip" href="../../tags/11fb682be0a0233d5fb899721ecfc1827d20f0d2ff2e093310efa61efca8af1c.html">#AI</a></li>
+            <li><a class="tag-chip" href="../../tags/53f13ae99ed53bd346eb8e1c8cefb7ef8260683b50401caf101360967ea052aa.html">#MCP</a></li>
+            <li><a class="tag-chip" href="../../tags/357e7188a643a3f15aa4c5829ab5dc22a0c4d8391d399e1ec0b9f225858c2581.html">#.NET</a></li>
+            <li><a class="tag-chip" href="../../tags/67aa6f080371c9ba4a4efa7081e03f06bfe548d20ae42c489ca520be0c3c5eaf.html">#Blazor</a></li>
+            <li><a class="tag-chip" href="../../tags/3810db7102a8bc4de2d61c84fdce3dc49e9165fded1359dcd43c444b55194ded.html">#Git worktree</a></li>
+        </ul>
+    </header>
+    <details class="mobile-toc" data-folio="toc">
+        <summary><span>此页内容</span><span class="toc-current" aria-hidden="true"></span></summary>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E4%B8%8E%E4%BC%9A%E8%AF%9D%E6%A8%A1%E5%9E%8B-%E7%94%A8%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E9%9A%94%E7%A6%BB%E5%A4%9A%E9%A1%B9%E7%9B%AE%E5%92%8C%E5%A4%9A%E5%AF%B9%E8%AF%9D">1 工具面与会话模型：用六个工具隔离多项目和多对话</a>
+    <a class="level-3" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%81%9A-switch-project-%E8%80%8C%E6%98%AF%E6%8A%8A%E7%9B%AE%E5%BD%95%E5%9B%BA%E5%AE%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E4%B8%8A">1.1 为什么不做 switch_project，而是把目录固定在工作会话上</a>
+    <a class="level-3" href="#1-2-%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E4%B8%89%E9%A1%B9%E6%A0%87%E8%AF%86%E7%9A%84%E9%98%B2%E9%94%99%E9%85%8D%E8%AE%BE%E8%AE%A1">1.2 六个工具与三项标识的防错配设计</a>
+    <a class="level-2" href="#2-%E8%AF%B7%E6%B1%82%E9%93%BE%E8%B7%AF-%E6%97%A0%E7%8A%B6%E6%80%81-http-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%9B%9B%E5%B1%82%E6%A0%87%E8%AF%86">2 请求链路：无状态 HTTP、双模鉴权与四层标识</a>
+    <a class="level-3" href="#2-1-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E4%BC%A0%E8%BE%93%E4%B8%8E%E6%9C%89%E7%8A%B6%E6%80%81-executionruntime-%E7%9A%84%E5%88%86%E5%B7%A5">2.1 无状态协议传输与有状态 ExecutionRuntime 的分工</a>
+    <a class="level-3" href="#2-2-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E5%BD%92%E5%B1%9E%E8%BE%B9%E7%95%8C">2.2 双模鉴权与工作会话归属边界</a>
+    <a class="level-3" href="#2-3-%E5%9B%9B%E7%A7%8D%E8%BF%90%E8%A1%8C%E6%A0%87%E8%AF%86%E7%9A%84%E8%81%8C%E8%B4%A3%E5%88%92%E5%88%86">2.3 四种运行标识的职责划分</a>
+    <a class="level-2" href="#3-%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6-%E8%B7%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%B9%B6%E8%A1%8C-%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F%E4%B8%8E-git-worktree">3 并发控制：跨工作区并行、同目录排队与 Git worktree</a>
+    <a class="level-3" href="#3-1-%E9%94%81%E7%B2%92%E5%BA%A6%E9%80%89%E6%8B%A9-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%94%81%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E8%80%8C%E4%B8%8D%E6%98%AF%E5%85%A8%E5%B1%80%E6%88%96%E4%BC%9A%E8%AF%9D%E4%B8%8A">3.1 锁粒度选择：为什么锁在工作区而不是全局或会话上</a>
+    <a class="level-3" href="#3-2-%E5%AE%9E%E6%B5%8B%E9%AA%8C%E8%AF%81-%E8%B7%A8%E9%A1%B9%E7%9B%AE%E5%B9%B6%E8%A1%8C%E4%B8%8E%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F">3.2 实测验证：跨项目并行与同目录排队</a>
+    <a class="level-3" href="#3-3-%E6%8B%BF%E9%94%81%E5%90%8E%E7%9A%84-git-head-%E5%A4%8D%E6%A0%B8-%E8%B7%A8%E8%BF%9B%E7%A8%8B%E5%86%99%E5%85%A5%E6%9D%83%E4%B8%8E-git-worktree-%E5%B9%B6%E8%A1%8C">3.3 拿锁后的 Git HEAD 复核、跨进程写入权与 Git worktree 并行</a>
+    <a class="level-2" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%A1%AE%E8%AE%A4%E6%81%A2%E5%A4%8D">4 文件读取、事务化补丁与本机确认恢复</a>
+    <a class="level-3" href="#4-1-read-file-%E7%9A%84%E8%B7%AF%E5%BE%84%E8%BE%B9%E7%95%8C%E4%B8%8E-linux-%E5%8E%9F%E7%94%9F%E6%8F%8F%E8%BF%B0%E7%AC%A6%E6%A0%A1%E9%AA%8C">4.1 read_file 的路径边界与 Linux 原生描述符校验</a>
+    <a class="level-3" href="#4-2-apply-patch-%E7%9A%84%E9%A2%84%E6%BC%94%E8%AF%AD%E4%B9%89%E4%B8%8E%E6%95%B4%E6%89%B9%E9%A2%84%E6%A3%80">4.2 apply_patch 的预演语义与整批预检</a>
+    <a class="level-3" href="#4-3-%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E5%AE%89%E8%A3%85%E7%9A%84%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E6%95%85%E9%9A%9C%E6%B3%A8%E5%85%A5%E7%9F%A9%E9%98%B5">4.3 先备份后安装的状态机与故障注入矩阵</a>
+    <a class="level-3" href="#4-4-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%89%88%E6%9C%AC%E6%A0%BC%E5%BC%8F%E8%BE%B9%E7%95%8C">4.4 仅限本机管理页的显式恢复与版本格式边界</a>
+    <a class="level-2" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%BF%9B%E7%A8%8B%E7%BB%84%E6%B8%85%E7%90%86%E4%B8%8E%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C%E8%AF%AD%E4%B9%89">5 一次性 Bash、进程组清理与执行结果语义</a>
+    <a class="level-3" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC%E4%B8%8E%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%A0%91%E7%BB%88%E6%AD%A2">5.1 两段式 NUL 引导脚本与跨平台进程树终止</a>
+    <a class="level-3" href="#5-2-outcome-cleanup-%E4%B8%8E-exitcode-%E7%9A%84%E4%B8%89%E5%B1%82%E8%AF%AD%E4%B9%89%E5%8F%8A%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%89%B9%E5%A4%84%E7%90%86%E8%BE%B9%E7%95%8C">5.2 outcome、cleanup 与 exitCode 的三层语义及客户端批处理边界</a>
+    <a class="level-2" href="#6-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0-%E8%84%B1%E6%95%8F%E8%A7%82%E6%B5%8B%E4%B8%8E%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C">6 本机 Blazor 管理台、脱敏观测与安全边界</a>
+    <a class="level-3" href="#6-1-%E5%9B%9E%E7%8E%AF%E9%9A%94%E7%A6%BB-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%BF%AB%E7%85%A7%E5%90%8C%E6%AD%A5%E4%B8%8E%E9%85%8D%E7%BD%AE%E4%B9%90%E8%A7%82%E9%94%81">6.1 回环隔离、多标签页快照同步与配置乐观锁</a>
+    <a class="level-3" href="#6-2-%E5%86%85%E5%AD%98%E5%8F%AF%E8%A7%81%E6%80%A7-%E8%84%B1%E6%95%8F%E6%97%A5%E5%BF%97%E4%B8%8E%E5%8F%97%E7%AE%A1%E9%9A%A7%E9%81%93%E8%AF%8A%E6%96%AD">6.2 内存可见性、脱敏日志与受管隧道诊断</a>
+    <a class="level-3" href="#6-3-%E6%98%8E%E7%A1%AE%E7%9A%84%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C-%E6%96%87%E4%BB%B6%E8%BF%87%E6%BB%A4%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%B2%99%E7%AE%B1">6.3 明确的安全边界：文件过滤不等于操作系统沙箱</a>
+    <a class="level-2" href="#7-%E5%88%86%E5%B1%82%E6%B5%8B%E8%AF%95-%E5%A4%8D%E7%8E%B0%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%93%E8%AF%AD">7 分层测试、复现方式与结语</a>
+</nav>
+    </details>
+    <div id="article-body" class="article-body" data-folio="prose"><p>第一版 MiniMcp 的目标很单纯：启动时绑定一个项目根目录，让网页版 ChatGPT 或本地 MCP 客户端通过相对路径看代码、改文件和跑编译。可一旦使用场景扩展到“一边在 A 对话里跑两分钟回归测试，一边在 B 对话里改博客，或者让两个对话共用同一个连接处理同一仓库的不同分支”，单目录服务立刻就撑不住了。两个请求同时发来 <code>read_file(&quot;README.md&quot;)</code>，服务端必须明确知道各自指向哪份目录；两个写操作撞进同一工作区时，系统既不能放任竞态覆盖，也不能粗暴地用一把全局大锁拖慢完全无关的另一个项目。</p>
+<p>把多项目、多工作区和并发会话真正做稳，大部分工程量并不在接入 MCP SDK 暴露工具，而在协议之外的边界控制：如何在无状态 HTTP 传输之上维持带身份校验的工作会话，如何平衡跨工作区并行与同目录串行，如何在预演、提交、断线或安装中途出错时给出可核查的磁盘真相，如何可靠清理一次性 Bash 派生的后台子进程，以及如何在不泄露源码、命令正文和凭据的前提下通过本机管理台观测与取消任务。</p>
+<p>本文以 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/tree/v2.0.0">formlight-minimcp v2.0.0</a>（提交 <code>b7ba713</code>）为准，基于 .NET 11 与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/Directory.Packages.props">MCP C# SDK 2.4.1</a>（协议按 <code>2026-07-28</code> 修订说明）。如需直接部署试用，可下载 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/releases/tag/v2.0.0">Windows 与 Linux x64 发布包</a>，按<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/README.md">快速开始</a>准备本机配置，远程接入步骤见 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/docs/cloudflare.md">Cloudflare 配置指南</a>。</p>
+<!-- more -->
+<h2 id="1-工具面与会话模型-用六个工具隔离多项目和多对话">1 工具面与会话模型：用六个工具隔离多项目和多对话 <a class="heading-anchor" href="#1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E4%B8%8E%E4%BC%9A%E8%AF%9D%E6%A8%A1%E5%9E%8B-%E7%94%A8%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E9%9A%94%E7%A6%BB%E5%A4%9A%E9%A1%B9%E7%9B%AE%E5%92%8C%E5%A4%9A%E5%AF%B9%E8%AF%9D" aria-label="链接到本节">#</a></h2>
+<h3 id="1-1-为什么不做-switch-project-而是把目录固定在工作会话上">1.1 为什么不做 <code>switch_project</code>，而是把目录固定在工作会话上 <a class="heading-anchor" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%81%9A-switch-project-%E8%80%8C%E6%98%AF%E6%8A%8A%E7%9B%AE%E5%BD%95%E5%9B%BA%E5%AE%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E4%B8%8A" aria-label="链接到本节">#</a></h3>
+<p>给单目录服务扩展多项目支持，最省事的想法是加一个 <code>switch_project</code> 工具，切换服务端的“当前目录”。但这种全局可变状态在多对话共用同一 MCP 端点时天然不可靠：对话 A 选好代码仓库、发起第一轮检查后，需要几十秒等待模型分析报错并构造补丁；如果对话 B 在这段思考间隙把全局目录切去了另一个项目，A 下一轮发来的相对路径就会落到错误的仓库上。即便给 <code>switch_project</code> 本身加锁，也没办法替两次 HTTP 请求之间的模型思考期持续持锁。</p>
+<p>MiniMcp 2.0.0 因此放弃了全局当前目录，改为<strong>让每个工作会话从创建到关闭永久绑定单一工作区</strong>。在 v3 版本的<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/examples/settings.multi.json">双项目配置</a>中，不同项目下可以各自登记同名的 <code>main</code> 工作区：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 3,
+  &quot;projects&quot;: [
+    { &quot;id&quot;: &quot;notes&quot;, &quot;workspaces&quot;: [{ &quot;id&quot;: &quot;main&quot;, &quot;root&quot;: &quot;./notes&quot; }] },
+    { &quot;id&quot;: &quot;handbook&quot;, &quot;workspaces&quot;: [{ &quot;id&quot;: &quot;main&quot;, &quot;root&quot;: &quot;./handbook&quot; }] }
+  ],
+  &quot;port&quot;: 8000,
+  &quot;authentication&quot;: { &quot;mode&quot;: &quot;Local&quot; },
+  &quot;recoveryDirectory&quot;: &quot;./history&quot;
+}
+</code></pre>
+</div>
+<p>配置中的相对路径从 <code>settings.json</code> 所在目录解析，工作区目录需事先存在；<code>Local</code> 模式的凭据文件 <code>local-mcp-token</code> 放在配置同目录，远程网页接入则改用后文的 <code>CloudflareAccess</code> 模式。项目 ID 用于把关联目录归组，工作区 ID 只需在项目内唯一，名字不要求与当前 Git 分支一致，普通非 Git 目录也可以登记。运行时由 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/WorkspaceCatalog.cs#L43">WorkspaceCatalog</a> 维护复合键映射：</p>
+<div class="code-block" data-language="csharp">
+<div class="code-toolbar"><span class="code-language">csharp</span></div>
+<pre><code class="language-csharp">private readonly Dictionary&lt;(ProjectId, WorkspaceId), ProjectWorkspace&gt; _workspaces = [];
+</code></pre>
+</div>
+<p>构建目录清单时，服务端会检查登记目录是否存在嵌套重叠、两个路径是否实际指向同一目录，以及配置文件、凭据和恢复目录有没有混入工作区；同一项目下的多个 Git 工作区还会校验它们归属同一个公共 Git 目录。每次工具调用进入 <code>Resolve</code> 时还会复核底层目录身份：即便把原目录移走再在完全相同的路径下新建同名文件夹，旧会话也会立即失效，不会把后续修改写进新目录。</p>
+<h3 id="1-2-六个工具与三项标识的防错配设计">1.2 六个工具与三项标识的防错配设计 <a class="heading-anchor" href="#1-2-%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E4%B8%89%E9%A1%B9%E6%A0%87%E8%AF%86%E7%9A%84%E9%98%B2%E9%94%99%E9%85%8D%E8%AE%BE%E8%AE%A1" aria-label="链接到本节">#</a></h3>
+<p>v2.0.0 在原有读文件、打补丁和执行 Bash 之外，补齐了项目发现与会话生命周期管理，对外固定提供六个工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>核心输入参数</th>
+<th>服务端职责与关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list_projects</code></td>
+<td>无</td>
+<td>列出已登记项目、工作区可用性与 Git 分支/分离提交号，省略本机绝对路径</td>
+</tr>
+<tr>
+<td><code>open_session</code></td>
+<td><code>project_id</code>、<code>workspace_id</code></td>
+<td>打开已有工作区，返回两项 ID 与新生成的 <code>session_id</code></td>
+</tr>
+<tr>
+<td><code>read_file</code></td>
+<td>三项标识、<code>path</code> 及可选行范围</td>
+<td>读取 UTF-8 文本，返回正文、总行数与截断标记</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td>三项标识、<code>command</code> 及可选 <code>workdir</code>、超时</td>
+<td>启动一次性非交互 Bash（超时 1–600 秒，默认 30 秒），分别收集 stdout/stderr</td>
+</tr>
+<tr>
+<td><code>apply_patch</code></td>
+<td>三项标识、<code>patch</code> 及可选 <code>dry_run</code></td>
+<td>整批预演或正式新增、更新、移动、删除文本文件</td>
+</tr>
+<tr>
+<td><code>close_session</code></td>
+<td><code>session_id</code></td>
+<td>关闭会话，取消等待中和运行中的命令，等待已开始的文件安装收尾</td>
+</tr>
+</tbody>
+</table>
+<p>列目录、代码检索、查 Git 状态和构建仍然交给本机现成的命令行工具，服务端不拆出零散接口以控制模型上下文开销。从 1.x 升级到 2.0.0 后，客户端必须刷新缓存的工具清单；工作流固定为先调用 <code>list_projects</code> 确认可用项，再调用 <code>open_session</code> 拿到会话句柄，后续读、改、跑命令均携带完整三项标识。例如读取 <code>notes/main</code> 下 <code>README.md</code> 第一行的 <code>read_file</code> 参数如下：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;project_id&quot;: &quot;notes&quot;,
+  &quot;workspace_id&quot;: &quot;main&quot;,
+  &quot;session_id&quot;: &quot;5f096058-5ccc-4432-a53d-7a5afcf01233&quot;,
+  &quot;path&quot;: &quot;README.md&quot;,
+  &quot;start_line&quot;: 1,
+  &quot;end_line&quot;: 1
+}
+</code></pre>
+</div>
+<p>仅凭 <code>session_id</code> 在服务端其实已经能反查到目录，v2.0.0 仍要求执行工具同时显式传入 <code>project_id</code> 和 <code>workspace_id</code>，目的是拦截模型在多任务切换中把两套参数拼混的低级失误。在 Windows 上用 2.0.0 正式包实测双目录（<code>notes</code> 与 <code>handbook</code> 下各放不同内容的 <code>README.md</code>）：按正确三元组调用返回 <code>structuredContent.data.content = &quot;notes\n&quot;</code>；保留同一 <code>session_id</code>、仅把 <code>project_id</code> 改成 <code>handbook</code>，服务端直接返回 <code>Rejected</code>。当然，如果客户端整套复制了另一会话的三元组，能否拦截就取决于下一节的身份与对话绑定。</p>
+<h2 id="2-请求链路-无状态-http-双模鉴权与四层标识">2 请求链路：无状态 HTTP、双模鉴权与四层标识 <a class="heading-anchor" href="#2-%E8%AF%B7%E6%B1%82%E9%93%BE%E8%B7%AF-%E6%97%A0%E7%8A%B6%E6%80%81-http-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%9B%9B%E5%B1%82%E6%A0%87%E8%AF%86" aria-label="链接到本节">#</a></h2>
+<h3 id="2-1-无状态协议传输与有状态-executionruntime-的分工">2.1 无状态协议传输与有状态 <code>ExecutionRuntime</code> 的分工 <a class="heading-anchor" href="#2-1-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E4%BC%A0%E8%BE%93%E4%B8%8E%E6%9C%89%E7%8A%B6%E6%80%81-executionruntime-%E7%9A%84%E5%88%86%E5%B7%A5" aria-label="链接到本节">#</a></h3>
+<p>在 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/McpRuntime.cs#L95">McpRuntime.StartAsync</a> 里，服务同时注册了有状态的运行时单例与无状态的 MCP HTTP 传输：</p>
+<div class="code-block" data-language="csharp">
+<div class="code-toolbar"><span class="code-language">csharp</span></div>
+<pre><code class="language-csharp">builder.Services.AddSingleton(_ =&gt; new ExecutionRuntime(configuration.Catalog, configuration.BashPath, capacity: 128,
+    idleTimeout: TimeSpan.FromMinutes(30), runId: currentRunId));
+
+var mcpServer = builder.Services.AddMcpServer()
+    .WithHttpTransport(options =&gt; options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithTools&lt;WorkspaceTools&gt;();
+</code></pre>
+</div>
+<p>这两层状态职责清晰分开。<code>HttpServerSessionMode.Stateless</code> 只约束 MCP SDK 的 HTTP 传输层：客户端无需维护脆弱的传输会话，每次通过 <code>tools/list</code> 或 <code>tools/call</code> 发来独立 HTTP 请求（如项目<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/README.md">协议测试</a>使用的 <code>2026-07-28</code> 版本，参数放在 <code>params.arguments</code> 中），更换底层连接也能继续工作。工作会话表则由当前运行实例的 <code>ExecutionRuntime</code> 在内存中持有：重启 MCP 服务后，即便端口、域名和配置完全没变，旧实例的会话句柄也会随新实例启动而自然失效。</p>
+<p>单次运行最多同时保留 128 个工作会话。排队中和执行中的调用都算活动状态，直到最后一次活动调用退出后才开始计空闲时间；空闲满 30 分钟的旧句柄拒绝继续使用，并在建立新会话时顺带回收过期名额。这样即便用户直接关掉浏览器聊天页、客户端没机会发 <code>close_session</code>，服务端也不必为每个会话挂独立后台计时器。</p>
+<div class="code-block" data-language="mermaid">
+<div class="code-toolbar"><span class="code-language">mermaid</span></div>
+<pre><code class="language-mermaid">flowchart TB
+    Client[&quot;网页或本机 MCP 客户端&quot;] --&gt;|&quot;Streamable HTTP&quot;| Http[&quot;McpRuntime · /mcp&quot;]
+    Http --&gt;|&quot;鉴权、工具分派&quot;| Tools[&quot;WorkspaceTools&quot;]
+    Tools --&gt; Run[&quot;ExecutionRuntime&quot;]
+    Script[&quot;测试里的 C# 调用方&quot;] --&gt; Run
+    Run --&gt; Sessions[&quot;WorkspaceSessions · 校验身份与会话&quot;]
+    Sessions --&gt; Catalog[&quot;WorkspaceCatalog · 定位工作区&quot;]
+    Catalog --&gt; Notes[&quot;notes/main&quot;]
+    Catalog --&gt; Book[&quot;handbook/main&quot;]
+    Notes --&gt; Read[&quot;ProjectWorkspace.ReadFileAsync&quot;]
+    Notes --&gt; Bash[&quot;BashRunner.RunAsync&quot;]
+    Notes --&gt; Patch[&quot;PatchService.ApplyAsync&quot;]
+</code></pre>
+</div>
+<p>如图所示，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/ExecutionRuntime.cs#L27">ExecutionRuntime 构造函数</a>在启动阶段已经为每个已登记工作区配好独立的 Bash、补丁与恢复服务实例。多个对话指向同一个目录时，新增的只是会话表里的轻量记录，最终全部汇聚到同一个 <code>ProjectWorkspace</code> 对象。</p>
+<h3 id="2-2-双模鉴权与工作会话归属边界">2.2 双模鉴权与工作会话归属边界 <a class="heading-anchor" href="#2-2-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E5%BD%92%E5%B1%9E%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p><a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Cli/CliApplication.cs">CLI</a> 的 <code>run</code> 子命令与 Blazor 管理页的“启动服务”按钮共享同一个 <code>McpRuntime.StartAsync</code> 入口，默认在回环地址 <code>http://127.0.0.1:8000/mcp</code> 监听。所有工具发现和调用请求先经过 <code>Host</code> 与可选的 <code>Origin</code> 校验，再进入强制鉴权；只有回环上的 <code>/healthz</code> 允许匿名健康检查。</p>
+<ul>
+<li><strong><code>Local</code> 模式（本机客户端）</strong>：客户端每次请求携带 <code>Authorization: Bearer &lt;token&gt;</code>。<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Configuration/LocalCredential.cs">LocalCredential</a> 读取 64 位十六进制随机令牌，仅在内存中保存 SHA-256 摘要，校验时做固定时间比对（Linux 同时要求凭据文件 <code>chmod 600</code>）。共用同一令牌的本机客户端在服务端视为同一身份。</li>
+<li><strong><code>CloudflareAccess</code> 模式（远程网页客户端）</strong>：由本机 Cloudflare Tunnel 指向回环 MCP 端口。客户端经 <a href="https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/">Cloudflare Managed OAuth</a> 拿到不透明访问令牌，通过边缘 Access 策略后，边缘节点在转发请求时另行附加短期签名断言。<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Security/CloudflareAccess.cs">CloudflareAccess</a> 严格要求请求头中恰好存在单个非空 <code>Cf-Access-Jwt-Assertion</code>，用团队 JWKS 公钥核验 RS256 签名、<code>iss</code>、<code>aud</code>、有效期以及唯一非空 <code>sub</code>，绝不回退读取客户端侧的 OAuth 访问令牌。</li>
+</ul>
+<p>通过认证后，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Tools/WorkspaceTools.cs#L102">WorkspaceTools.InvokeAsync</a> 把认证身份和可选元数据 <code>_meta[&quot;openai/session&quot;]</code> 一并交给会话表校验。如果 <code>open_session</code> 时携带了该对话元数据，后续所有执行和关闭调用都必须原样带回相同值，防止同账号下不同聊天页串用会话；若客户端未提供这项元数据，服务端则只能核对认证身份与显式三元组。</p>
+<p>这里的授权边界必须说透：<strong>通过认证的客户端有权在全部已登记项目中开启可写会话，公开的 <code>open_session</code> 不提供只读开关。</strong> 会话绑定解决的是同一所有者并发多任务时的防误操作问题，而不是多租户权限隔离；若要限制甲只能读博客、乙只能改某个仓库，应拆成不同凭据与独立运行实例。</p>
+<h3 id="2-3-四种运行标识的职责划分">2.3 四种运行标识的职责划分 <a class="heading-anchor" href="#2-3-%E5%9B%9B%E7%A7%8D%E8%BF%90%E8%A1%8C%E6%A0%87%E8%AF%86%E7%9A%84%E8%81%8C%E8%B4%A3%E5%88%92%E5%88%86" aria-label="链接到本节">#</a></h3>
+<p>请求进入 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Tools/WorkspaceTools.cs#L89">WorkspaceTools.ExecuteAsync</a> 后，哪怕客户端传入的是格式完全合法的 UUID，也必须经由 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/WorkspaceSessions.cs#L98">WorkspaceSessions.RunPinnedAsync</a> 查表复核调用者身份、过期状态与目标工作区。整条调用链上存在四种生命周期各异的标识：</p>
+<table>
+<thead>
+<tr>
+<th>标识</th>
+<th>解决的问题</th>
+<th>有效范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RunId</code></td>
+<td>区分当前是哪一次 MCP 服务启动</td>
+<td>每次启动监听器重新生成</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>标识某个任务绑定的目标工作区</td>
+<td>同一次运行内，直到主动关闭或空闲 30 分钟过期</td>
+</tr>
+<tr>
+<td><code>callId</code></td>
+<td>定位同一会话内正在排队或执行的具体调用</td>
+<td>执行层按次分配，本机取消时须与 <code>RunId</code> 联合校验</td>
+</tr>
+<tr>
+<td><code>changeId</code></td>
+<td>关联某次补丁提交的原始备份与清单状态</td>
+<td>持久化保存在原恢复目录中</td>
+</tr>
+</tbody>
+</table>
+<p>管理页展示的“会话 #2”仅作人眼编号，重启后可能复用；页面点击<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/RuntimeController.cs#L37">取消调用</a>时实际提交的是完整的 <code>RunId + CallId</code>。即使在另一个标签页刚刚重启过服务，旧页面上的按钮也不会误杀新运行实例里的任务。</p>
+<h2 id="3-并发控制-跨工作区并行-同目录排队与-git-worktree">3 并发控制：跨工作区并行、同目录排队与 Git worktree <a class="heading-anchor" href="#3-%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6-%E8%B7%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%B9%B6%E8%A1%8C-%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F%E4%B8%8E-git-worktree" aria-label="链接到本节">#</a></h2>
+<h3 id="3-1-锁粒度选择-为什么锁在工作区而不是全局或会话上">3.1 锁粒度选择：为什么锁在工作区而不是全局或会话上 <a class="heading-anchor" href="#3-1-%E9%94%81%E7%B2%92%E5%BA%A6%E9%80%89%E6%8B%A9-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%94%81%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E8%80%8C%E4%B8%8D%E6%98%AF%E5%85%A8%E5%B1%80%E6%88%96%E4%BC%9A%E8%AF%9D%E4%B8%8A" aria-label="链接到本节">#</a></h3>
+<p>并发控制的关键是把锁放对层次。若把写锁放在整个服务上，对话 B 修改另一个毫不相干的仓库也得干等对话 A 两分钟；若把锁放在每个会话上，同目录的两个会话 A 和 C 会各自拿锁、直接撞车。</p>
+<p>MiniMcp 2.0.0 将排队点设在<strong>工作区级别</strong>：会话表内部的 <code>lock (_gate)</code> 只保护内存字典里的绑定校验、活动调用登记与取消令牌挂载，在真正触碰磁盘、等待工作区锁或启动子进程前就已释放。因此，即便某个工作区正在长时间构建，管理页依然可以实时查询状态，也可以精准取消排在后面的另一条调用。</p>
+<p>同一工作区内的 <code>bash</code>、<code>apply_patch</code>（含预演与正式提交）以及本机恢复共用一把 <code>SemaphoreSlim(1, 1)</code>。即便是 <code>wc -l</code>、<code>git status</code> 这类看似只读的命令，同样必须进写锁排队：因为 <code>bash</code> 接受的是任意 Shell 脚本，里面可以随时重定向写文件、调外部工具或派生子进程，服务端无法靠静态解析命令字符串可靠判定一条脚本“绝对只读”。真正需要与长时间构建并行的只读查看，应直接走不参与写锁的 <code>read_file</code>。</p>
+<p>不加写锁的读取也有清晰代价：多文件补丁正在逐个替换文件时，并发 <code>read_file</code> 可能先后看到不同阶段的磁盘内容；本机外部编辑器也不受这把进程内锁约束。此外，当多个工作区共用同一个恢复目录时，写入恢复清单还会另行经过 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Recovery/RecoveryStore.cs">RecoveryStore</a> 自身的存储锁。</p>
+<p>另一个容易踩坑的细节是超时计时起点。在 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/BashRunner.cs#L18">BashRunner.RunAsync</a> 中，命令先等待工作区写锁，拿锁、复核目标并拉起进程后，才在 <code>ExecuteAsync</code> 中启动命令超时计时器。<strong>排队时间计入用户体感耗时，但不消耗 Bash 自身的 <code>timeout_seconds</code> 配额</strong>；当然，如果客户端的 HTTP 请求超时短于排队加执行的总耗时，客户端仍会提前断连。</p>
+<h3 id="3-2-实测验证-跨项目并行与同目录排队">3.2 实测验证：跨项目并行与同目录排队 <a class="heading-anchor" href="#3-2-%E5%AE%9E%E6%B5%8B%E9%AA%8C%E8%AF%81-%E8%B7%A8%E9%A1%B9%E7%9B%AE%E5%B9%B6%E8%A1%8C%E4%B8%8E%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F" aria-label="链接到本节">#</a></h3>
+<p>光看三次工具调用都返回退出码 0，无法区分“服务端真的并发执行了”还是“客户端串行发包”。2.0.0 发布前在同一台 Windows 电脑上做的两组对照实验，可以直接验证这套锁行为。</p>
+<p>第一组是 12 月 16 日在 ChatGPT 网页版开三个对话共用同一个 MiniMcp 连接的联调：对话 A 在 <code>formlight-minimcp/main</code> 写入标记 <code>A</code> 后每两秒向 <code>heartbeat.txt</code> 追加 Unix 时间戳、写满 60 次再落盘 <code>done.txt</code>；对话 B 同步向另一个项目 <code>occt-lab/main</code> 写入同名标记 <code>owner.txt</code> 和时间戳；对话 C 在 <code>formlight-minimcp/main</code> 另开会话，读到 A 的标记后执行自己的写入命令。实测磁盘最后写入时间（北京时间）如下：</p>
+<table>
+<thead>
+<tr>
+<th>对话</th>
+<th>项目与工作区</th>
+<th>本机文件写入记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>formlight-minimcp/main</code></td>
+<td><code>13:31:35.650</code> 写入标记 A，随后开始记录心跳</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>occt-lab/main</code></td>
+<td><code>13:31:47.091</code> 写入时间戳，<code>owner.txt</code> 保持为 B</td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>formlight-minimcp/main</code></td>
+<td><code>13:33:38.922</code> 写入结束标记，60 次心跳完整</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>formlight-minimcp/main</code></td>
+<td>读到 A，<code>13:33:39.050</code> 写入自己的时间戳</td>
+</tr>
+</tbody>
+</table>
+<p>B 写下的时间戳为 <code>1797399107</code>，恰好落在 A 心跳记录的相邻两行 <code>1797399105</code> 与 <code>1797399108</code> 之间，直接证明 <strong>B 在 A 的前台命令尚未结束时并行完成了不同项目的写入</strong>，两处同名文件互不干扰。</p>
+<p>网页实验里 C 比 A 晚 128 毫秒落盘，单凭落盘时间还不能排除“网页端本来就晚发了请求”。第二组实验因此将 A 与 C 的同目录场景搬到隔离的本机实例与两个管理标签页中复现：A 先占住写锁，C 仍能通过 <code>read_file</code> 并行读到标记；接着向 C 提交一条<strong>执行超时仅设为 1 秒</strong>的 Bash 命令。管理页明确显示 C 进入“等待执行”状态，等待 3.02 秒后仍未落盘且未触发超时；随后在另一标签页取消 A（A 返回 <code>Cancelled</code> 并清理子进程），C 立即拿到锁写入文件并返回退出码 0。这组结果同时验证了同目录写锁排队与“排队不耗执行超时”两项设计。</p>
+<p><img src="../../assets/images/minimcp-2.0.0/overview-bash.png" alt="MiniMcp 本机概览。notes/main 的会话 2 正在执行检查脚本，会话 3 的 wc 命令在等待同一个工作区" /></p>
+<p>上图来自 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/browser-screenshots.ps1#L93">v2.0.0 浏览器验收脚本</a>：两个会话共用 <code>notes/main</code>，其中排队中的 <code>wc</code> 可单独取消，不影响已在运行的检查脚本。</p>
+<h3 id="3-3-拿锁后的-git-head-复核-跨进程写入权与-git-worktree-并行">3.3 拿锁后的 Git <code>HEAD</code> 复核、跨进程写入权与 Git worktree 并行 <a class="heading-anchor" href="#3-3-%E6%8B%BF%E9%94%81%E5%90%8E%E7%9A%84-git-head-%E5%A4%8D%E6%A0%B8-%E8%B7%A8%E8%BF%9B%E7%A8%8B%E5%86%99%E5%85%A5%E6%9D%83%E4%B8%8E-git-worktree-%E5%B9%B6%E8%A1%8C" aria-label="链接到本节">#</a></h3>
+<p>把多个会话排在同一个目录里，还会暴露两类更隐蔽的并发问题：</p>
+<ol>
+<li><strong>排队期间分支漂移</strong>：假设会话 C 提交命令时仓库还在 <code>main</code>，排在前面的会话 A 却执行了 <code>git switch</code>。如果服务端只在收包瞬间检查一次，轮到 C 拿锁编译时就会替另一个分支跑出看似正常的测试结果。为此，建立可写会话时服务会记录目录身份与 Git <code>HEAD</code> 状态，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/ProjectWorkspace.cs#L114">EnterMutationAsync</a> 在拿到写锁后会再次核验：普通分支比对 <code>refs/heads/...</code> 符号引用，分离头指针（detached HEAD）比对具体提交号。分支被切换后，旧会话的下一次写操作直接返回 <code>Conflict</code>；<strong>在同一分支上新建提交则允许继续通过</strong>，因此需要精确绑定版本时应另行记录提交号与工作树差异。</li>
+<li><strong>多进程指向同一目录</strong>：另开一个 CLI 实例换个端口指向同一个项目，进程内的 <code>SemaphoreSlim</code> 就管不到了。运行时在启动阶段通过 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/WorkspaceWriter.cs">WorkspaceWriter</a> 为每个已登记目录申请跨进程独占写入权：Windows 按卷标识与目录文件 ID 构造命名系统事件，Linux 在目录文件描述符上持独占 <code>flock</code>。只要任一目录已被另一配合实例占用，启动即失败并回滚已取得的句柄。这套约定覆盖同机、同操作系统、同账号下的协作实例，不包括外部编辑器或网络文件系统；异常崩溃后新实例即便接管了锁，也应先核查残留子进程与未决恢复记录。</li>
+</ol>
+<p>即便同目录写操作严格串行，两个任务交替修改同一份代码依然会把差异和测试结果搅成一团。真正需要并行修改并各自编译同一个仓库时，正确做法是切出独立的 <a href="https://git-scm.com/docs/git-worktree">Git worktree</a>。在管理页的“设置 → 管理 Git worktree”中，可以从某个已提交版本创建新分支和独立目录（例如从 <code>notes/main</code> 派生 <code>task/docs</code> 并登记为 <code>notes/docs</code>），预览起点提交、分支与路径后再确认创建，重启应用配置即可让两个对话分别绑定各自的工作区（亦可<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/docs/usage.md">手动登记已有 worktree</a>）。两个 worktree 各自拥有独立检出文件、暂存区和 <code>HEAD</code>（原目录未提交的改动不会带过去），但仍共享对象库与大部分引用；项目中的<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/MiniMcp.ProtocolChecks/WorkspacePatchChecks.cs">双工作区测试</a>专门验证了双边修改同一文件同一行、分别检查并仅恢复单侧的场景。</p>
+<p>清理 worktree 时，管理页刻意拆出两个选项：<strong>解除登记</strong>仅改配置清单；<strong>解除登记并移除目录</strong>则要求先停服，且只允许删除由管理页亲手创建、至今仍能核实目录身份的工作区。即便 <code>git status</code> 显示干净，被 <code>.gitignore</code> 忽略的 <code>artifacts/</code> 里也可能留着唯一一份测试产物，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/ManagedWorktree.cs">ManagedWorktree 清理检查</a>会把未跟踪和被忽略文件一并纳入拦截。通过检查后，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Configuration/ConfigurationStore.Worktrees.cs#L138">管理页先保存解除登记后的配置</a>，复核无误后再调用非强制的 <code>git worktree remove</code>；移除成功后仍保留分支和历史恢复记录，绝不自动合并、提交或推送。</p>
+<h2 id="4-文件读取-事务化补丁与本机确认恢复">4 文件读取、事务化补丁与本机确认恢复 <a class="heading-anchor" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%A1%AE%E8%AE%A4%E6%81%A2%E5%A4%8D" aria-label="链接到本节">#</a></h2>
+<h3 id="4-1-read-file-的路径边界与-linux-原生描述符校验">4.1 <code>read_file</code> 的路径边界与 Linux 原生描述符校验 <a class="heading-anchor" href="#4-1-read-file-%E7%9A%84%E8%B7%AF%E5%BE%84%E8%BE%B9%E7%95%8C%E4%B8%8E-linux-%E5%8E%9F%E7%94%9F%E6%8F%8F%E8%BF%B0%E7%AC%A6%E6%A0%A1%E9%AA%8C" aria-label="链接到本节">#</a></h3>
+<p><code>read_file</code> 与 <code>apply_patch</code> 只处理 UTF-8 文本：单文件上限 256 KiB，行号从 1 开始且首尾包含，单次读取正文上限 16,000 个 UTF-16 代码单元（截断时避开切裂高代理项）。除了限制项目相对路径、拦截符号链接、Windows junction 及 <code>.git</code>/<code>.env*</code>/<code>.ssh</code> 等私密文件外，Linux 上还必须防范一类特殊的读取陷阱：路径指向的可能是命名管道（FIFO），按普通文件同步打开会直接把工作线程卡死。</p>
+<p>为此，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/LinuxFile.cs">LinuxFile</a> 通过原生 <code>open</code> 传入 <code>O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC</code>，随后由 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/ReadOnlyFile.cs">ReadOnlyFile</a> 对已拿到的文件描述符执行 <code>statx</code>，确认其确实是普通文件；读取阶段最多再多读 1 字节以检测并发增长，避免检查长度之后文件被外部进程写爆。</p>
+<h3 id="4-2-apply-patch-的预演语义与整批预检">4.2 <code>apply_patch</code> 的预演语义与整批预检 <a class="heading-anchor" href="#4-2-apply-patch-%E7%9A%84%E9%A2%84%E6%BC%94%E8%AF%AD%E4%B9%89%E4%B8%8E%E6%95%B4%E6%89%B9%E9%A2%84%E6%A3%80" aria-label="链接到本节">#</a></h3>
+<p>让 AI 协助改代码时，工作区往往已经带有开发者改到一半、尚未提交到 Git 的本地修改。一旦补丁改坏文件，拿 <code>git checkout HEAD</code> 覆写会把开发者自己写的那一半一并清掉，因此恢复机制必须保存<strong>补丁落盘前磁盘上的实际原始字节</strong>。</p>
+<p>补丁语法参考了 <a href="https://github.com/openai/codex/blob/main/codex-rs/apply-patch/src/parser.rs">OpenAI Codex 的 apply-patch 解析器</a>，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Patching/PatchService.Parsing.cs">MiniMcp 的 C# 解析器</a>单批上限 1 MiB、64 个文件操作，同一规范化路径单批只允许出现一次，旧文本按顺序精确匹配且匹配到多处时拒绝修改；更新文件时同步保留原有 UTF-8 BOM、行尾风格、末行换行习惯以及 Linux 文件权限位，避免“只改一行却让 Git 判定整文件变更”。</p>
+<p>用 2.0.0 正式包做两组边界验证，能看清 <code>apply_patch</code> 预演与提交的精确语义：</p>
+<ol>
+<li><strong>预演不锁后续外部编辑</strong>：临时文件 <code>preferences.txt</code> 原有两行 <code>theme=light</code> 与 <code>font=14</code>。先用 <code>dry_run=true</code> 预演只改第一行 <code>theme=dark</code> 的补丁（磁盘原样保留）；接着在外部编辑器把第二行改成 <code>font=16</code>，再提交同一份补丁（<code>dry_run=false</code>）。结果如下：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>核对位置</th>
+<th>第一行</th>
+<th>第二行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dry_run=true</code> 预演时</td>
+<td><code>theme=light</code></td>
+<td><code>font=14</code></td>
+</tr>
+<tr>
+<td>正式提交前磁盘文件</td>
+<td><code>theme=light</code></td>
+<td><code>font=16</code></td>
+</tr>
+<tr>
+<td>正式提交后磁盘文件</td>
+<td><code>theme=dark</code></td>
+<td><code>font=16</code></td>
+</tr>
+<tr>
+<td>恢复记录中的 <code>before-0000.bin</code></td>
+<td><code>theme=light</code></td>
+<td><code>font=16</code></td>
+</tr>
+</tbody>
+</table>
+<p>因为 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Patching/PatchService.cs#L23">PatchService.ApplyAsync</a> 的预演和正式提交分别拿锁、各自读取当前文件并生成执行计划，而第二行未出现在补丁上下文中，最终既保留了外部刚改好的 <code>font=16</code>，又在备份中精准记录了提交前快照。这也划清了预演的边界：<strong><code>dry_run=true</code> 只回答“此刻应用这份补丁会产生什么差异”</strong>，2.0.0 的正向提交并未将预演差异与后续提交绑定为强制审批令牌。</p>
+<ol start="2">
+<li><strong>整批预检失败零副作用</strong>：紧接着提交一份包含两个操作的补丁：先 <code>Add File: marker.txt</code>，再把已变成 <code>theme=dark</code> 的 <code>preferences.txt</code> 按旧文本 <code>theme=light</code> 更新。第二项匹配失败触发 <code>Conflict</code> 后，检查磁盘既没有生成 <code>marker.txt</code>，也没有写入多余的恢复记录：所有解析与匹配都在触碰磁盘前整批完成。</li>
+</ol>
+<h3 id="4-3-先备份后安装的状态机与故障注入矩阵">4.3 先备份后安装的状态机与故障注入矩阵 <a class="heading-anchor" href="#4-3-%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E5%AE%89%E8%A3%85%E7%9A%84%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E6%95%85%E9%9A%9C%E6%B3%A8%E5%85%A5%E7%9F%A9%E9%98%B5" aria-label="链接到本节">#</a></h3>
+<p>预检能挡住上下文冲突，真正难处理的是文件写到一半出错，或全部文件已落盘但更新恢复清单时失败。</p>
+<p><a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Patching/PatchService.Recovery.cs">正式提交</a>采取“先备份并回读核验、再安装替换”的顺序。恢复目录硬性限制 1,000 个槽位与 1 GiB 总量，备份失败或配额用尽即整批拒绝提交，绝不自动淘汰旧记录，以防静默删掉某份未提交代码的唯一副本。</p>
+<p>进入<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Patching/PatchService.Installation.cs#L69">安装阶段</a>前，程序先备好暂存文件并逐项复核底层文件身份，在替换第一份目标文件之前执行最后一次取消检查。<strong>越过这个临界点后，程序不再响应调用方中途取消，必须把这批文件装完或尝试逆序回滚</strong>；若外部编辑器在此期间修改了已安装的前序文件，回滚会停止覆写以防抹掉用户改动。</p>
+<p>工程上最需要警惕的是：<strong>工具返回结果、磁盘真实文件状态与恢复清单状态，在故障边界上并不总是三者一致。</strong> 项目中的<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/MiniMcp.ProtocolChecks/WorkspacePatchChecks.cs#L218">故障注入测试</a>系统覆盖了五种临界情形：</p>
+<table>
+<thead>
+<tr>
+<th>故障注入时机</th>
+<th>返回 <code>outcome</code></th>
+<th>核对到的文件状态 <code>verifiedState</code></th>
+<th>磁盘恢复清单状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一项安装前取消</td>
+<td><code>Cancelled</code></td>
+<td><code>RolledBack</code></td>
+<td><code>RolledBack</code></td>
+</tr>
+<tr>
+<td>第一项安装后取消，后续顺利</td>
+<td><code>Completed</code></td>
+<td><code>Committed</code></td>
+<td><code>Committed</code></td>
+</tr>
+<tr>
+<td>替换最终清单前出错</td>
+<td><code>Uncertain</code></td>
+<td><code>Committed</code></td>
+<td><code>Applying</code></td>
+</tr>
+<tr>
+<td>最终清单已替换，随后出错</td>
+<td><code>Uncertain</code></td>
+<td><code>Committed</code></td>
+<td><code>Committed</code></td>
+</tr>
+<tr>
+<td>安装失败，外部编辑又阻止回滚</td>
+<td><code>PartialFailure</code></td>
+<td><code>Incomplete</code></td>
+<td><code>Incomplete</code></td>
+</tr>
+</tbody>
+</table>
+<p>中间两行最值得留意：文件其实已经完整写入（这里的 <code>Committed</code> 指 MiniMcp 此次落盘状态，不会动 Git 暂存区和提交历史），但客户端拿到的 <code>outcome</code> 是 <code>Uncertain</code> 且 <code>recordVerified=false</code>，单凭返回值甚至推不出最终清单有没有写完。同理，如果客户端超时或断线、连响应里的 <code>changeId</code> 都没拿到，2.0.0 没有按客户端幂等键查单的接口，多文件补丁也不具备断电或强制杀进程时的原子性。此时正确的排查次序一定是先查原目录文件、Git 差异与本机修改记录，切忌盲目重发同一笔带副作用的写请求。</p>
+<h3 id="4-4-仅限本机管理页的显式恢复与版本格式边界">4.4 仅限本机管理页的显式恢复与版本格式边界 <a class="heading-anchor" href="#4-4-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%89%88%E6%9C%AC%E6%A0%BC%E5%BC%8F%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>六个 MCP 工具刻意不暴露恢复接口：需要回退时，往往意味着模型刚做出非预期改动，由所有者在本机看清完整未截断的反向差异后再确认更稳妥。即便 MCP 服务已停止，只要管理进程在线，依然可以在本机管理页加载已保存配置，挑选原工作区下的 <code>Committed</code> 记录生成反向 diff 预览：</p>
+<p><img src="../../assets/images/minimcp-2.0.0/recovery.png" alt="本机修改记录页显示 notes 工作区的目录、分支、preferences.json 反向差异和恢复确认入口" /></p>
+<p>与正向 <code>dry_run</code> 不同，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Recovery/RecoveryRestoreService.cs#L59">RecoveryRestoreService</a> 把审核过的反向差异和执行计划绑定成一次性的内存对象：生成预览后先释放写锁，等用户点确认时重新拿锁，再次逐一校验目录身份、目标文件哈希和原始备份。如果在预览之后把 <code>font=16</code> 又手动改成了 <code>18</code>，确认恢复会直接被拦截。恢复执行本身复用同一个补丁提交流程，因此恢复成功后也会生成一条新记录，支持二次反悔。</p>
+<p>从 1.x 升级时还要分清三个独立版本号：<strong>程序版本 2.0.0、配置格式 v3、恢复清单格式 2</strong>。旧配置中的单目录字段 <code>projectRoot</code> 需按<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/docs/configuration.md">配置说明</a>改写为 v3；而历史格式 1 的清单（即使原始备份文件的长度和 SHA-256 全部无误）因缺少 v2 必需的目录身份与 Git 状态字段，无法证明备份属于当前目录，因此<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Recovery/RecoveryStore.Catalog.cs">记录列表</a>会保留原文件但将其标为不可校验并禁止直接套用。</p>
+<h2 id="5-一次性-bash-进程组清理与执行结果语义">5 一次性 Bash、进程组清理与执行结果语义 <a class="heading-anchor" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%BF%9B%E7%A8%8B%E7%BB%84%E6%B8%85%E7%90%86%E4%B8%8E%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C%E8%AF%AD%E4%B9%89" aria-label="链接到本节">#</a></h2>
+<h3 id="5-1-两段式-nul-引导脚本与跨平台进程树终止">5.1 两段式 NUL 引导脚本与跨平台进程树终止 <a class="heading-anchor" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC%E4%B8%8E%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%A0%91%E7%BB%88%E6%AD%A2" aria-label="链接到本节">#</a></h3>
+<p><code>bash</code> 工具参考了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/tool-bash/README.md">DeepSeek Harness 的 tool-bash</a>，每次调用启动全新的非交互 Shell：上一条命令里 <code>cd build</code> 或导出的变量不会延续到下一条，工作会话只记住绑定的工作区根目录。</p>
+<p>跨平台清理后台子进程（典型如 <code>sleep 300 &amp; exit 0</code>，主 Bash 立即退出而后台 <code>sleep</code> 仍拽着输出管道）在 Windows 上有一个棘手竞态：.NET 的 <code>Process.Start</code> 无法在子进程跑第一条指令前原子地将其挂入 Job Object；若启动时直接把用户脚本交给 <code>bash -c</code>，在拿到句柄到绑定 Job 的极短间隙里，命令就可能已经派生出逃逸子进程。为此，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/BashRunner.cs#L40">BashRunner</a> 先让 Bash 运行一段两行引导脚本：</p>
+<div class="code-block" data-language="bash">
+<div class="code-toolbar"><span class="code-language">bash</span></div>
+<pre><code class="language-bash">IFS= read -r -d &#x27;&#x27; script || exit 125
+exec &quot;$BASH&quot; --noprofile --norc -c &quot;$script&quot; &lt;/dev/null
+</code></pre>
+</div>
+<p>引导进程启动后立即阻塞在 <code>read</code> 上等待标准输入出现 NUL 分隔符。此时父进程在 Windows 上从容完成带 <code>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</code> 的 Job Object 绑定（Linux 上则在启动时通过 <code>/usr/bin/setsid</code> 建立独立进程组），就绪后再把用户脚本连同 NUL 写入 stdin 并关闭管道。随后 <code>exec</code> 原地替换进程执行真实脚本，且脚本看到的 stdin 已是 EOF。</p>
+<p>无论正常退出、超时还是取消，外层都会调用 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/ProcessGroup.cs">ProcessGroup.Terminate</a> 销毁整棵进程树（Windows 关 Job 句柄，Linux 向进程组发信号）。与此同时，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/ProcessOutput.cs">ProcessOutput</a> 并发排空 stdout 与 stderr，各保留前 16,000 个 UTF-16 代码单元，超长时标记 <code>outputTruncated=true</code> 并继续读完剩余输出以防管道写满死锁；终止后最多再等 5 秒确认进程退出与双流关闭。这套机制适合单次构建或测试，不提供断线后重连后台任务的接口，也无法撤回进程被杀前已经落盘的文件或发出的网络请求（Linux 上主动脱离进程组的守护程序亦不在清理保证内）。</p>
+<h3 id="5-2-outcome-cleanup-与-exitcode-的三层语义及客户端批处理边界">5.2 <code>outcome</code>、<code>cleanup</code> 与 <code>exitCode</code> 的三层语义及客户端批处理边界 <a class="heading-anchor" href="#5-2-outcome-cleanup-%E4%B8%8E-exitcode-%E7%9A%84%E4%B8%89%E5%B1%82%E8%AF%AD%E4%B9%89%E5%8F%8A%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%89%B9%E5%A4%84%E7%90%86%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<p>理解工具返回结果时，必须把“执行引擎的状态”和“被调程序自己的状态”拆开看。在 2.0.0 正式包里执行 <code>bash(&quot;exit 7&quot;)</code>，实际返回的 <code>structuredContent</code> 摘要如下：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;outcome&quot;: &quot;Completed&quot;,
+  &quot;cleanup&quot;: &quot;Complete&quot;,
+  &quot;data&quot;: {
+    &quot;exitCode&quot;: 7,
+    &quot;stdout&quot;: &quot;&quot;,
+    &quot;stderr&quot;: &quot;&quot;,
+    &quot;timedOut&quot;: false,
+    &quot;outputTruncated&quot;: false
+  }
+}
+</code></pre>
+</div>
+<p>这里 <code>outcome: &quot;Completed&quot;</code> 表示 Bash 调用完整走完了执行周期并拿到了进程退出码，而程序本身的成败由 <code>data.exitCode</code> 表达。正如<a href="../Systems/04-toolchain.html">《AI Agent 如何衔接命令行与专业工具链》</a>里分析的 <code>rg</code> 搜索两份文件的例子：即便 stdout 打印了匹配行，退出码为 2 仍说明有目标文件未能打开，不能把 <code>Completed</code> 误解为任务成功。另一项实测同样直观：令脚本先打印 <code>before timeout</code>，睡眠 8 秒后再写文件，并将 <code>timeout_seconds</code> 设为 2；超时返回 <code>outcome: &quot;TimedOut&quot;</code>、<code>exitCode: null</code>，stdout 保留超时前输出，而几分钟后复查磁盘，睡眠后计划写入的文件始终未出现。<code>cleanup</code> 则反映进程组回收情况（未启进程的 <code>read_file</code> 返回 <code>NotStarted</code>，补丁临时文件残余另由 <code>cleanupIncomplete</code> 标志指示）。</p>
+<p>在客户端协议边界上，<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Tools/ToolResults.cs#L31">ToolResults.FromExecution</a> 按执行结果是否包含业务数据分走两条返回路径：有业务数据（包括带部分输出的超时）时，在 <code>structuredContent</code> 中返回 <code>project_id</code>、<code>workspace_id</code>、<code>callId</code>、<code>outcome</code>、<code>cleanup</code> 和 <code>data</code>；无业务数据的失败则按 MCP 规范返回 <code>isError: true</code>，并将状态分类、已知 <code>callId</code>（以及已产生补丁记录时的 <code>minimcp/patch</code> 详情）写入 <code>_meta</code>：</p>
+<div class="code-block" data-language="json">
+<div class="code-toolbar"><span class="code-language">json</span></div>
+<pre><code class="language-json">{
+  &quot;isError&quot;: true,
+  &quot;content&quot;: [
+    { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;[Failed] File does not exist.&quot; }
+  ],
+  &quot;_meta&quot;: {
+    &quot;minimcp/outcome&quot;: &quot;Failed&quot;,
+    &quot;minimcp/cleanup&quot;: &quot;NotStarted&quot;,
+    &quot;minimcp/callId&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;
+  }
+}
+</code></pre>
+</div>
+<p>网页联调时出现过一个很值得 Agent 开发者留意的客户端陷阱：客户端使用 <code>Promise.all</code> 并行等待一批工具调用时，只要其中一个 <code>read_file</code> 读到不存在的文件返回工具错误，整批聚合等待就会抛出异常，导致另外几个已经发出的请求生死不明；改用 <code>Promise.allSettled</code> 后才逐项收回了全部结果。通过隔离本机实例核对原始 HTTP 回包可以确认，MiniMcp 对正常读取、文件缺失、补丁冲突和 <code>exit 7</code> 都分别分配了独立 <code>callId</code> 并各自返回，异常聚合发生在客户端侧。这意味着编写自研 Agent 调度层时，应当对每一笔工具调用按调用 ID 独立收拢结果：单次只读失败不影响同批其他结果，涉及写入且失联的条目则应标为待核实，绝不能因为整批异常就自动重放。</p>
+<h2 id="6-本机-blazor-管理台-脱敏观测与安全边界">6 本机 Blazor 管理台、脱敏观测与安全边界 <a class="heading-anchor" href="#6-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0-%E8%84%B1%E6%95%8F%E8%A7%82%E6%B5%8B%E4%B8%8E%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C" aria-label="链接到本节">#</a></h2>
+<h3 id="6-1-回环隔离-多标签页快照同步与配置乐观锁">6.1 回环隔离、多标签页快照同步与配置乐观锁 <a class="heading-anchor" href="#6-1-%E5%9B%9E%E7%8E%AF%E9%9A%94%E7%A6%BB-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%BF%AB%E7%85%A7%E5%90%8C%E6%AD%A5%E4%B8%8E%E9%85%8D%E7%BD%AE%E4%B9%90%E8%A7%82%E9%94%81" aria-label="链接到本节">#</a></h3>
+<p>并发场景下最关键的诊断信息（命令到底送达没有、谁占着工作区、排队队列里还能取消哪一条）在远程网页对话里是看不见的，这正是保留独立本机管理台的实际价值。</p>
+<p><a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/Program.cs">MiniMcp.Web</a> 另起独立的 Kestrel 监听器，仅绑定 <code>127.0.0.1:8765</code>，凭终端启动时打印的一次性访问码登录。MCP 端口不挂载任何设置或恢复路由，管理端同时拒绝携带 <code>CF-Ray</code>、<code>CF-Connecting-IP</code> 或 <code>Cf-Access-Jwt-Assertion</code> 任一请求头的流量；Cloudflare Tunnel 只应指向 MCP 端口，切勿将管理页或 <code>Local</code> 模式暴露至公网。</p>
+<p>管理宿主通过 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/RuntimeController.cs">RuntimeController</a> 将服务生命周期与浏览器标签页解耦：关掉全部管理标签页后 MCP 服务仍在后台运转，点击“停止服务”后管理宿主依然在线，方便停服查看日志、改配置或审阅恢复记录。多标签页并发同步依靠三项轻量约束：</p>
+<ul>
+<li>每个标签页经由容量为 1 的 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/RuntimeController.Events.cs">Channel</a> 接收最新运行快照，渲染慢时直接丢弃积压旧快照；实时会话列表另从 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/Components/LiveWorkspaces.razor">InspectSessions</a> 读取；</li>
+<li>保存配置时比对<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Configuration/ConfigurationStore.Save.cs">配置文件原始字节的 SHA-256</a>，防止两个标签页各自拿着旧草稿互相覆盖；</li>
+<li>新配置保存后不会热更新正在运行的会话，需手动点击“重启并应用配置”切换，避免运行中途根目录或认证模式漂移。</li>
+</ul>
+<h3 id="6-2-内存可见性-脱敏日志与受管隧道诊断">6.2 内存可见性、脱敏日志与受管隧道诊断 <a class="heading-anchor" href="#6-2-%E5%86%85%E5%AD%98%E5%8F%AF%E8%A7%81%E6%80%A7-%E8%84%B1%E6%95%8F%E6%97%A5%E5%BF%97%E4%B8%8E%E5%8F%97%E7%AE%A1%E9%9A%A7%E9%81%93%E8%AF%8A%E6%96%AD" aria-label="链接到本节">#</a></h3>
+<p>排查一条跑了几分钟的 Bash 调用时，只看工具名无法判断它在做什么，因此概览页会在当前运行实例的内存里实时展示排队、运行中和最近一次完成的命令正文；但导出排错日志时又不该把代码、路径或命令正文带出去。</p>
+<p><a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Tools/ToolCallLogging.cs">ToolCallLogging</a> 通过 MCP SDK 的调用过滤器在收尾阶段记录单行摘要：会话通过归属校验后才附项目、工作区和显示编号，涉及补丁落盘时附 <code>changeId</code>。管理页保留最近 100 条摘要，导出文件彻底省略原始会话句柄、身份凭据、命令文本、文件路径、源码正文、补丁内容与终端输出；且日志记录本身发生异常时会被捕获吞掉，绝不让已经成功的补丁写入在客户端侧变成失败。</p>
+<p>受管的 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/ManagedTunnel.cs">cloudflared</a> 同样拥有独立生命周期：连接器意外退出时可单独重试，不必重启本机 MCP 监听器，<code>RunId</code> 与现有工作会话均保持不变。<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/TunnelDiagnostics.cs">TunnelDiagnostics</a> 按白名单从连接器的 JSON 日志中提取连接状态、故障分类、连接编号和协议名，丢弃所有未识别原文。排障时也应把“隧道已连上、源站接受了 JWT 身份、工作会话依然有效”三层状态分开核对。</p>
+<h3 id="6-3-明确的安全边界-文件过滤不等于操作系统沙箱">6.3 明确的安全边界：文件过滤不等于操作系统沙箱 <a class="heading-anchor" href="#6-3-%E6%98%8E%E7%A1%AE%E7%9A%84%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C-%E6%96%87%E4%BB%B6%E8%BF%87%E6%BB%A4%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%B2%99%E7%AE%B1" aria-label="链接到本节">#</a></h3>
+<p>把整套架构拆完，最需要避免的误解就是高估工作区绑定的隔离强度。<code>read_file</code> 与 <code>apply_patch</code> 会把路径严格锁在会话绑定的根目录内，拒绝越界、符号链接、Windows junction 及私密文件；<code>bash</code> 在启动前同样会校验 <code>workdir</code>，但一旦 Shell 脚本开始运行，它继承的是<strong>启动 MiniMcp 的系统账号所拥有的全部操作系统权限</strong>。</p>
+<p>也就是说，如果启动服务的账号同时有权读写本机五个项目目录和外网，在其中一个项目里跑起的脚本原则上就能读写另外四个目录，甚至把结果发往外网；切分 Git worktree 或在提示词里嘱咐模型“不要动其他目录”，都不会让操作系统内核替它收紧权限，经由 <code>bash</code> 触发的 Git、包管理器和网络副作用也不在补丁恢复范围内。MiniMcp 因此明确面向所有者信任的客户端；需要硬性限制读写目录或阻断外网时，必须外加受限系统账号、容器或虚拟机隔离，具体权衡可对照<a href="../Systems/05-kernels.html">《三大主流内核的架构取舍与 AI 权限沙箱》</a>与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/docs/security.md">MiniMcp 2.0.0 安全边界文档</a>。</p>
+<h2 id="7-分层测试-复现方式与结语">7 分层测试、复现方式与结语 <a class="heading-anchor" href="#7-%E5%88%86%E5%B1%82%E6%B5%8B%E8%AF%95-%E5%A4%8D%E7%8E%B0%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%93%E8%AF%AD" aria-label="链接到本节">#</a></h2>
+<p>如果想顺着源码跟踪一次多会话调用，最直接的入口是先读不经网页和模型的<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/MiniMcp.ProtocolChecks/ExecutionScript.cs">脚本化 C# 调用方</a>，再对照走真实 HTTP 与 MCP SDK 的 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/MiniMcp.ProtocolChecks/McpWorkspaceChecks.cs">McpWorkspaceChecks</a>，能一眼看清哪些结果进了 <code>structuredContent.data</code>、哪些转为工具错误。</p>
+<p>拉取 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/tree/v2.0.0">v2.0.0 源码</a>并按<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/tests/README.md">测试清单</a>准备好 .NET 11 SDK、Git 与 Bash 后，可在仓库根目录单独重放本文涉及的三组核心检查：</p>
+<div class="code-block" data-language="sh">
+<div class="code-toolbar"><span class="code-language">sh</span></div>
+<pre><code class="language-sh">dotnet build tests/MiniMcp.ProtocolChecks -c Release
+dotnet run --project tests/MiniMcp.ProtocolChecks -c Release --no-build -- --filter execution
+dotnet run --project tests/MiniMcp.ProtocolChecks -c Release --no-build -- --filter workspace_patches
+dotnet run --project tests/MiniMcp.ProtocolChecks -c Release --no-build -- --filter mcp_sessions
+</code></pre>
+</div>
+<ul>
+<li><code>execution</code>：用标记文件控制时序，验证同目录排队、跨工作区并行以及分别取消运行中和排队中的调用；</li>
+<li><code>workspace_patches</code>：在双 worktree 中修改同一行并仅恢复单侧，同时在安装与清单替换的各临界点注入故障；</li>
+<li><code>mcp_sessions</code>：以双客户端访问同一端点，验证目标错配、换客户端续用、停服重启与旧句柄失效。</li>
+</ul>
+<p>v2.0.0 全套自动化验证共包含 15 组跨平台协议与运行时检查，以及 Windows 上驱动真实 Chrome 的 7 个端到端界面场景（见<a href="https://github.com/Rukkhadevata123/formlight-minimcp/actions/runs/49736349821">标签发布时的 CI 记录</a>）。自动化检查可以精确复现服务端锁排队、故障注入和进程清理，但无法替服务端决定第三方网页客户端怎样并发调度或处理异常聚合，这一层仍须结合真实客户端实测核验。</p>
+<p>整体来看，MiniMcp 从 1.x 演进到 2.0.0，核心变化是把“单目录本机桥接”升级成了“无状态协议传输之上的多工作区运行时”：工作会话负责固定目标目录与身份归属，工作区级写锁与跨进程写入权划清了并行与串行的边界，Git worktree 为同仓库并行修改提供了干净隔离，先备份回读的补丁引擎与本机二次确认恢复兜住了未提交修改的回退底线，两段式 NUL 引导脚本与独立的回环 Blazor 管理台则补齐了子进程回收与可观测性。顺着 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/McpRuntime.cs">McpRuntime.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/WorkspaceSessions.cs#L98">WorkspaceSessions.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Workspace/ProjectWorkspace.cs#L114">ProjectWorkspace.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Patching/PatchService.cs#L23">PatchService.cs</a>、<a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Runtime/Services/Processes/BashRunner.cs#L18">BashRunner.cs</a> 与 <a href="https://github.com/Rukkhadevata123/formlight-minimcp/blob/v2.0.0/src/MiniMcp.Web/RuntimeController.cs">RuntimeController.cs</a> 这六个主干文件，就能把整套运行时的设计脉络完整串起来。</p>
+</div>
+    <footer class="article-license" aria-label="文章许可">
+        <span>本文许可：</span>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license">CC BY 4.0</a>
+    </footer>
+</article>
+<section class="related-articles">
+    <h2>相关文章</h2>
+    <ul>
+        <li>
+            <a href="../Systems/04-toolchain.html">AI Agent 如何衔接命令行与专业工具链</a>
+        </li>
+        <li>
+            <a href="../Systems/01-distribution.html">从 apt install firefox 说起：软件分发解耦与责任转移</a>
+        </li>
+        <li>
+            <a href="../Systems/02-maintainers.html">补丁越来越多，谁来维护开源软件？</a>
+        </li>
+    </ul>
+</section>
+<nav class="article-navigation" aria-label="文章导航">
+    <a href="../Android/8gen2.html" rel="prev"><span>← 上一篇</span><strong>小米 13 从国行 HyperOS 解锁 BL、刷入 LineageOS 与 KernelSU</strong></a>
+    <a href="../Linux/ue.html" rel="next"><span>下一篇 →</span><strong>Arch Linux 安装 UE 二进制版，包括 Fab、构建、clangd 与 CodeLLDB</strong></a>
+</nav>
+    </div>
+    <aside class="page-toc" data-folio="toc">
+        <h2>此页内容</h2>
+<nav data-toc aria-label="文章目录">
+    <a class="level-2" href="#1-%E5%B7%A5%E5%85%B7%E9%9D%A2%E4%B8%8E%E4%BC%9A%E8%AF%9D%E6%A8%A1%E5%9E%8B-%E7%94%A8%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E9%9A%94%E7%A6%BB%E5%A4%9A%E9%A1%B9%E7%9B%AE%E5%92%8C%E5%A4%9A%E5%AF%B9%E8%AF%9D">1 工具面与会话模型：用六个工具隔离多项目和多对话</a>
+    <a class="level-3" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%81%9A-switch-project-%E8%80%8C%E6%98%AF%E6%8A%8A%E7%9B%AE%E5%BD%95%E5%9B%BA%E5%AE%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E4%B8%8A">1.1 为什么不做 switch_project，而是把目录固定在工作会话上</a>
+    <a class="level-3" href="#1-2-%E5%85%AD%E4%B8%AA%E5%B7%A5%E5%85%B7%E4%B8%8E%E4%B8%89%E9%A1%B9%E6%A0%87%E8%AF%86%E7%9A%84%E9%98%B2%E9%94%99%E9%85%8D%E8%AE%BE%E8%AE%A1">1.2 六个工具与三项标识的防错配设计</a>
+    <a class="level-2" href="#2-%E8%AF%B7%E6%B1%82%E9%93%BE%E8%B7%AF-%E6%97%A0%E7%8A%B6%E6%80%81-http-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%9B%9B%E5%B1%82%E6%A0%87%E8%AF%86">2 请求链路：无状态 HTTP、双模鉴权与四层标识</a>
+    <a class="level-3" href="#2-1-%E6%97%A0%E7%8A%B6%E6%80%81%E5%8D%8F%E8%AE%AE%E4%BC%A0%E8%BE%93%E4%B8%8E%E6%9C%89%E7%8A%B6%E6%80%81-executionruntime-%E7%9A%84%E5%88%86%E5%B7%A5">2.1 无状态协议传输与有状态 ExecutionRuntime 的分工</a>
+    <a class="level-3" href="#2-2-%E5%8F%8C%E6%A8%A1%E9%89%B4%E6%9D%83%E4%B8%8E%E5%B7%A5%E4%BD%9C%E4%BC%9A%E8%AF%9D%E5%BD%92%E5%B1%9E%E8%BE%B9%E7%95%8C">2.2 双模鉴权与工作会话归属边界</a>
+    <a class="level-3" href="#2-3-%E5%9B%9B%E7%A7%8D%E8%BF%90%E8%A1%8C%E6%A0%87%E8%AF%86%E7%9A%84%E8%81%8C%E8%B4%A3%E5%88%92%E5%88%86">2.3 四种运行标识的职责划分</a>
+    <a class="level-2" href="#3-%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6-%E8%B7%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%B9%B6%E8%A1%8C-%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F%E4%B8%8E-git-worktree">3 并发控制：跨工作区并行、同目录排队与 Git worktree</a>
+    <a class="level-3" href="#3-1-%E9%94%81%E7%B2%92%E5%BA%A6%E9%80%89%E6%8B%A9-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%94%81%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E8%80%8C%E4%B8%8D%E6%98%AF%E5%85%A8%E5%B1%80%E6%88%96%E4%BC%9A%E8%AF%9D%E4%B8%8A">3.1 锁粒度选择：为什么锁在工作区而不是全局或会话上</a>
+    <a class="level-3" href="#3-2-%E5%AE%9E%E6%B5%8B%E9%AA%8C%E8%AF%81-%E8%B7%A8%E9%A1%B9%E7%9B%AE%E5%B9%B6%E8%A1%8C%E4%B8%8E%E5%90%8C%E7%9B%AE%E5%BD%95%E6%8E%92%E9%98%9F">3.2 实测验证：跨项目并行与同目录排队</a>
+    <a class="level-3" href="#3-3-%E6%8B%BF%E9%94%81%E5%90%8E%E7%9A%84-git-head-%E5%A4%8D%E6%A0%B8-%E8%B7%A8%E8%BF%9B%E7%A8%8B%E5%86%99%E5%85%A5%E6%9D%83%E4%B8%8E-git-worktree-%E5%B9%B6%E8%A1%8C">3.3 拿锁后的 Git HEAD 复核、跨进程写入权与 Git worktree 并行</a>
+    <a class="level-2" href="#4-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96-%E4%BA%8B%E5%8A%A1%E5%8C%96%E8%A1%A5%E4%B8%81%E4%B8%8E%E6%9C%AC%E6%9C%BA%E7%A1%AE%E8%AE%A4%E6%81%A2%E5%A4%8D">4 文件读取、事务化补丁与本机确认恢复</a>
+    <a class="level-3" href="#4-1-read-file-%E7%9A%84%E8%B7%AF%E5%BE%84%E8%BE%B9%E7%95%8C%E4%B8%8E-linux-%E5%8E%9F%E7%94%9F%E6%8F%8F%E8%BF%B0%E7%AC%A6%E6%A0%A1%E9%AA%8C">4.1 read_file 的路径边界与 Linux 原生描述符校验</a>
+    <a class="level-3" href="#4-2-apply-patch-%E7%9A%84%E9%A2%84%E6%BC%94%E8%AF%AD%E4%B9%89%E4%B8%8E%E6%95%B4%E6%89%B9%E9%A2%84%E6%A3%80">4.2 apply_patch 的预演语义与整批预检</a>
+    <a class="level-3" href="#4-3-%E5%85%88%E5%A4%87%E4%BB%BD%E5%90%8E%E5%AE%89%E8%A3%85%E7%9A%84%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E6%95%85%E9%9A%9C%E6%B3%A8%E5%85%A5%E7%9F%A9%E9%98%B5">4.3 先备份后安装的状态机与故障注入矩阵</a>
+    <a class="level-3" href="#4-4-%E4%BB%85%E9%99%90%E6%9C%AC%E6%9C%BA%E7%AE%A1%E7%90%86%E9%A1%B5%E7%9A%84%E6%98%BE%E5%BC%8F%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%89%88%E6%9C%AC%E6%A0%BC%E5%BC%8F%E8%BE%B9%E7%95%8C">4.4 仅限本机管理页的显式恢复与版本格式边界</a>
+    <a class="level-2" href="#5-%E4%B8%80%E6%AC%A1%E6%80%A7-bash-%E8%BF%9B%E7%A8%8B%E7%BB%84%E6%B8%85%E7%90%86%E4%B8%8E%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C%E8%AF%AD%E4%B9%89">5 一次性 Bash、进程组清理与执行结果语义</a>
+    <a class="level-3" href="#5-1-%E4%B8%A4%E6%AE%B5%E5%BC%8F-nul-%E5%BC%95%E5%AF%BC%E8%84%9A%E6%9C%AC%E4%B8%8E%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BF%9B%E7%A8%8B%E6%A0%91%E7%BB%88%E6%AD%A2">5.1 两段式 NUL 引导脚本与跨平台进程树终止</a>
+    <a class="level-3" href="#5-2-outcome-cleanup-%E4%B8%8E-exitcode-%E7%9A%84%E4%B8%89%E5%B1%82%E8%AF%AD%E4%B9%89%E5%8F%8A%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%89%B9%E5%A4%84%E7%90%86%E8%BE%B9%E7%95%8C">5.2 outcome、cleanup 与 exitCode 的三层语义及客户端批处理边界</a>
+    <a class="level-2" href="#6-%E6%9C%AC%E6%9C%BA-blazor-%E7%AE%A1%E7%90%86%E5%8F%B0-%E8%84%B1%E6%95%8F%E8%A7%82%E6%B5%8B%E4%B8%8E%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C">6 本机 Blazor 管理台、脱敏观测与安全边界</a>
+    <a class="level-3" href="#6-1-%E5%9B%9E%E7%8E%AF%E9%9A%94%E7%A6%BB-%E5%A4%9A%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%BF%AB%E7%85%A7%E5%90%8C%E6%AD%A5%E4%B8%8E%E9%85%8D%E7%BD%AE%E4%B9%90%E8%A7%82%E9%94%81">6.1 回环隔离、多标签页快照同步与配置乐观锁</a>
+    <a class="level-3" href="#6-2-%E5%86%85%E5%AD%98%E5%8F%AF%E8%A7%81%E6%80%A7-%E8%84%B1%E6%95%8F%E6%97%A5%E5%BF%97%E4%B8%8E%E5%8F%97%E7%AE%A1%E9%9A%A7%E9%81%93%E8%AF%8A%E6%96%AD">6.2 内存可见性、脱敏日志与受管隧道诊断</a>
+    <a class="level-3" href="#6-3-%E6%98%8E%E7%A1%AE%E7%9A%84%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C-%E6%96%87%E4%BB%B6%E8%BF%87%E6%BB%A4%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%B2%99%E7%AE%B1">6.3 明确的安全边界：文件过滤不等于操作系统沙箱</a>
+    <a class="level-2" href="#7-%E5%88%86%E5%B1%82%E6%B5%8B%E8%AF%95-%E5%A4%8D%E7%8E%B0%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%93%E8%AF%AD">7 分层测试、复现方式与结语</a>
+</nav>
+    </aside>
+</div>
+<script src="../../assets/highlight.min.26b614bdf9fef0f6.js" defer></script>
+<script src="../../assets/code-blocks.943078de8c8cbdfd.js" defer></script>
+<script src="../../assets/mermaid.b0e4f861e824a998.js" defer></script>
+<script src="../../assets/math.6aadde71b2ef3de4.js" defer></script>
+<script src="../../assets/images.04be63eccea8dc49.js" defer></script>
+<script src="../../assets/print.14eb35881a318f0d.js" defer></script>
+</main>
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<footer class="site-footer" data-folio="footer">
+    <span>I use Gentoo BTW.</span>
+    <a href="../../feed.xml">RSS 订阅</a>
+    <span>由 <a href="https://github.com/Rukkhadevata123/formlight-folio">Formlight Folio</a> 生成</span>
+</footer>
+</body>
+</html>
